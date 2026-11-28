@@ -15,6 +15,7 @@
 - 앱 코드는 이 저장소에 없습니다. 화면·데이터는 모두 Apps Script 쪽(`Code.gs` + `index.html`)에서 서빙되고, 시트 데이터는 Apps Script가 읽습니다.
 - 그래서 앱을 고칠 때는 Apps Script 프로젝트만 새 버전으로 배포하면 되고, **이 주소는 그대로**입니다.
 - Apps Script `doGet()`은 `HtmlService.XFrameOptionsMode.ALLOWALL`로 iframe 삽입을 허용합니다. 같은 페이지를 최상위로 열면 구글 배너가 뜨지만, 다른 사이트의 iframe 안에서는 배너가 표시되지 않습니다.
+- **기기에 저장되는 자료는 주소별로 따로입니다.** 크롬이 제3자 iframe 저장소를 top-level 사이트 기준으로 나누기 때문에, 앱의 현장·검수 체크·화면 설정(`localStorage cleanManual.*`)은 이 주소와 `script.google.com/.../exec` 주소에서 서로 보이지 않습니다(2026-11-29 실측).
 
 ## 배포 방식 (중요)
 
