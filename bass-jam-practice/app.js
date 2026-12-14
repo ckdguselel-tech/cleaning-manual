@@ -1117,8 +1117,9 @@ function segAt(bar, beat){
 
 /* ── 베이스 음 결정 ──────────────────────────────────────────────────
    4현 베이스 E1(28)~G3(55) 범위 안에서, 직전에 튼 음에서 가장 가까운 옥타브로
-   음을 골라 베이스 라인이 계단처럼 이어지게 한다(한 번에 6반음 이내).
-   · 코드톤·경과음: E1~D3(28~50) — 저역이 뭉개지지 않게 G1(31) 아래로는 내려가지 않는다
+   음을 골라 베이스 라인이 계단처럼 이어지게 한다.
+   · 코드톤·경과음: E1~E3(28~52) — 저역이 뭉개지지 않게 G1(31) 아래로는 내려가지 않는다
+   · 7반음 넘는 도약은 같은 음정의 옥타브로 붙인다(smoothLeap)
    · 옥타브(O): 40~55 로 올려 치는 펑크 팝 */
 var BASS_LO = 28, BASS_HI = 52, BASS_TOP = 55, BASS_REF = 38;
 var BASS_FLOOR = 31;                              /* 이보다 낮으면 한 옥타브 위로 */
@@ -1140,9 +1141,6 @@ function upDown(r, off, lo, hi){
   while(v > (hi == null ? BASS_HI : hi)) v -= 12;
   while(v < (lo == null ? BASS_LO : lo)) v += 12;
   return v;
-}
-function bassRootMidi(chord, ref){
-  return nearPc(chord.root, (ref == null ? BASS_REF : ref), BASS_LO, BASS_HI);
 }
 function bassMidi(chord, deg, nextChord, ref){
   if(!chord || chord.nc) return null;
@@ -1186,7 +1184,7 @@ function smoothLeap(m, prev, deg){
 }
 /* ── 곡별 베이스 라인 미리 계산 ──
    마디마다 (코드 · 도수 → 실제 음)을 풀어 두고 스케줄러는 결과만 읽는다.
-   앞 마디에서 튼 음을 기준으로 옥타보를 고르므로 곡 단위로 한 번에 계산한다. */
+   앞 마디에서 튼 음을 기준으로 옥타브를 고르므로 곡 단위로 한 번에 계산한다. */
 var bassCache = { key:'', lines:null };
 function bassCacheKey(){
   return [curSong && curSong.id, state.groove, curSong && curSong.bars ? curSong.bars.length : 0].join('|');
@@ -1229,7 +1227,7 @@ function leadMidi(chord, deg){
   while(r < 52) r += 12;
   var map = { R:0, '2':2, b3:3, '3':(chord.minor ? 3 : 4), '4':5, '5':7, '6':9, b7: (chord.maj7 ? 11 : 10), '7':11, O:12, '9':14, b6:8 };
   var d = (map[deg] == null) ? 0 : map[deg];
-  return r + d;
+  return Math.min(75, r + d);       /* 기타 샘플 원음 상한(G5=75) */
 }
 function queue(v){
   vis.push(v);
