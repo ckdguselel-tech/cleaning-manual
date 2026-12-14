@@ -1811,6 +1811,7 @@ function renderGroove(){
       state.groove = k;
       store.set('groove.' + curSong.id, k);
       renderGroove();
+      el.songGroove.textContent = grooveLabel();
       renderTransport();
     });
     el.grooveChips.appendChild(b);

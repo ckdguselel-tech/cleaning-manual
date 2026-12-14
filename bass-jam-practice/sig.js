@@ -93,8 +93,8 @@ var SIG = (function(){
         keys: function(bi){
           var b = bi % 16;
           if(b === 11) return [];
-          var half = (b === 12 || b === 14);
-          return half ? [C(0, 8, .6)] : [C(0, 8, .64), C(8, 8, .46)];
+          if(b === 12 || b === 14) return [C(0, 8, .62), C(8, 8, .52)];   /* B♭7–E♭7 태그 */
+          return [C(0, 8, .64), C(8, 8, .46)];
         },
         guitar: function(bi){
           var b = bi % 16;
