@@ -45,12 +45,10 @@ function pretty(sym){
     .replace(/([A-G])#/g, '$1♯')
     .replace(/b(?=\d)/g, '♭')
     .replace(/#(?=\d)/g, '♯')
-    .replace(/\^/g, '△');
+    .replace(/\^/g, 'maj');
 }
-/* ♭·♯ 는 전용 글리프가 없어 폰트 대체로 벌어지므로 span 으로 감싼다 */
-function prettyHtml(sym){
-  return pretty(sym).replace(/([♭♯△])/g, '<i class="acc">$1</i>');
-}
+/* 지판/차트 모두 같은 문자열을 쓴다 (♭·♯ 글리프를 span 으로 감싸면 오히려 벌어진다) */
+function prettyHtml(sym){ return pretty(sym); }
 
 /* ─────────────────────────── chord parsing ───────────────────────── */
 /* 반환: {sym, root, quality, tones:[{pc,label,role}], voicing:[offsets], scale:{name,pcs}, nc} */
