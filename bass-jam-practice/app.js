@@ -396,12 +396,16 @@ var GROOVE_KEYS = ['swing','funk16','funkhalf','latin','boogaloo'];
 var Sound = (function(){
   var ctx = null, master = null, comp = null, lim = null, noiseBuf = null, satCurve = null;
   var bus = { drum:null, guitar:null, keys:null, bass:null };
+  var vin = { guitar:null, keys:null, bass:null };   /* 악기별 보이스 입력단 */
   var sub = { kick:null, snare:null, hat:null, stick:null };
   var samples = {}, order = ['kick','snare','hihat','openhat','stick'];
+  /* 실제 악기 멀티샘플 — [{ buf, m: 원음 MIDI, c: 실측 센트, on: 어택 위치 }] */
+  var smp = { guitar: [], keys: [], bass: [] };
   var SAMPLE_GAIN = { kick:.86, snare:.9, hihat:.62, openhat:.26, stick:.62 };
   /* 드럼 하나하나의 게이트 길이(초) — 펑크 킷처럼 꼬리를 딱 끊는다 */
   var GATE = { kick:.30, snare:.24, hihat:.11, openhat:.38, stick:.10 };
-  /* 믹스 버스 톤 셰이핑 — 레퍼런스(펑크 백킹) 스펙트럼에 맞춘 고정 EQ */
+  /* 믹스 버스 톤 셰이핑 — 유저가 좋다고 한 드럼 소리를 그대로 지키기 위해
+     마스터 EQ는 건드리지 않는다. 악기별 톤은 각 보이스 체인에서 잡는다. */
   var MIXEQ = [
     { f: 35,  q: 1.2,  g: 2.0 },   /* 서브 아래쪽 채우기 */
     { f: 58,  q: 1.4,  g: 3.5 },   /* 킥·베이스 아래쪽 */
@@ -416,9 +420,11 @@ var Sound = (function(){
     { f: 2000, q: 1.0, g: 2.0 },   /* 프레즌스 */
     { f: 4100, q: 1.0, g: -1.5 },  /* 4k 살짝 정리 */
     { f: 5400, q: 1.0, g: 5.0 },   /* 햇·기타 윗숨 */
-    { f: 9000, q: 1.2,  g: -2.0 }, /* 8~10k 치찰음 */
+    { f: 9000, q: 1.2, g: -2.0 },  /* 8~10k 치찰음 */
     { f: 14000, q: 0.7, g: 3.0 }   /* 공기감 */
   ];
+
+
   var state = 'idle', ok = 0, active = [], fired = 0;
 
   function b64ToBuf(b64){
@@ -487,6 +493,40 @@ var Sound = (function(){
     bus.guitar = ctx.createGain(); bus.guitar.gain.value = 1; bus.guitar.connect(master);
     bus.keys = ctx.createGain(); bus.keys.gain.value = 1; bus.keys.connect(master);
     bus.bass = ctx.createGain(); bus.bass.gain.value = 1; bus.bass.connect(master);
+    /* 악기 보이스 — 실제 녹음 샘플의 몸통은 살리고, 겹침만 가볍게 정리 */
+    function vchain(inst, trim, spec){
+      var head = ctx.createGain(); head.gain.value = trim;
+      var p = head;
+      spec.forEach(function(b2){
+        var f = ctx.createBiquadFilter();
+        f.type = b2.t; f.frequency.value = b2.f;
+        if(b2.q != null) f.Q.value = b2.q;
+        if(b2.g != null) f.gain.value = b2.g;
+        p.connect(f); p = f;
+      });
+      p.connect(bus[inst]);
+      vin[inst] = head;
+    }
+    vchain('guitar', 1.36, [
+      { t:'highpass', f: 150, q: 0.7 },
+      { t:'peaking', f: 500, q: 0.9, g: -6.0 },
+      { t:'peaking', f: 1700, q: 1.0, g: -4.0 },
+      { t:'highshelf', f: 4200, g: 2.6 },
+      { t:'lowpass', f: 9800, q: 0.7 }
+    ]);
+    vchain('keys', 0.84, [
+      { t:'highpass', f: 105, q: 0.7 },
+      { t:'peaking', f: 620, q: 1.0, g: -4.0 },
+      { t:'peaking', f: 1300, q: 0.8, g: -3.5 },
+      { t:'highshelf', f: 3000, g: -2.0 },
+      { t:'lowpass', f: 8000, q: 0.7 }
+    ]);
+    vchain('bass', 2.12, [
+      { t:'lowshelf', f: 110, g: 3.0 },
+      { t:'peaking', f: 300, q: 0.9, g: -6.0 },
+      { t:'peaking', f: 700, q: 0.9, g: -6.0 },
+      { t:'lowpass', f: 3600, q: 0.7 }
+    ]);
     /* 드럼 서브버스 톤 — 킥은 단단하게, 스네어는 크랙, 햇은 밝게 */
     sub.kick = ctx.createGain(); sub.kick.gain.value = 1;
     sub.snare = ctx.createGain(); sub.snare.gain.value = 1;
@@ -535,7 +575,18 @@ var Sound = (function(){
 
   function decodeAll(){
     state = 'loading';
-    var total = order.length;
+    var dTotal = order.length;
+    var iTotal = 0;
+    if(typeof SAMPLE_MAP !== 'undefined'){
+      ['guitar','keys','bass'].forEach(function(i){ iTotal += (SAMPLE_MAP[i] || []).length; });
+    }
+    var dOk = 0, iOk = 0;
+    function report(){
+      var okAll = dOk + iOk, totalAll = dTotal + iTotal;
+      if(okAll >= totalAll) state = 'ready';
+      else if(state !== 'loading' && okAll > 0) state = 'partial';
+      onSamples && onSamples(state, okAll, totalAll);
+    }
     order.forEach(function(n){
       var b64 = (typeof SAMPLES_B64 !== 'undefined') ? SAMPLES_B64[n] : null;
       if(!b64){ return; }
@@ -544,17 +595,32 @@ var Sound = (function(){
       try{
         ctx.decodeAudioData(ab, function(buf){
           samples[n] = { buf: buf, onset: onsetOf(buf), gain: SAMPLE_GAIN[n] || 1 };
-          ok++;
-          if(ok >= total) state = 'ready';
-          onSamples && onSamples(state, ok, total);
-        }, function(){ fail(); });
-      }catch(e){ fail(); }
+          dOk++;
+          report();
+        }, function(){ report(); });
+      }catch(e){ report(); }
     });
-    function fail(){
-      ok = Math.max(0, ok);
-      state = ok > 0 ? 'partial' : 'failed';
-      onSamples && onSamples(state, ok, total);
+    /* 악기 멀티샘플 — 기타·건반·베이스 실제 녹음 */
+    if(typeof SAMPLE_MAP !== 'undefined' && typeof SAMPLES_B64 !== 'undefined'){
+      ['guitar','keys','bass'].forEach(function(inst){
+        var rows = SAMPLE_MAP[inst] || [];
+        rows.forEach(function(row){
+          var b64 = SAMPLES_B64[row.k];
+          if(!b64){ return; }
+          var ab;
+          try{ ab = b64ToBuf(b64); }catch(e){ return; }
+          try{
+            ctx.decodeAudioData(ab, function(buf){
+              smp[inst].push({ buf: buf, m: row.m, c: row.c || 0, on: onsetOf(buf) });
+              smp[inst].sort(function(a, b){ return a.m - b.m; });
+              iOk++;
+              report();
+            }, function(){ report(); });
+          }catch(e){ report(); }
+        });
+      });
     }
+    if(!iTotal){ state = 'failed'; }
   }
   var onSamples = null;
 
@@ -641,11 +707,99 @@ var Sound = (function(){
     synthHat(t, vel, false);
   }
 
-  /* ── 기타 (클린 톤 일렉트릭 컴핑) ──
-     스트랫/텔레 스타일 클린 — 따뜻한 바디에 단단한 픽업 어택,
-     귀 따가운 치찰음만 살짝 걷어낸다. 드럼·건반 사이에서 커팅이 또렷해야 한다. */
+  /* ══════════════ 리얼 멀티샘플 엔진 ══════════════
+     실제 녹음된 음원 중 목표 음과 가장 가까운 원음을 골라 재생한다.
+     피치 이동은 최대 ±1.5반음이라 원음의 배음·바디·어택이 그대로 남는다. */
+  function pickSmp(inst, midi){
+    var arr = smp[inst];
+    if(!arr || !arr.length) return null;
+    var best = null, bd = 1e9;
+    for(var i = 0; i < arr.length; i++){
+      var d = Math.abs(arr[i].m - midi);
+      if(d < bd){ bd = d; best = arr[i]; }
+    }
+    return best;
+  }
+
+  /* 한 음 재생 — 악기별 어택·릴리즈와 손맛 톤 컷을 입힌다 */
+  function playInst(inst, midi, t, vel, dur){
+    var s = pickSmp(inst, midi);
+    if(!s) return false;
+    var v = clamp(vel, 0, 1.35);
+    var when = Math.max(t, ctx.currentTime + 0.001);
+    var ratio = Math.pow(2, (midi - s.m) / 12);
+    var src = ctx.createBufferSource();
+    src.buffer = s.buf;
+    src.playbackRate.value = ratio;
+    if(src.detune && s.c){ try{ src.detune.value = -s.c; }catch(e){} }
+    var amp = ctx.createGain(), lp = ctx.createBiquadFilter();
+    var out = vin[inst] || bus[inst];
+    lp.type = 'lowpass'; lp.Q.value = 0.75;
+    src.connect(lp); lp.connect(amp); amp.connect(out);
+    var off = Math.max(0, (s.on || 0) - 0.004);            /* MP3 앞쪽 무음 건너뛰기 */
+    var availReal = Math.max(0.06, (s.buf.duration - off) / ratio);
+    var peak, hold, rel, open, closed, atk;
+    if(inst === 'guitar'){
+      /* 펑크 컴핑 — 짧게 물고 손날로 끊는다. 톤도 같이 닫혀야 뮤트처럼 들린다 */
+      peak = 0.92 * v;
+      rel = 0.030;
+      hold = clamp(Math.min(dur, availReal - rel - 0.03), 0.045, availReal - rel - 0.02);
+      open = 5200 + 2800 * v; closed = 1800 + 900 * (1 - v * 0.5);
+      atk = 0.0018;
+    } else if(inst === 'keys'){
+      /* 로즈 — 부드러운 어택, 긴 꼬리를 자연스럽게 놓아준다 */
+      peak = 0.80 * v;
+      rel = 0.16;
+      hold = clamp(Math.min(dur + 0.05, availReal - rel - 0.05), 0.10, availReal - rel - 0.03);
+      open = 5200 + 1600 * v; closed = 3000;
+      atk = 0.004;
+    } else {
+      /* 핑거 베이스 — 손끝 어택 뒤 짧고 통통한 릴리즈 */
+      peak = 1.0 * v;
+      rel = 0.025;
+      hold = clamp(Math.min(dur, availReal - rel - 0.03), 0.05, availReal - rel - 0.02);
+      open = 2800 + 1600 * v; closed = 1200;
+      atk = 0.0022;
+    }
+    lp.frequency.setValueAtTime(open, when);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(600, closed), when + Math.max(0.06, hold + rel));
+    amp.gain.setValueAtTime(0.0001, when);
+    amp.gain.linearRampToValueAtTime(peak, when + atk);
+    amp.gain.setTargetAtTime(peak, when + atk, 0.001);
+    amp.gain.setValueAtTime(peak, when + hold);
+    amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.02), when + hold + rel);
+    amp.gain.linearRampToValueAtTime(0.0001, when + hold + rel + 0.008);
+    var life = Math.min(availReal, hold + rel + 0.02);
+    try{ src.start(when, off); }catch(e){ return false; }
+    try{ src.stop(when + life); }catch(e){}
+    track(src);
+    return true;
+  }
+
+  /* ── 기타 (클린 일렉트릭 컴핑) ── 실제 스트랫 클린 녹음 멀티샘플 */
   function pluck(midi, t, vel, dur){
     fired++;
+    if(playInst('guitar', midi, t, vel, dur)) return;
+    synthPluck(midi, t, vel, dur);
+  }
+
+  /* ── 일렉트릭 핑거 베이스 ── 실제 핑거 베이스 녹음 멀티샘플 */
+  function bass(midi, t, vel, dur){
+    fired++;
+    if(playInst('bass', midi, t, vel, dur)) return;
+    synthBass(midi, t, vel, dur);
+  }
+
+  /* ── 전기 피아노 (로즈 EP) ── 실제 Rhodes 녹음 멀티샘플 */
+  function ep(midi, t, vel, dur){
+    fired++;
+    if(playInst('keys', midi, t, vel, dur)) return;
+    synthEp(midi, t, vel, dur);
+  }
+
+  /* ── 합성 fallback — 샘플 디코딩이 실패했을 때만 쓰인다 ── */
+  /* 기타 합성 fallback */
+  function synthPluck(midi, t, vel, dur){
     var f = 440 * Math.pow(2, (midi - 69) / 12);
     var tail = Math.max(0.16, dur * 1.15);
     var out = ctx.createGain(); out.gain.value = 1.85; out.connect(bus.guitar);
@@ -689,10 +843,8 @@ var Sound = (function(){
     n.connect(bp); bp.connect(ng); ng.connect(out);
   }
 
-  /* ── 일렉트릭 핑거 베이스 (재즈 베이스 스타일) ──
-     깊은 저음(50~140Hz) + 우디한 중저역(250~500Hz) + 손가락 어택(800~1400Hz). */
-  function bass(midi, t, vel, dur){
-    fired++;
+  /* 베이스 합성 fallback */
+  function synthBass(midi, t, vel, dur){
     var f = 440 * Math.pow(2, (midi - 69) / 12);
     var tail = Math.max(0.26, dur * 1.35);
     var peak = 0.92 * vel;
@@ -738,9 +890,8 @@ var Sound = (function(){
     n.connect(bp); bp.connect(ng); ng.connect(out);
   }
 
-  /* ── 전기 피아노 (EP / 로즈) ── */
-  function ep(midi, t, vel, dur){
-    fired++;
+  /* EP 합성 fallback */
+  function synthEp(midi, t, vel, dur){
     var f = 440 * Math.pow(2, (midi - 69) / 12);
     var carrier = ctx.createOscillator(), mod = ctx.createOscillator();
     var modG = ctx.createGain(), amp = ctx.createGain(), lp = ctx.createBiquadFilter();
@@ -787,8 +938,17 @@ var Sound = (function(){
     samples: function(){
       var out = { state: state, ok: ok, total: order.length };
       order.forEach(function(n){ var s = samples[n]; out[n] = s ? { dur: Math.round(s.buf.duration * 1000), onset: Math.round(s.onset * 1000) } : null; });
+      ['guitar','keys','bass'].forEach(function(inst){
+        out[inst] = smp[inst].map(function(s){ return s.m; });
+        out[inst + 'Count'] = smp[inst].length;
+      });
       return out;
     },
+    pickSmp: function(inst, midi){
+      var s = pickSmp(inst, midi);
+      return s ? { m: s.m, shift: midi - s.m, c: s.c, dur: Math.round(s.buf.duration * 1000) } : null;
+    },
+    tap: function(){ return lim || master; },
     gains: function(){
       var out = {};
       ['drum','guitar','keys','bass'].forEach(function(k){ out[k] = bus[k] ? +bus[k].gain.value.toFixed(3) : null; });
@@ -946,16 +1106,24 @@ function scheduleBar(abs){
 
   ['guitar','keys'].forEach(function(part){
     var pat = (g.comp[part] || []);
-    pat.forEach(function(ev){
+    pat.forEach(function(ev, ei){
       var seg = segAt(bar, ev[0]);
       if(!seg || seg.nc) return;
       var t = t0 + ev[0] * beat;
       var dur = ev[1] * beat;
       var notes = voicingOf(seg.chord, part);
       if(!notes.length) return;
+      /* 기타는 실제 스트럼처럼 현을 훑는다 — 3현 기준 다운 14ms, 업 11ms, 낮은 현이 먼저 */
+      var up = (ei % 2) === 1;
+      var n = notes.length;
       notes.forEach(function(m, i){
-        if(part === 'guitar') Sound.pluck(m, t + i * 0.013, ev[2] * 0.92, Math.max(0.14, dur));
-        else Sound.ep(m, t + i * 0.004, ev[2] * 0.85, Math.max(0.3, dur));
+        if(part === 'guitar'){
+          var lag = up ? (n - 1 - i) * 0.0055 : i * 0.007;
+          var acc = ev[2] * 0.92 * (up ? (1 - i * 0.07) : (1 - i * 0.05));
+          Sound.pluck(m, t + lag + (Math.random() - 0.5) * 0.004, acc, Math.max(0.14, dur));
+        } else {
+          Sound.ep(m, t + i * 0.003 + (Math.random() - 0.5) * 0.003, ev[2] * 0.85 * (1 - i * 0.04), Math.max(0.3, dur));
+        }
       });
       queue({ t: t, kind:'hit', part: part });
     });
@@ -972,7 +1140,8 @@ function scheduleBar(abs){
       var m = bassMidi(seg.chord, ev[3], nextChord);
       if(m === null) return;
       var t = t0 + ev[0] * beat;
-      Sound.bass(m, t, ev[2], Math.max(0.16, ev[1] * beat));
+      /* 베이스는 그리드에 정확히 — 다만 셈여림을 손으로 친 것처럼 조금 흘린다 */
+      Sound.bass(m, t, ev[2] * (0.96 + Math.random() * 0.08), Math.max(0.16, ev[1] * beat));
       queue({ t: t, kind:'hit', part:'bass' });
     });
   }
@@ -2055,12 +2224,16 @@ function boot(){
     parse: function(t){ var r = parseImport(t); return r.ok ? { ok:true, title:r.title, bars:r.barCount, chart:r.chart, key:r.key } : r; },
     select: function(id){ selectSong(id); },
     setBpm: setBpm,
+    mixer: function(part, vol, muted){ state.mix[part].vol = vol; state.mix[part].muted = !!muted; applyMix(); paintMixer(); return state.mix[part]; },
+    setMaster: function(v){ state.master = v; Sound.setMaster(v); },
     start: start, stop: stop,
     tap: tapTempo,
     setTab: function(t){ state.tab = t; paintTabs(); renderRail(); },
     importOpen: openImport, importClose: closeImport,
     importText: function(v){ el.impText.value = v; previewImport(); return pendingImport ? true : false; },
     addImport: addImported,
+    pickSmp: function(inst, midi){ return Sound.pickSmp(inst, midi); },
+    tap: function(){ return Sound.tap(); },
     audioReady: function(){ return !!Sound.ctx(); }
   };
 }
