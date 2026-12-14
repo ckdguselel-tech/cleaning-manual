@@ -461,7 +461,17 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:2px solid var(
 .practice-note span{font-family:Gaegu,Pretendard,sans-serif;font-size:13.5px;line-height:1.5;color:var(--ink-2);letter-spacing:-.005em}
 
 /* ══ mixer ══════════════════════════════════════════════ */
-.strips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.strips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:460px){
+  .strips{gap:4px}
+  .strip{padding:7px 4px 7px}
+  .strip-mid{gap:4px;height:96px}
+  .strip-name{font-size:7px;letter-spacing:.1em}
+  .strip-ko{font-size:8.5px}
+  .fader-wrap{width:28px;height:92px}
+  input.vf{width:22px;height:88px}
+  .meter{height:86px}
+}
 .strip{
   position:relative;border:1px solid var(--line);border-radius:12px;
   background:linear-gradient(180deg,var(--panel-hi),#FAF4E7);
