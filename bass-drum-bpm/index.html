@@ -124,6 +124,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
 .rowline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rowline + .rowline{margin-top:14px}
 .lbl{font-size:12px;font-weight:700;color:var(--ink-2)}
+.lbl .sub2{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
 .val{font:700 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
 .seg{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg button{border:0;background:transparent;border-radius:9px;padding:7px 11px;font:800 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);cursor:pointer}
@@ -261,8 +262,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       </div>
 
       <div class="rowline" style="margin-top:14px">
-        <span class="lbl">카운트 인 <span style="color:var(--muted);font-weight:600">1마디 클릭</span></span>
-        <button class="switch" id="countInSw" role="switch" aria-checked="false" aria-label="카운트 인"></button>
+        <span class="lbl">스틱 카운트 인<br><span class="sub2">하나 · 둘 · 셋 · 넷 · 나무 스틱</span></span>
+        <button class="switch" id="countInSw" role="switch" aria-checked="true" aria-label="스틱 카운트 인"></button>
       </div>
 
       <div class="rowline" style="margin-top:14px">
@@ -274,7 +275,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
         <button class="chip" data-step="5">+5</button>
       </div>
 
-      <p class="note">BPM은 <b>4분음표 기준</b>이야. 6/8은 8분음표 6개로 한 마디가 굴러가고, 템포 트레이너는 켜 두면 4마디마다 자동으로 올라가!</p>
+      <p class="note">BPM은 <b>4분음표 기준</b>이야. 6/8은 8분음표 6개로 한 마디가 굴러가. 시작하면 <b>나무 스틱 카운트 인</b>이 먼저 들어가고(하나·둘·셋·넷), 바로 1마디 1박에 드럼이 들어와. 템포 트레이너는 켜 두면 4마디마다 자동으로 올라가!</p>
     </section>
   </main>
 </div>
@@ -316,7 +317,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     pattern: PATTERN_KEYS.indexOf(store.get('pattern', 'rock8')) >= 0 ? store.get('pattern', 'rock8') : 'rock8',
     sig: ['4/4','3/4','6/8'].indexOf(store.get('sig', '4/4')) >= 0 ? store.get('sig', '4/4') : '4/4',
     volume: Math.min(1, Math.max(0, Number(store.get('volume', 0.8)) || 0)),
-    countIn: !!store.get('countIn', false),
+    countIn: countInDefault(),
     trainer: !!store.get('trainer', false),
     trainerStep: Number(store.get('trainerStep', 2)) === 5 ? 5 : 2,
     mute: {
@@ -327,6 +328,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
   };
 
   function clampBpm(v){ v = Math.round(Number(v) || 100); return Math.max(40, Math.min(220, v)); }
+
+  /* 스틱 카운트 인은 이제 기본 ON — 이전 버전의 테스트 값이 남아 있어도 한 번만 새 기본값으로 맞춘다 */
+  function countInDefault(){
+    if(Number(store.get('countInVer', 0)) < 1){
+      store.set('countInVer', 1);
+      store.set('countIn', true);
+      return true;
+    }
+    return !!store.get('countIn', true);
+  }
 
   /* ══════════════════════════════════════════
      패턴 정의 — 위치는 '4분음표 1박 = 1' 단위
@@ -458,9 +469,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
      드럼 엔진 — 어쿠스틱 드럼 합성
      ══════════════════════════════════════════ */
   var Drum = (function(){
-    var ctx = null, master = null, comp = null, drumBus = null, clickBus = null;
-    var roomConv = null, roomReturn = null, roomSend = null;
-    var busKick = null, busSnare = null, busHat = null, busCrash = null;
+    var ctx = null, master = null, comp = null, drumBus = null, clickBus = null, stickBus = null;
+    var busKick = null, busSnare = null, busHat = null;
     var noiseBuf = null, satCurve = null;
     var active = [];
     var HAT_FREQS = [205.3, 304.4, 369.6, 522.7, 540.0, 800.0];
@@ -486,28 +496,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       return c;
     }
 
-    /* 짧은 어쿠스틱 룸 임펄스 응답 (합성) */
-    function makeIR(c){
-      var rate = c.sampleRate, dur = 1.05, len = Math.floor(dur * rate);
-      var buf = c.createBuffer(2, len, rate);
-      for(var ch=0; ch<2; ch++){
-        var d = buf.getChannelData(ch), lp = 0;
-        for(var i=0;i<len;i++){
-          var t = i / len;
-          var env = Math.pow(1 - t, 2.7) * Math.exp(-2.6 * t);
-          var n = Math.random() * 2 - 1;
-          lp = lp * 0.74 + n * 0.26;            // 살짝 어둡게
-          d[i] = lp * env * 0.85;
-        }
-        var refl = [0.009, 0.017, 0.029, 0.043, 0.061];
-        for(var k=0;k<refl.length;k++){
-          var idx = Math.floor(refl[k] * (1 + ch * 0.05) * rate);
-          if(idx < len) d[idx] += (k % 2 ? -0.55 : 0.62) * (1 - k * 0.14);
-        }
-      }
-      return buf;
-    }
-
     function makeNoise(c){
       var rate = c.sampleRate, len = Math.floor(rate * 2), buf = c.createBuffer(1, len, rate);
       var d = buf.getChannelData(0);
@@ -523,35 +511,29 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
 
       master = ctx.createGain(); master.gain.value = gainOf(state.volume);
 
+      /* 드라이 직결 — 리버브(컨볼버) 없이 각 타격이 그대로 나간다 */
       comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -17; comp.knee.value = 12; comp.ratio.value = 3.4;
-      comp.attack.value = 0.004; comp.release.value = 0.17;
+      comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 2.6;
+      comp.attack.value = 0.002; comp.release.value = 0.11;
 
       master.connect(comp);
       comp.connect(ctx.destination);
 
-      drumBus = ctx.createGain(); drumBus.gain.value = 0.92;
+      drumBus = ctx.createGain(); drumBus.gain.value = 0.95;
+      drumBus.connect(master);
 
-      roomConv = ctx.createConvolver();
-      try{ roomConv.buffer = makeIR(ctx); }catch(e){}
-      roomReturn = ctx.createGain(); roomReturn.gain.value = 0.62;
-      roomConv.connect(roomReturn); roomReturn.connect(master);
-      roomSend = ctx.createGain(); roomSend.gain.value = 1; roomSend.connect(roomConv);
-
-      function chan(sendAmount, pan){
-        var g = ctx.createGain(); g.gain.value = state.mute[arguments[2] || 'kick'] ? 0 : 1;
+      function chan(){
+        var g = ctx.createGain(); g.gain.value = 1;
         g.connect(drumBus);
-        var s = ctx.createGain(); s.gain.value = sendAmount;
-        g.connect(s); s.connect(roomSend);
         return g;
       }
 
-      busKick = chan(0.10);
-      busSnare = chan(0.30);
-      busHat = chan(0.11);
-      busCrash = chan(0.26);
+      busKick = chan();
+      busSnare = chan();
+      busHat = chan();
 
       clickBus = ctx.createGain(); clickBus.gain.value = 0.9; clickBus.connect(master);
+      stickBus = ctx.createGain(); stickBus.gain.value = 1.0; stickBus.connect(master);
 
       noiseBuf = makeNoise(ctx);
       satCurve = makeCurve(2.3);
@@ -570,88 +552,102 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       return track(s);
     }
 
-    /* ── 킥: 비터 클릭 + 서브 바디 + 소프트 새츄레이션 ── */
+    /* ── 킥: 비터 클릭 + 단단한 서브 바디(≈0.16초) ── */
     function kick(t, vel){
       vel = Math.max(0.05, Math.min(1.2, vel));
       var out = ctx.createGain();
       out.connect(busKick);
 
       var sub = ctx.createOscillator(); sub.type = 'sine';
-      sub.frequency.setValueAtTime(178 + 26 * vel, t);
-      sub.frequency.exponentialRampToValueAtTime(56, t + 0.055);
-      sub.frequency.exponentialRampToValueAtTime(46, t + 0.30);
+      sub.frequency.setValueAtTime(198 + 34 * vel, t);
+      sub.frequency.exponentialRampToValueAtTime(64, t + 0.030);
+      sub.frequency.exponentialRampToValueAtTime(50, t + 0.13);
 
       var low = ctx.createOscillator(); low.type = 'sine';
-      low.frequency.setValueAtTime(78, t);
-      low.frequency.exponentialRampToValueAtTime(50, t + 0.14);
+      low.frequency.setValueAtTime(92, t);
+      low.frequency.exponentialRampToValueAtTime(56, t + 0.055);
 
       var bodyG = ctx.createGain(); bodyG.gain.value = 0.95;
-      var lowG = ctx.createGain(); lowG.gain.value = 0.55;
+      var lowG = ctx.createGain(); lowG.gain.value = 0.42;
 
       var shaper = ctx.createWaveShaper(); shaper.curve = satCurve; shaper.oversample = '2x';
 
       var amp = ctx.createGain();
       amp.gain.setValueAtTime(0.0001, t);
-      amp.gain.linearRampToValueAtTime(0.95 * vel, t + 0.004);
-      amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.30 + 0.22 * vel);
+      amp.gain.linearRampToValueAtTime(0.92 * vel, t + 0.002);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.155 + 0.03 * vel);
 
       sub.connect(bodyG); low.connect(lowG);
       bodyG.connect(shaper); lowG.connect(shaper);
       shaper.connect(amp); amp.connect(out);
 
-      sub.start(t); sub.stop(t + 0.72);
-      low.start(t); low.stop(t + 0.5);
+      sub.start(t); sub.stop(t + 0.24);
+      low.start(t); low.stop(t + 0.16);
+      track(sub); track(low);
 
-      // 비터 어택 (짧은 밴드패스 노이즈)
-      var n = noise(t, 0.05);
-      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.1;
+      // 비터 어택 — 2.5~3.5kHz 대역을 살려 '쿵'이 또렷하게
+      var n = noise(t, 0.03);
+      var hp0 = ctx.createBiquadFilter(); hp0.type = 'highpass'; hp0.frequency.value = 1600;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3000; bp.Q.value = 0.9;
       var cg = ctx.createGain();
       cg.gain.setValueAtTime(0.0001, t);
-      cg.gain.linearRampToValueAtTime(0.3 * vel, t + 0.0016);
-      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.014);
-      n.connect(bp); bp.connect(cg); cg.connect(out);
+      cg.gain.linearRampToValueAtTime(0.4 * vel, t + 0.0012);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.013);
+      n.connect(hp0); hp0.connect(bp); bp.connect(cg); cg.connect(out);
+
+      // 비터 자체의 짧은 '딱' 톤
+      var bo = ctx.createOscillator(); bo.type = 'triangle';
+      bo.frequency.setValueAtTime(3200, t);
+      bo.frequency.exponentialRampToValueAtTime(2400, t + 0.01);
+      var bg = ctx.createGain();
+      bg.gain.setValueAtTime(0.0001, t);
+      bg.gain.linearRampToValueAtTime(0.15 * vel, t + 0.0008);
+      bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.009);
+      bo.connect(bg); bg.connect(out);
+      bo.start(t); bo.stop(t + 0.03); track(bo);
       counter++;
     }
 
-    /* ── 스네이어: 쉘 톤 + 와이어 버즈 2겹 ── */
+    /* ── 스네이어: 짧은 쉘 톤 + 0.13초 와이어 크랙 ── */
     function snare(t, vel){
       vel = Math.max(0.05, Math.min(1.2, vel));
       var out = ctx.createGain();
-      out.gain.value = 0.9;
+      out.gain.value = 0.95;
       out.connect(busSnare);
 
       var shellOut = ctx.createGain(); shellOut.gain.value = 0.5 * (0.55 + 0.45 * vel);
 
       var o1 = ctx.createOscillator(); o1.type = 'triangle';
-      o1.frequency.setValueAtTime(196, t); o1.frequency.exponentialRampToValueAtTime(152, t + 0.075);
+      o1.frequency.setValueAtTime(196, t); o1.frequency.exponentialRampToValueAtTime(152, t + 0.05);
       var o2 = ctx.createOscillator(); o2.type = 'sine';
-      o2.frequency.setValueAtTime(348, t); o2.frequency.exponentialRampToValueAtTime(262, t + 0.055);
+      o2.frequency.setValueAtTime(352, t); o2.frequency.exponentialRampToValueAtTime(268, t + 0.04);
 
       var sg = ctx.createGain();
       sg.gain.setValueAtTime(0.0001, t);
-      sg.gain.linearRampToValueAtTime(0.5, t + 0.002);
-      sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.115 + 0.05 * vel);
+      sg.gain.linearRampToValueAtTime(0.48, t + 0.0018);
+      sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.06 + 0.025 * vel);
 
       o1.connect(sg); o2.connect(sg); sg.connect(shellOut); shellOut.connect(out);
-      o1.start(t); o1.stop(t + 0.3); o2.start(t); o2.stop(t + 0.25);
+      o1.start(t); o1.stop(t + 0.14); o2.start(t); o2.stop(t + 0.12);
+      track(o1); track(o2);
 
-      // 스네어 와이어 (메인 버즈)
-      var n1 = noise(t, 0.4);
-      var hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 1350;
-      var pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 4100; pk.gain.value = 7; pk.Q.value = 0.9;
+      // 스네어 와이어 — 짧고 깔끔하게 끊는 메인 크랙
+      var n1 = noise(t, 0.2);
+      var hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 1600;
+      var pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 4300; pk.gain.value = 6; pk.Q.value = 0.9;
       var wg = ctx.createGain();
       wg.gain.setValueAtTime(0.0001, t);
       wg.gain.linearRampToValueAtTime(0.62 * (0.4 + 0.6 * vel), t + 0.002);
-      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.15 + 0.18 * vel);
+      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.085 + 0.045 * vel);
       n1.connect(hp1); hp1.connect(pk); pk.connect(wg); wg.connect(out);
 
       // 크리스프한 상단
-      var n2 = noise(t, 0.14);
-      var hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 6200;
+      var n2 = noise(t, 0.09);
+      var hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 6500;
       var g2 = ctx.createGain();
       g2.gain.setValueAtTime(0.0001, t);
-      g2.gain.linearRampToValueAtTime(0.26 * vel, t + 0.0012);
-      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      g2.gain.linearRampToValueAtTime(0.3 * vel, t + 0.0012);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
       n2.connect(hp2); hp2.connect(g2); g2.connect(out);
       counter++;
     }
@@ -659,15 +655,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     /* ── 하이햇: 비조화 금속 오실레이터 뱅크 + 노이즈 ── */
     function hat(t, vel, open){
       vel = Math.max(0.04, Math.min(1.2, vel));
-      var decay = open ? 0.34 : 0.042 + 0.02 * vel;
+      var decay = open ? 0.2 : 0.022 + 0.012 * vel;
       var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
 
-      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7100;
-      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 10400; bp.Q.value = 0.55;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 8200;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 11000; bp.Q.value = 0.5;
 
       var amp = ctx.createGain();
       amp.gain.setValueAtTime(0.0001, t);
-      amp.gain.linearRampToValueAtTime(0.62 * vel, t + 0.0012);
+      amp.gain.linearRampToValueAtTime(0.72 * vel, t + 0.001);
       amp.gain.exponentialRampToValueAtTime(0.0001, t + decay);
 
       for(var i=0;i<HAT_FREQS.length;i++){
@@ -681,7 +677,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       }
 
       var n = noise(t, decay + 0.05);
-      var nhp = ctx.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 8300;
+      var nhp = ctx.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 8800;
       var ng = ctx.createGain(); ng.gain.value = 0.34;
       n.connect(nhp); nhp.connect(hp);
 
@@ -691,35 +687,46 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       counter++;
     }
 
-    /* ── 크래시 (마디 시작 강조) ── */
-    function crash(t, vel){
-      vel = Math.max(0.05, Math.min(1.2, vel || 0.45));
-      var decay = 1.45;
-      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
-      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 8200; bp.Q.value = 0.4;
-      var amp = ctx.createGain();
-      amp.gain.setValueAtTime(0.0001, t);
-      amp.gain.linearRampToValueAtTime(0.34 * vel, t + 0.004);
-      amp.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    /* ── 스틱 카운트 인: 나무 드럼스틱 부딪히는 소리 ── */
+    function stick(t, accent){
+      var lvl = accent ? 1 : 0.78;
+      var out = ctx.createGain();
+      out.gain.value = lvl;
+      out.connect(stickBus);
 
-      for(var i=0;i<HAT_FREQS.length;i++){
-        var o = ctx.createOscillator();
-        o.type = (i % 2) ? 'square' : 'triangle';
-        o.frequency.value = HAT_FREQS[i] * 1.6 + i * 7;
-        var og = ctx.createGain(); og.gain.value = 0.07;
-        o.connect(og); og.connect(hp);
-        o.start(t); o.stop(t + decay + 0.1);
-        track(o);
-      }
-      var n = noise(t, decay + 0.1);
-      var nhp = ctx.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 5600;
-      var ng = ctx.createGain(); ng.gain.value = 0.3;
-      n.connect(nhp); nhp.connect(hp);
+      /* 우드 클릭 — 1.8~2.6kHz 대역의 짧은 나무 부딪힘(약 17ms) */
+      var n = noise(t, 0.035);
+      var bpk = ctx.createBiquadFilter(); bpk.type = 'bandpass'; bpk.frequency.value = 2180; bpk.Q.value = 1.15;
+      var hpk = ctx.createBiquadFilter(); hpk.type = 'highpass'; hpk.frequency.value = 1750;
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.85, t + 0.0012);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.017);
+      n.connect(hpk); hpk.connect(bpk); bpk.connect(ng); ng.connect(out);
 
-      hp.connect(bp); bp.connect(amp);
-      if(ctx.createStereoPanner){
-        var p = ctx.createStereoPanner(); p.pan.value = -0.22; amp.connect(p); p.connect(busCrash);
-      } else { amp.connect(busCrash); }
+      /* 나무 몸통 공명 */
+      var o1 = ctx.createOscillator(); o1.type = 'triangle';
+      o1.frequency.setValueAtTime(1960, t); o1.frequency.exponentialRampToValueAtTime(1580, t + 0.014);
+      var o2 = ctx.createOscillator(); o2.type = 'sine';
+      o2.frequency.setValueAtTime(2640, t); o2.frequency.exponentialRampToValueAtTime(2200, t + 0.012);
+      var og = ctx.createGain();
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.linearRampToValueAtTime(0.46, t + 0.001);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.016);
+      o1.connect(og); o2.connect(og); og.connect(out);
+      o1.start(t); o1.stop(t + 0.03); o2.start(t); o2.stop(t + 0.03);
+      track(o1); track(o2);
+
+      /* 낮은 '톡' — 스틱이 헤드에 닿는 몸통감 */
+      var lo = ctx.createOscillator(); lo.type = 'sine';
+      lo.frequency.setValueAtTime(680, t); lo.frequency.exponentialRampToValueAtTime(520, t + 0.012);
+      var lg = ctx.createGain();
+      lg.gain.setValueAtTime(0.0001, t);
+      lg.gain.linearRampToValueAtTime(0.2, t + 0.001);
+      lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+      lo.connect(lg); lg.connect(out);
+      lo.start(t); lo.stop(t + 0.035); track(lo);
+      counter++;
     }
 
     /* ── 메트로놈 클릭 ── */
@@ -769,7 +776,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     }
 
     return {
-      ensure: ensure, kick: kick, snare: snare, hat: hat, crash: crash, click: click,
+      ensure: ensure, kick: kick, snare: snare, hat: hat, stick: stick, click: click,
       applyMutes: applyMutes, setVolume: setVolume, stopAll: stopAll,
       getCtx: function(){ return ctx; },
       exists: function(){ return !!ctx; },
@@ -826,8 +833,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       var spb = stepsPerBar(), n = pipCount(), per = spb / n;
       if(s % per === 0){
         var pip = Math.round(s / per);
-        Drum.click(t, pip === 0);
-        noteLog.push({ abs: abs, time: t, inst: 'click' });
+        Drum.stick(t, pip === 0);
+        noteLog.push({ abs: abs, time: t, inst: 'stick' });
       }
     } else {
       var hits = barMap[s] || [];
@@ -840,10 +847,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
         else if(h.inst === 'hatOpen') Drum.hat(t, h.vel, true);
         else if(h.inst === 'click') Drum.click(t, h.vel > 0.9);
         noteLog.push({ abs: abs, time: t, inst: h.inst });
-      }
-      if(s === 0 && barCount === 0 && state.pattern !== 'click'){
-        Drum.crash(t, 0.4);
-        noteLog.push({ abs: abs, time: t, inst: 'crash' });
       }
     }
     visQueue.push({ t: t, step: s, countIn: countInBar });
@@ -911,15 +914,24 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
 
   function togglePlay(){ isPlaying ? stop() : start(); }
 
+  var COUNT_NUM = ['하나','둘','셋','넷','다섯','여섯'];
+  function countWord(){
+    var n = pipCount(), out = [];
+    for(var i=0;i<n;i++) out.push(COUNT_NUM[i] || String(i + 1));
+    return out.join(' · ');
+  }
+
   function updateTransport(){
     if(isPlaying){
       playBtn.classList.add('live');
       playBtn.setAttribute('aria-label', '정지');
       playIcon.innerHTML = '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>';
       statusEl.className = 'status live';
-      statusText.textContent = countInBar ? '카운트 인' : '재생 중';
+      statusText.textContent = countInBar ? '스틱 1 / ' + pipCount() : '재생 중';
       if(countInBar) statusEl.className = 'status count';
-      barSub.textContent = PATTERNS[state.pattern].name + ' · ' + state.sig;
+      barSub.textContent = countInBar
+        ? '스틱 카운트 인 · ' + countWord()
+        : PATTERNS[state.pattern].name + ' · ' + state.sig;
     } else {
       playBtn.classList.remove('live');
       playBtn.setAttribute('aria-label', '재생');
@@ -1232,9 +1244,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
           var v = visQueue.shift();
           setPlayhead(v.step);
           setPip(pipOfStep(v.step));
-          if(v.countIn){ statusEl.className = 'status count'; statusText.textContent = '카운트 인'; }
-          else if(countInBar === false && statusEl.className !== 'status live'){
-            statusEl.className = 'status live'; statusText.textContent = '재생 중';
+          if(v.countIn){
+            statusEl.className = 'status count';
+            statusText.textContent = '스틱 ' + (pipOfStep(v.step) + 1) + ' / ' + pipCount();
+          } else if(statusEl.className !== 'status live'){
+            statusEl.className = 'status live';
+            statusText.textContent = '재생 중';
+            barSub.textContent = PATTERNS[state.pattern].name + ' · ' + state.sig;
           }
         }
       }
