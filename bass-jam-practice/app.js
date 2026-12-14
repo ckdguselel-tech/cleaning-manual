@@ -1116,15 +1116,16 @@ function segAt(bar, beat){
 }
 
 /* ── 베이스 음 결정 ──────────────────────────────────────────────────
-   4현 베이스 E1(28)~G3(55) 범위 안에서, 직전에 튼 음에서 가장 가까운 옥타브로
-   음을 골라 베이스 라인이 계단처럼 이어지게 한다.
-   · 코드톤·경과음: E1~E3(28~52) — 저역이 뭉개지지 않게 G1(31) 아래로는 내려가지 않는다
-   · 7반음 넘는 도약은 같은 음정의 옥타브로 붙인다(smoothLeap)
-   · 옥타브(O): 40~55 로 올려 치는 펑크 팝 */
-var BASS_LO = 28, BASS_HI = 52, BASS_TOP = 55, BASS_REF = 38;
-var BASS_FLOOR = 31;                              /* 이보다 낮으면 한 옥타브 위로 */
+   4현 베이스 개방현 E1(28) A1(33) D2(38) G2(43) — 실제 음역 E1(28)~G3(55).
+   · 악보에 적힌 실제 음(ev.p)은 절대 손대지 않고 그대로 연주한다.
+   · 도수만 적힌 곳은 코드 루트를 베이스 기본 옥타브(28~39 = E1~D♯2)에 놓고 화음음을 쌓는다.
+     옥타브 접기(BASS_FLOOR)도, 도약을 옥타브로 붙이는 보정(smoothLeap)도 쓰지 않는다 —
+     루트-옥타브 도약·5도·♭7도 진행 같은 원곡 윤곽이 그대로 남는다. */
+var BASS_LO = 28, BASS_HI = 55, BASS_TOP = 55, BASS_REF = 38;
 
-/* pc(피치클래스)를 ref 근처 옥타브로 — 같은 거리면 위쪽을 고른다 */
+/* 피치클래스 → 베이스 기본 옥타브(28~39)의 실제 음 */
+function bassRoot(pc){ return BASS_LO + mod(mod(pc, 12) - mod(BASS_LO, 12), 12); }
+/* 같은 피치클래스를 ref 근처 옥타브로 — 5도·7도 어프로치 계산용 */
 function nearPc(pc, ref, lo, hi){
   lo = (lo == null ? BASS_LO : lo); hi = (hi == null ? BASS_HI : hi);
   var best = null, bestD = 999;
@@ -1133,31 +1134,24 @@ function nearPc(pc, ref, lo, hi){
     var d = Math.abs(m - ref);
     if(d < bestD || (d === bestD && best !== null && m > best)){ bestD = d; best = m; }
   }
-  if(best !== null && best < BASS_FLOOR && best + 12 <= hi) best += 12;
   return best;
-}
-function upDown(r, off, lo, hi){
-  var v = r + off;
-  while(v > (hi == null ? BASS_HI : hi)) v -= 12;
-  while(v < (lo == null ? BASS_LO : lo)) v += 12;
-  return v;
 }
 function bassMidi(chord, deg, nextChord, ref){
   if(!chord || chord.nc) return null;
-  var p = (ref == null ? BASS_REF : ref);
+  var root = bassRoot(chord.root);
   var third = chord.minor ? 3 : 4;
-  var off, m;
-  if(deg === 'O') return upDown(nearPc(chord.root, p, BASS_LO, BASS_HI), 12, 40, BASS_TOP);
+  var off;
+  if(deg === 'O') return Math.min(BASS_TOP, root + 12);      /* 옥타브 팝 — 정확히 +12 */
   if(deg === 'APP'){
-    /* 워킹 — 다음 코드 루트로 반음에서 다가간다(직전 음 쪽에서) */
+    /* 워킹 — 다음 코드 루트로 반음에서 다가간다 */
     var nxPc = (nextChord && !nextChord.nc) ? nextChord.root : mod(chord.root + 7, 12);
-    var nx = nearPc(nxPc, p, BASS_LO, BASS_HI);
-    m = nx + (nx >= p ? -1 : 1);
-    if(m < BASS_LO) m += 12; else if(m > BASS_HI) m -= 12;
+    var nx = nearPc(nxPc, root, BASS_LO, BASS_TOP);
+    var m = nx - 1;
+    if(m < BASS_LO) m += 12;
+    if(m > BASS_TOP) m -= 12;
     return m;
   }
-  if(deg === 'R') off = 0;
-  else if(deg === '5') off = 7;
+  if(deg === '5') off = 7;
   else if(deg === '3') off = third;
   else if(deg === 'b3') off = 3;
   else if(deg === 'b7') off = chord.maj7 ? 11 : 10;
@@ -1168,19 +1162,10 @@ function bassMidi(chord, deg, nextChord, ref){
   else if(deg === 'b6') off = 8;
   else if(deg === '9') off = 2;
   else off = 0;
-  return nearPc(chord.root + off, p, BASS_LO, BASS_HI);
-}
-/* 옥타브 다듬기 — 직전 음에서 7반음을 넘게 떨어지면 같은 음정의 옥타브로 붙인다 */
-function smoothLeap(m, prev, deg){
-  if(prev == null || m == null || deg === 'O') return m;
-  if(Math.abs(m - prev) <= 7) return m;
-  var lo = BASS_FLOOR, hi = 50;
-  for(var k = -1; k <= 1; k += 2){
-    var v = m + 12 * k;
-    if(v < lo || v > hi) continue;
-    if(Math.abs(v - prev) < Math.abs(m - prev)) m = v;
-  }
-  return m;
+  var v = root + off;
+  if(v > BASS_TOP - 8) v -= 12;          /* 5도·♭7도가 지나치게 위로 뜨지 않게 한 옥타브 아래로 */
+  if(v < BASS_LO) v += 12;
+  return v;
 }
 /* ── 곡별 베이스 라인 미리 계산 ──
    마디마다 (코드 · 도수 → 실제 음)을 풀어 두고 스케줄러는 결과만 읽는다.
@@ -1206,7 +1191,6 @@ function buildBassLines(){
       if(ev.p != null) m = ev.p;                       /* 악보에 적힌 실제 음 */
       else if(seg && !seg.nc) m = bassMidi(seg.chord, ev.deg, nch, prev);
       if(m == null) return;
-      if(ev.p == null) m = smoothLeap(m, prev, ev.deg);
       m = Math.max(BASS_LO, Math.min(BASS_TOP, m));
       prev = m;
       out.push({ beat: ev.beat, dur: ev.dur, vel: ev.vel, midi: m, deg: ev.deg });
