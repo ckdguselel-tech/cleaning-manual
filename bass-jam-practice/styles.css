@@ -575,6 +575,9 @@ input.vf:disabled{opacity:.4;pointer-events:none}
 .dock-parts i{width:7px;height:7px;border-radius:50%;background:var(--metal);display:block;transition:background .1s,box-shadow .1s,transform .12s var(--ease-spring)}
 .dock-parts i.lit{background:var(--amber);box-shadow:0 0 8px rgba(232,162,58,.85);transform:scale(1.35)}
 .dock-parts i.muted{background:transparent;border:1px solid var(--line);box-shadow:none}
+.dock-bpm{display:flex;flex-direction:column;align-items:flex-end;line-height:1;flex:none;margin-left:1px}
+.dock-bpm b{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.dock-bpm span{font-family:"JetBrains Mono",monospace;font-size:6px;letter-spacing:.2em;color:var(--ink-3);margin-top:2px}
 
 /* ══ import sheet ═══════════════════════════════════════ */
 .sheet-wrap{

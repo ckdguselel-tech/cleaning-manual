@@ -830,7 +830,7 @@ var el = {};
  'dockFill','tempoPlan',
  'bpmNum','bpmSlider','tapBtn','beatPips','bars','loopSw','loopTxt','loopClear','chordName','chordSub','legend','neckScroll','neck',
  'rootHint','scaleBtn','strips','grooveChips','masterSlider','masterVal','sampleMeta','playBtn','playIcon','dockBar','dockTotal',
- 'dockChord','dockSub','dockParts','importBtn','importWrap','impText','impName','impBpm','impPreview','impAdd','impClear','impList'
+ 'dockChord','dockSub','dockParts','dockBpm','importBtn','importWrap','impText','impName','impBpm','impPreview','impAdd','impClear','impList'
 ].forEach(function(id){ el[id] = document.getElementById(id); });
 
 /* ─────────────────────────── render: rail ────────────────────────── */
@@ -1240,6 +1240,7 @@ function setBpm(v, opts){
   state.bpm = n;
   el.bpmNum.textContent = n;
   el.bpmSlider.value = n;
+  if(el.dockBpm) el.dockBpm.textContent = n;
   store.set('bpm.' + curSong.id, n);
   if(changed){
     el.bpmNum.classList.add('bump');
@@ -1272,6 +1273,7 @@ function selectSong(id, opts){
 
   el.bpmNum.textContent = state.bpm;
   el.bpmSlider.value = state.bpm;
+  if(el.dockBpm) el.dockBpm.textContent = state.bpm;
   renderRail();
   renderChart();
   renderGroove();
