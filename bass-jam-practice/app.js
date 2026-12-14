@@ -167,33 +167,54 @@ function rep(s, n){ var a = []; for(var i = 0; i < n; i++) a.push(s); return a.j
 
 var SONGS = [
   /* ── 입문 ───────────────────────────────────────────── */
-  { id:'chameleon', title:'Chameleon', composer:'Herbie Hancock', level:'입문', key:'B♭m', bpm:98, groove:'funkhalf',
+  { id:'chameleon', title:'Chameleon', composer:'Herbie Hancock', level:'입문', key:'Bbm', bpm:98, groove:'funkhalf',
     chart: rep('Bbm7 | Eb7', 8),
-    note:'B♭m–E♭7 두 코드 뱀프 · 16마디 AABB' },
+    note:'B♭m–E♭7 두 코드 뱀프 · 16마디 AABB · 베이스는 두 음만으로 버텨도 충분해' },
   { id:'sowhat', title:'So What', composer:'Miles Davis', level:'입문', key:'Dm', bpm:132, groove:'swing',
     chart: rep('Dm7', 16) + ' | ' + rep('Ebm7', 8) + ' | ' + rep('Dm7', 8),
     note:'도리안 모드 32마디 · D 16 → E♭ 8 → D 8' },
-  { id:'cantaloupe', title:'Cantaloupe Island', composer:'Herbie Hancock', level:'입문', key:'Fm', bpm:104, groove:'boogaloo',
+  { id:'cantaloupe', title:'Cantaloupe Island', composer:'Herbie Hancock', level:'입문', key:'Fm', bpm:114, groove:'boogaloo',
     chart: rep('Fm7', 4) + ' | ' + rep('Db7', 4) + ' | ' + rep('Dm7', 4) + ' | ' + rep('Fm7', 4),
-    note:'16마디 3코드 모달 뱀프' },
-  { id:'watermelon', title:'Watermelon Man', composer:'Herbie Hancock', level:'입문', key:'F', bpm:126, groove:'boogaloo',
+    note:'16마디 3코드 모달 뱀프 · 채널 인기 버전 114 BPM' },
+  { id:'watermelon', title:'Watermelon Man', composer:'Herbie Hancock', level:'입문', key:'F', bpm:120, groove:'boogaloo',
     chart: 'F7#9 | F7#9 | F7#9 | F7#9 | Bb9 | Bb9 | F7#9 | F7#9 | C9 | Bb9 | C9 | Bb9 | C9 | Bb9 | F7#9 | F7#9',
     note:'F 16마디 블루스 · V–IV를 세 번 반복하는 엔딩' },
+  { id:'sunny', title:'Sunny', composer:'Bobby Hebb', level:'입문', key:'Am', bpm:115, groove:'funk16',
+    chart:'Am7 | C7 | Fmaj7 | Bm7b5 E7b9 | Am7 | C7 | Fmaj7 | Bm7b5 E7b9 | Am7 | C7 | Fmaj7 | Bb7 | Bm7b5 | E7b9 | Am7 | E7b9',
+    note:'16마디 · 12마디째 B♭7은 대리(♭II7) 코드 · 채널 인기 버전 115 BPM' },
+  { id:'songfather', title:'Song For My Father', composer:'Horace Silver', level:'입문', key:'Fm', bpm:132, groove:'latin',
+    chart:'Fm | Fm | Eb7 | Eb7 | Db7 | Gm7 C7sus | Fm | Fm | Eb7 | Eb7 | Fm | Fm | Eb7 Db7 | C7alt | Fm | Fm',
+    note:'16마디 라틴(A 8 + B 8) · Fm–E♭7–D♭7–C7 하행 라인' },
+  { id:'allblues', title:'All Blues', composer:'Miles Davis', level:'입문', key:'G', bpm:120, groove:'swing', meter:'6/8',
+    chart:'G7 | G7 | G7 | G7 | Gm7 | Gm7 | G7 | G7 | D7#9 | Eb7#9 | G7 | G7',
+    note:'12마디 블루스 · 원곡은 6/8이라 셔플(스윙)로 연주 · 9~10마디 D7♯9–E♭7♯9가 포인트' },
 
   /* ── 중급 ───────────────────────────────────────────── */
-  { id:'chicken', title:'The Chicken', composer:'Pee Wee Ellis · Jaco Pastorius', level:'중급', key:'B♭', bpm:104, groove:'funk16',
+  { id:'chicken', title:'The Chicken', composer:'Pee Wee Ellis · Jaco Pastorius', level:'중급', key:'Bb', bpm:105, groove:'funk16',
     chart:'Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | D7 | G7 | C7 | C7 | C7 | N.C. | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7',
-    note:'16마디 A 폼 · 브리지 E♭7–E♭7–D7–G7–C7–C7–C7 + 12마디 브레이크 · 13~16마디는 B♭7–E♭7 태그' },
-  { id:'bluebossa', title:'Blue Bossa', composer:'Kenny Dorham', level:'중급', key:'Cm', bpm:142, groove:'latin',
-    chart:'Cm7 | Cm7 | Fm7 | Fm7 | Dm7b5 | G7 | Cm7 | Cm7 | Ebm7 | Ab7 | Db^7 | Db^7 | Dm7b5 | G7 | Cm7 | Cm7',
-    note:'16마디 · Cm7 → E♭m7–A♭7 → D♭Maj7' },
-  { id:'autumn', title:'Autumn Leaves', composer:'Joseph Kosma', level:'중급', key:'Gm', bpm:132, groove:'swing',
-    chart:'Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | Gm7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | Gm7 | ' +
-          'Am7b5 | D7 | Gm7 | Gm7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 C7 | Fm7 Bb7 | Eb^7 | Eb^7 | Eb^7 | Eb^7',
-    note:'32마디 AABC · 마지막 4마디 E♭Maj7' },
+    note:'16마디 A 폼 · 브리지 E♭7–E♭7–D7–G7–C7–C7–C7 + 12마디 브레이크 · 13~16마디는 B♭7–E♭7 태그 (레퍼런스 105 BPM)' },
   { id:'cissy', title:'Cissy Strut', composer:'The Meters', level:'중급', key:'C', bpm:88, groove:'funk16',
     chart:'C9 | C9 | F9 | F9 | C9 | C9 | F9 | F9 | C9 | C9 | C9 | C9',
     note:'C9 스태틱 뱀프 · A(2마디) ×4 + B(4마디)' },
+  { id:'bluebossa', title:'Blue Bossa', composer:'Kenny Dorham', level:'중급', key:'Cm', bpm:150, groove:'latin',
+    chart:'Cm7 | Cm7 | Fm7 | Fm7 | Dm7b5 | G7 | Cm7 | Cm7 | Ebm7 | Ab7 | Db^7 | Db^7 | Dm7b5 | G7 | Cm7 | Cm7',
+    note:'16마디 · Cm7 → E♭m7–A♭7 → D♭Maj7 · 채널 인기 버전 150 BPM' },
+  { id:'autumn', title:'Autumn Leaves', composer:'Joseph Kosma', level:'중급', key:'Gm', bpm:120, groove:'swing',
+    chart:'Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | Gm7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | Gm7 | ' +
+          'Am7b5 | D7 | Gm7 | Gm7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 C7 | Fm7 Bb7 | Eb^7 | Eb^7 | Eb^7 | Eb^7',
+    note:'32마디 AABC · 마지막 4마디 E♭Maj7 · 채널 인기 버전 120 BPM' },
+  { id:'strasbourg', title:'Strasbourg St. Denis', composer:'Roy Hargrove', level:'중급', key:'Ab', bpm:100, groove:'funkhalf',
+    chart:'Bbm7 Cm7 | Dbmaj7 F7b9 | Bbm7 Cm7 | Dbmaj7 F7b9 | Bbm7 Cm7 | Dbmaj7 Eb7b9 | Abmaj7 F7b9 | F7b9',
+    note:'8마디 네오소울 그루브 · B♭m7–C♯m7–D♭Maj7–F7♭9 크로매틱 하강 · 원곡 100 BPM' },
+  { id:'twoofus', title:'Just The Two Of Us', composer:'Bill Withers · Grover Washington Jr.', level:'중급', key:'Fm', bpm:80, groove:'funkhalf',
+    chart:'Dbmaj7 C7 | Fm7 Ebm7 Ab7 | Dbmaj7 C7 | Fm7 | Dbmaj7 C7 | Fm7 Em7 Ebm7 Ab7 | Dbmaj7 C7 | Fm7',
+    note:'8마디 소울 그루브 · D♭Maj7–C7–Fm7 순환 · 80 BPM(채널 무료 배포판과 같은 템포)' },
+  { id:'lovely', title:"Isn't She Lovely", composer:'Stevie Wonder', level:'중급', key:'E', bpm:104, groove:'funk16',
+    chart:"C#m7 | F#9 | B11 B9 | E | C#m7 | F#9 | B11 B9 | E | Amaj7 | G#7#5 | C#m7 | F#9 | B11 | B9 | E | E G#7",
+    note:'16마디 · C♯m7–F♯9–B9–E 순환(VI–II7–V–I) · 후반 A♭Maj7–G♯7♯5 구간' },
+  { id:'sidewinder', title:'The Sidewinder', composer:'Lee Morgan', level:'중급', key:'Eb', bpm:132, groove:'boogaloo',
+    chart:'Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Ab7 | Ab7 | Ab7 | Ab7 | Eb7 | Eb7 | Eb7 | Eb7 | Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | Eb7 | Eb7',
+    note:'24마디 블루스(E♭7 8 · A♭7 4 · E♭7 4 · B♭7 4 · E♭7 4) · 테마에서는 17~18마디에 마이너 코드가 들어와' },
 
   /* ── 상급 ───────────────────────────────────────────── */
   { id:'spain', title:'Spain', composer:'Chick Corea', level:'상급', key:'Bm', bpm:138, groove:'latin',
@@ -202,7 +223,12 @@ var SONGS = [
     note:'24마디 · G△7♯11 4 → F♯7♭13 4 → 5도 하행 → C♯7alt → Bm7–B7' },
   { id:'giantsteps', title:'Giant Steps', composer:'John Coltrane', level:'상급', key:'B', bpm:180, groove:'swing',
     chart:'Bmaj7 | D7 | Gmaj7 | Bb7 | Ebmaj7 | Am7 D7 | Gmaj7 | Bb7 | Ebmaj7 | F#7 | Bmaj7 | Fm7 Bb7 | Ebmaj7 | Am7 D7 | Gmaj7 | C#m7 F#7',
-    note:'16마디 3키 순환 · B–G–E♭ 콜트레인 체인지' }
+    note:'16마디 3키 순환 · B–G–E♭ 콜트레인 체인지' },
+  { id:'affirmation', title:'Affirmation', composer:'George Benson · José Feliciano', level:'상급', key:'Bm', bpm:104, groove:'funk16',
+    chart:'Em9 | Em9 | Bm9 | Bm9 | Em9 | Em9 | Bm9 | Bm9 | Bm9 | Am7 D7 | Gmaj9 | Gmaj9 | E9 | E9 | A9sus | A9sus | ' +
+          'Em9 | Em9 | Bm9 | Bm9 | Em9 | Em9 | Bm9 | Bm9 | Bm9 | Am7 D7 | Gmaj9 | C9 | F#m7 F9 | Em7 Eb9 | Dmaj9 | Dmaj9 | ' +
+          'Bbmaj9 | Bbmaj9 | Bbmaj9 | Bbmaj9 | Bbmaj9 | Bbmaj9 | A9sus | A9sus',
+    note:'40마디 AAB · Bm9–Em9 뱀프 → G△9 → B♭△9 브리지 · 훵크 16분 그루브' }
 ];
 
 /* 차트 텍스트 → 마디 배열 */
@@ -283,22 +309,22 @@ var GROOVES = {
   funk16: {
     label:'펑크 16',
     comp: {
-      guitar: [[0,.16,.95],[.75,.14,.6],[1.5,.14,.8],[2.25,.12,.55],[2.75,.14,.7],[3.5,.14,.85]],
-      keys:   [[.5,.34,.7],[1.75,.3,.55],[2.5,.34,.72],[3.25,.3,.5]],
-      bass:   [[0,.18,.98,'R'],[.75,.14,.72,'R'],[1.5,.14,.78,'O'],[1.75,.1,.6,'R'],
-               [2.25,.16,.82,'5'],[2.75,.14,.76,'R'],[3.25,.12,.62,'b7'],[3.5,.16,.9,'R'],[3.75,.1,.56,'O']]
+      guitar: [[0,.13,.92],[.75,.11,.52],[1.5,.12,.82],[2.25,.1,.46],[2.75,.11,.66],[3.25,.1,.42],[3.5,.12,.86]],
+      keys:   [[.5,.3,.58],[1.75,.24,.42],[2.5,.3,.6],[3.25,.24,.4]],
+      bass:   [[0,.2,.98,'R'],[.75,.13,.7,'R'],[1.5,.15,.8,'O'],[1.75,.09,.54,'R'],
+               [2.25,.15,.78,'5'],[2.75,.13,.72,'R'],[3.25,.11,.58,'b7'],[3.5,.15,.88,'R']]
     },
     drum: function(){
       var o = [];
-      var acc = [0.92,0.36,0.55,0.38, 0.86,0.36,0.58,0.42, 0.9,0.36,0.55,0.38, 0.84,0.4,0.6,0.44];
+      var acc = [0.95,0.3,0.52,0.32, 0.86,0.3,0.54,0.34, 0.9,0.3,0.52,0.32, 0.84,0.34,0.56,0.36];
       for(var i = 0; i < 16; i++){
         var t = i * 0.25;
         o.push({ t:t, inst:'hihat', vel: acc[i] });
       }
-      [0, .75, 2, 2.75, 3.5].forEach(function(t, i){ o.push({ t:t, inst:'kick', vel: i === 0 ? 1 : .8 }); });
+      [0, .75, 2, 2.75, 3.5].forEach(function(t, i){ o.push({ t:t, inst:'kick', vel: i === 0 ? 1 : .78 }); });
       [[1,.98],[3,.94]].forEach(function(p){ o.push({ t:p[0], inst:'snare', vel:p[1] }); });
-      o.push({ t:1.75, inst:'snare', vel:.2 });
-      o.push({ t:3.75, inst:'snare', vel:.24 });
+      o.push({ t:1.75, inst:'snare', vel:.16 });
+      o.push({ t:3.75, inst:'snare', vel:.2 });
       return o;
     }
   },
@@ -373,6 +399,26 @@ var Sound = (function(){
   var sub = { kick:null, snare:null, hat:null, stick:null };
   var samples = {}, order = ['kick','snare','hihat','openhat','stick'];
   var SAMPLE_GAIN = { kick:.86, snare:.9, hihat:.62, openhat:.26, stick:.62 };
+  /* 드럼 하나하나의 게이트 길이(초) — 펑크 킷처럼 꼬리를 딱 끊는다 */
+  var GATE = { kick:.30, snare:.24, hihat:.11, openhat:.38, stick:.10 };
+  /* 믹스 버스 톤 셰이핑 — 레퍼런스(펑크 백킹) 스펙트럼에 맞춘 고정 EQ */
+  var MIXEQ = [
+    { f: 35,  q: 1.2,  g: 2.0 },   /* 서브 아래쪽 채우기 */
+    { f: 58,  q: 1.4,  g: 3.5 },   /* 킥·베이스 아래쪽 */
+    { f: 82,  q: 1.8,  g: -5.5 },  /* 80Hz 붐빔만 살짝 */
+    { f: 100, q: 1.3,  g: 3.0 },   /* 베이스 기본음 두께 */
+    { f: 155, q: 1.4,  g: 9.5 },   /* 펀치 — 레퍼런스가 강한 대역 */
+    { f: 320, q: 1.4,  g: -3.0 },  /* 300Hz 언저리 먹먹함만 */
+    { f: 500, q: 0.9,  g: 6.5 },   /* 기타·베이스 몸통 — 레퍼런스가 두꺼운 대역 */
+    { f: 760, q: 1.1,  g: 3.0 },   /* 몸통 윗부분 */
+    { f: 1100, q: 0.8, g: 4.5 },   /* 픽·손끝 어택 */
+    { f: 1500, q: 0.9, g: 2.5 },   /* 스네어 몸통 */
+    { f: 2000, q: 1.0, g: 2.5 },   /* 프레즌스 */
+    { f: 4100, q: 1.0, g: -1.5 },  /* 4k 살짝 정리 */
+    { f: 5400, q: 1.0, g: 5.0 },   /* 햇·기타 윗숨 */
+    { f: 9000, q: 1.2,  g: -2.0 }, /* 8~10k 치찰음 */
+    { f: 14000, q: 0.7, g: 3.0 }   /* 공기감 */
+  ];
   var state = 'idle', ok = 0, active = [], fired = 0;
 
   function b64ToBuf(b64){
@@ -421,21 +467,62 @@ var Sound = (function(){
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
     try{ ctx = new AC(); }catch(e){ return null; }
-    master = ctx.createGain(); master.gain.value = 0.76;
+    master = ctx.createGain(); master.gain.value = 0.45;
     comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 3.8;
-    comp.attack.value = 0.004; comp.release.value = 0.2;
+    comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 2.2;
+    comp.attack.value = 0.007; comp.release.value = 0.26;
     /* 네 채널이 겹칠 때도 찌그러지지 않게 마지막에 부드러운 리미터 */
     lim = ctx.createWaveShaper(); lim.curve = limitCurve(); lim.oversample = '2x';
-    master.connect(comp); comp.connect(lim); lim.connect(ctx.destination);
+    /* 마스터 → (서브소닉 HP → 믹스 EQ) → 컴프레서 → 리미터 */
+    var sub20 = ctx.createBiquadFilter(); sub20.type = 'highpass'; sub20.frequency.value = 20; sub20.Q.value = 0.7;
+    master.connect(sub20);
+    var prev = sub20;
+    MIXEQ.forEach(function(b){
+      var f = ctx.createBiquadFilter();
+      f.type = 'peaking'; f.frequency.value = b.f; f.Q.value = b.q; f.gain.value = b.g;
+      prev.connect(f); prev = f;
+    });
+    prev.connect(comp); comp.connect(lim); lim.connect(ctx.destination);
     bus.drum = ctx.createGain(); bus.drum.gain.value = 1; bus.drum.connect(master);
     bus.guitar = ctx.createGain(); bus.guitar.gain.value = 1; bus.guitar.connect(master);
     bus.keys = ctx.createGain(); bus.keys.gain.value = 1; bus.keys.connect(master);
     bus.bass = ctx.createGain(); bus.bass.gain.value = 1; bus.bass.connect(master);
-    sub.kick = ctx.createGain(); sub.kick.gain.value = 1; sub.kick.connect(bus.drum);
-    sub.snare = ctx.createGain(); sub.snare.gain.value = 1; sub.snare.connect(bus.drum);
-    sub.hat = ctx.createGain(); sub.hat.gain.value = 1; sub.hat.connect(bus.drum);
-    sub.stick = ctx.createGain(); sub.stick.gain.value = 1; sub.stick.connect(bus.drum);
+    /* 드럼 서브버스 톤 — 킥은 단단하게, 스네어는 크랙, 햇은 밝게 */
+    sub.kick = ctx.createGain(); sub.kick.gain.value = 1;
+    sub.snare = ctx.createGain(); sub.snare.gain.value = 1;
+    sub.hat = ctx.createGain(); sub.hat.gain.value = 1;
+    sub.stick = ctx.createGain(); sub.stick.gain.value = 1;
+    function chain(src, spec){
+      var p = src;
+      spec.forEach(function(b2){
+        var f = ctx.createBiquadFilter();
+        f.type = b2.t; f.frequency.value = b2.f;
+        if(b2.q != null) f.Q.value = b2.q;
+        if(b2.g != null) f.gain.value = b2.g;
+        p.connect(f); p = f;
+      });
+      p.connect(bus.drum);
+    }
+    chain(sub.kick, [
+      { t:'highpass', f: 33, q: 0.7 },
+      { t:'peaking', f: 70, q: 1.1, g: 5.0 },
+      { t:'peaking', f: 330, q: 1.0, g: -3.0 },
+      { t:'lowpass', f: 5200, q: 0.7 }
+    ]);
+    chain(sub.snare, [
+      { t:'highpass', f: 165, q: 0.7 },
+      { t:'peaking', f: 400, q: 1.0, g: -2.0 },
+      { t:'peaking', f: 3600, q: 0.9, g: 5.0 },
+      { t:'lowpass', f: 12000, q: 0.7 }
+    ]);
+    chain(sub.hat, [
+      { t:'highpass', f: 6000, q: 0.7 },
+      { t:'peaking', f: 9500, q: 0.8, g: 2.5 }
+    ]);
+    chain(sub.stick, [
+      { t:'peaking', f: 2400, q: 1.2, g: 2.0 },
+      { t:'highpass', f: 400, q: 0.7 }
+    ]);
     noiseBuf = makeNoise();
     satCurve = (function(){
       var k = 3, n = 1024, c = new Float32Array(n);
@@ -481,13 +568,20 @@ var Sound = (function(){
   function playSample(name, t, vel, gainMul){
     var s = samples[name];
     if(!s) return false;
-    var src = ctx.createBufferSource(), g = ctx.createGain();
+    var src = ctx.createBufferSource(), g = ctx.createGain(), env = ctx.createGain();
+    var amp = (s.gain || 1) * (gainMul == null ? 1 : gainMul) * clamp(vel, 0, 1.3);
+    g.gain.value = 1;
     src.buffer = s.buf;
-    g.gain.value = (s.gain || 1) * (gainMul == null ? 1 : gainMul) * clamp(vel, 0, 1.3);
-    src.connect(g); g.connect(dest(name));
+    src.connect(g); g.connect(env); env.connect(dest(name));
     var when = Math.max(t, ctx.currentTime + 0.001);
     var off = Math.min(s.onset || 0, Math.max(0, s.buf.duration - 0.05));
-    try{ src.start(when, off); }catch(e){ return false; }
+    /* 게이트 — 어택 직후 붙잡고 게이트 길이에서 딱 끊어 잔향·울림을 지운다 */
+    var gate = Math.min(GATE[name] || 0.3, Math.max(0.05, s.buf.duration - off));
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(amp, when + 0.0012);
+    env.gain.setValueAtTime(amp, when + Math.min(gate * 0.45, 0.05));
+    env.gain.exponentialRampToValueAtTime(Math.max(0.0001, amp * 0.02), when + gate);
+    try{ src.start(when, off, gate + 0.02); }catch(e){ return false; }
     track(src);
     return true;
   }
@@ -553,28 +647,28 @@ var Sound = (function(){
   function pluck(midi, t, vel, dur){
     fired++;
     var f = 440 * Math.pow(2, (midi - 69) / 12);
-    var tail = Math.max(0.22, dur * 1.3);
+    var tail = Math.max(0.16, dur * 1.15);
     var out = ctx.createGain(); out.gain.value = 1.26; out.connect(bus.guitar);
     /* 저역 먹먹함 정리 — 베이스와 부딪히지 않게 */
-    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 160; hp.Q.value = 0.6;
-    /* 바디의 따뜻함 (300~500Hz) */
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 190; hp.Q.value = 0.6;
+    /* 바디의 따뜻함 (300~500Hz) — 320Hz는 마스터에서 빼므로 여기선 살짝만 */
     var body = ctx.createBiquadFilter(); body.type = 'peaking';
-    body.frequency.value = 380; body.Q.value = 0.9; body.gain.value = 2.5;
+    body.frequency.value = 380; body.Q.value = 0.9; body.gain.value = 0.6;
     /* 다이나믹 감쇠 — 어택은 열고 서스테인에서 부드럽게 닫는다 */
     var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.0;
-    lp.frequency.setValueAtTime(Math.min(12000, f * 11), t);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(1500, f * 3.4), t + Math.max(0.12, dur * 0.8));
-    /* 픽업 어택 프레즌스 (1.8~3.2kHz) */
+    lp.frequency.setValueAtTime(Math.min(12000, f * 10), t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(1800, f * 3.6), t + Math.max(0.09, dur * 0.7));
+    /* 픽업 어택 프레즌스 (1.8~3.2kHz) — 펑크 컴핑의 ’칙’ 소리 */
     var pk = ctx.createBiquadFilter(); pk.type = 'peaking';
-    pk.frequency.value = 2200; pk.Q.value = 1.1; pk.gain.value = 4.5;
+    pk.frequency.value = 2200; pk.Q.value = 1.1; pk.gain.value = 5.5;
     var pk2 = ctx.createBiquadFilter(); pk2.type = 'peaking';
-    pk2.frequency.value = 3000; pk2.Q.value = 1.4; pk2.gain.value = 2.2;
+    pk2.frequency.value = 3000; pk2.Q.value = 1.4; pk2.gain.value = 3.2;
     /* 브라이트 컷 — 치찰음만 방지 */
     var air = ctx.createBiquadFilter(); air.type = 'lowpass';
-    air.frequency.value = 5500; air.Q.value = 0.7;
+    air.frequency.value = 7200; air.Q.value = 0.7;
     var amp = ctx.createGain();
     amp.gain.setValueAtTime(0.0001, t);
-    amp.gain.linearRampToValueAtTime(1.10 * vel, t + 0.005);
+    amp.gain.linearRampToValueAtTime(1.02 * vel, t + 0.003);
     amp.gain.exponentialRampToValueAtTime(0.0001, t + tail);
     hp.connect(body); body.connect(lp); lp.connect(pk); pk.connect(pk2); pk2.connect(air); air.connect(amp); amp.connect(out);
     /* 클린 일렉트릭 — triangle 바디에 saw를 살짝 섞어 싱글 픽업의 배음을 채운다 */
@@ -600,28 +694,31 @@ var Sound = (function(){
   function bass(midi, t, vel, dur){
     fired++;
     var f = 440 * Math.pow(2, (midi - 69) / 12);
-    var tail = Math.max(0.30, dur * 1.5);
+    var tail = Math.max(0.26, dur * 1.35);
     var peak = 0.92 * vel;
-    var out = ctx.createGain(); out.gain.value = 0.68; out.connect(bus.bass);
+    var out = ctx.createGain(); out.gain.value = 0.7; out.connect(bus.bass);
     /* 깊은 저역 — 베이스의 몸통 */
     var low = ctx.createBiquadFilter(); low.type = 'peaking';
-    low.frequency.value = 95; low.Q.value = 1.0; low.gain.value = 4.0;
+    low.frequency.value = 95; low.Q.value = 1.0; low.gain.value = 5.5;
     /* 우디한 중저역 — 손가락이 닿는 소리 */
     var wood = ctx.createBiquadFilter(); wood.type = 'peaking';
-    wood.frequency.value = 380; wood.Q.value = 1.1; wood.gain.value = 3.0;
+    wood.frequency.value = 380; wood.Q.value = 1.1; wood.gain.value = 1.2;
+    /* 2배음 대역 — 레퍼런스 베이스가 두툼하게 들리는 자리 */
+    var thick = ctx.createBiquadFilter(); thick.type = 'peaking';
+    thick.frequency.value = 165; thick.Q.value = 1.2; thick.gain.value = 3.5;
     /* 톤 감쇠 — 어택은 열고 서스테인에서 닫는다 */
     var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.9;
     lp.frequency.setValueAtTime(Math.min(4200, f * 14), t);
     lp.frequency.exponentialRampToValueAtTime(Math.max(900, f * 4.5), t + Math.max(0.10, dur * 0.7));
     /* 핑거 어택 프레즌스 */
     var fin = ctx.createBiquadFilter(); fin.type = 'peaking';
-    fin.frequency.value = 1100; fin.Q.value = 1.2; fin.gain.value = 3.2;
+    fin.frequency.value = 1100; fin.Q.value = 1.2; fin.gain.value = 4.5;
     var amp = ctx.createGain();
     amp.gain.setValueAtTime(0.0001, t);
     amp.gain.linearRampToValueAtTime(peak, t + 0.008);
     amp.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.34), t + Math.max(0.12, dur * 0.55));
     amp.gain.exponentialRampToValueAtTime(0.0001, t + tail);
-    lp.connect(low); low.connect(wood); wood.connect(fin); fin.connect(amp); amp.connect(out);
+    lp.connect(low); low.connect(thick); thick.connect(wood); wood.connect(fin); fin.connect(amp); amp.connect(out);
     /* 바디 — sine 저역 + triangle + 약간의 픽업 개성(saw) */
     var parts = [[1, 1, 'sine'], [1, .55, 'triangle'], [1, .16, 'sawtooth'], [2, .18, 'sine']];
     parts.forEach(function(p, i){
@@ -652,9 +749,9 @@ var Sound = (function(){
     modG.gain.setValueAtTime(f * 2.2 * vel, t);
     modG.gain.exponentialRampToValueAtTime(Math.max(1, f * 0.05), t + 0.32);
     mod.connect(modG); modG.connect(carrier.frequency);
-    lp.type = 'lowpass'; lp.frequency.value = 5200;
+    lp.type = 'lowpass'; lp.frequency.value = 4600;
     amp.gain.setValueAtTime(0.0001, t);
-    amp.gain.linearRampToValueAtTime(0.5 * vel, t + 0.006);
+    amp.gain.linearRampToValueAtTime(0.44 * vel, t + 0.006);
     amp.gain.exponentialRampToValueAtTime(0.16 * vel, t + 0.45);
     amp.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.6, dur + 0.4));
     carrier.connect(lp); lp.connect(amp); amp.connect(bus.keys);
@@ -738,12 +835,12 @@ var state = {
   countIn: store.get('countIn', true),
   scale: !!store.get('scale', false),
   focus: store.get('focus', 'all'),
-  master: clamp(Number(store.get('master', 0.76)) || 0, 0, 1),
+  master: clamp(Number(store.get('master', 0.245)) || 0, 0, 1),
   loopOn: !!store.get('loopOn', false),
   loop: { a:-1, b:-1 },
   mix: {
     drum:   { vol: clamp(Number(store.get('vol.drum', .82)) || 0, 0, 1), muted: !!store.get('mute.drum', false) },
-    guitar: { vol: clamp(Number(store.get('vol.guitar', .76)) || 0, 0, 1), muted: !!store.get('mute.guitar', false) },
+    guitar: { vol: clamp(Number(store.get('vol.guitar', .8)) || 0, 0, 1), muted: !!store.get('mute.guitar', false) },
     keys:   { vol: clamp(Number(store.get('vol.keys', .5)) || 0, 0, 1), muted: !!store.get('mute.keys', false) },
     bass:   { vol: clamp(Number(store.get('vol.bass', .78)) || 0, 0, 1), muted: !!store.get('mute.bass', false) }
   }
@@ -1021,7 +1118,7 @@ function renderChart(startReal){
   });
   paintLoop();
 
-  el.chartMeta.textContent = bars.length + ' BARS · 4/4';
+  el.chartMeta.textContent = bars.length + ' BARS · ' + (curSong.meter && curSong.meter !== '4/4' ? curSong.meter + ' → 4/4' : '4/4');
   el.dockTotal.textContent = '/ ' + String(bars.length).padStart(2, '0');
   el.songTitle.textContent = curSong.title;
   el.songComposer.textContent = curSong.composer;
