@@ -190,9 +190,9 @@ var SONGS = [
     note:'12마디 블루스 · 원곡은 6/8이라 셔플(스윙)로 연주 · 9~10마디 D7♯9–E♭7♯9가 포인트' },
 
   /* ── 중급 ───────────────────────────────────────────── */
-  { id:'chicken', title:'The Chicken', composer:'Pee Wee Ellis · Jaco Pastorius', level:'중급', key:'Bb', bpm:105, groove:'funk16',
+  { id:'chicken', title:'The Chicken', composer:'Pee Wee Ellis · Jaco Pastorius', level:'중급', key:'Bb', bpm:95, groove:'orig',
     chart:'Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | D7 | G7 | C7 | C7 | C7 | N.C. | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7',
-    note:'16마디 A 폼 · 브리지 E♭7–E♭7–D7–G7–C7–C7–C7 + 12마디 브레이크 · 13~16마디는 B♭7–E♭7 태그 (레퍼런스 105 BPM)' },
+    note:'16마디 A 폼 · 브리지 E♭7–E♭7–D7–G7–C7–C7–C7 + 12마디 브레이크 · 13~16마디는 B♭7–E♭7 태그 (레퍼런스 실측 95 BPM)' },
   { id:'cissy', title:'Cissy Strut', composer:'The Meters', level:'중급', key:'C', bpm:88, groove:'funk16',
     chart:'C9 | C9 | F9 | F9 | C9 | C9 | F9 | F9 | C9 | C9 | C9 | C9',
     note:'C9 스태틱 뱀프 · A(2마디) ×4 + B(4마디)' },
@@ -263,6 +263,9 @@ function compileChart(text){
 }
 
 SONGS.forEach(function(s){ s.bars = compileChart(s.chart); s.builtin = true; });
+
+/* 원곡 시그니처 그루브(sig.js)가 있는 곡은 그 곡의 원곡 패턴을 기본으로 쓴다 */
+SONGS.forEach(function(s){ if(typeof SIG !== 'undefined' && SIG[s.id]) s.groove = 'orig'; });
 
 /* 가져온 곡 */
 function customIds(){ var v = store.get('customIds', []); return Array.isArray(v) ? v : []; }
@@ -392,9 +395,34 @@ var GROOVES = {
 };
 var GROOVE_KEYS = ['swing','funk16','funkhalf','latin','boogaloo'];
 
+/* ── 곡별 원곡 시그니처 그루브 ──────────────────────────────────────
+   state.groove === 'orig' 이면 그 곡의 SIG 패턴(원곡 리프·음 길이)으로 연주한다.
+   아래 그루브 칩으로 공통 그루브로 바꿔 칠 수도 있다. */
+function hasSig(id){ return typeof SIG !== 'undefined' && !!SIG[id]; }
+function grooveOf(real){
+  if(state.groove === 'orig' && hasSig(curSong.id)) return SIG[curSong.id];
+  return GROOVES[state.groove] || GROOVES.swing;
+}
+function grooveLabel(){
+  if(state.groove === 'orig' && hasSig(curSong.id)) return SIG[curSong.id].label || '원곡';
+  return (GROOVES[state.groove] || {}).label || '—';
+}
+/* 공통 그루브([박, 길이, 셈여림, 도수])와 원곡 패턴({s,l,v,d})을 같은 형태로 */
+function evOf(spec, bi, bar){
+  var a = (typeof spec === 'function') ? (spec(bi, bar) || []) : (spec || []);
+  var out = [];
+  for(var i = 0; i < a.length; i++){
+    var e = a[i];
+    if(e == null) continue;
+    if(e.s != null) out.push({ beat: e.s * 0.25, dur: (e.l == null ? 1 : e.l) * 0.25, vel: (e.v == null ? 0.8 : e.v), deg: e.d });
+    else out.push({ beat: e[0], dur: e[1], vel: e[2], deg: e[3] });
+  }
+  return out;
+}
+
 /* ───────────────────────────── audio ─────────────────────────────── */
 var Sound = (function(){
-  var ctx = null, master = null, comp = null, lim = null, noiseBuf = null, satCurve = null;
+  var ctx = null, master = null, comp = null, lim = null, noiseBuf = null, satCurve = null, rv = null, outTrim = null;
   var bus = { drum:null, guitar:null, keys:null, bass:null };
   var vin = { guitar:null, keys:null, bass:null };   /* 악기별 보이스 입력단 */
   var sub = { kick:null, snare:null, hat:null, stick:null };
@@ -408,20 +436,20 @@ var Sound = (function(){
      마스터 EQ는 건드리지 않는다. 악기별 톤은 각 보이스 체인에서 잡는다. */
   var MIXEQ = [
     { f: 35,  q: 1.2,  g: 2.0 },   /* 서브 아래쪽 채우기 */
-    { f: 58,  q: 1.4,  g: 3.5 },   /* 킥·베이스 아래쪽 */
-    { f: 82,  q: 1.8,  g: -5.5 },  /* 80Hz 붐빔만 살짝 */
-    { f: 100, q: 1.3,  g: 3.0 },   /* 베이스 기본음 두께 */
-    { f: 155, q: 1.4,  g: 9.5 },   /* 펀치 — 레퍼런스가 강한 대역 */
-    { f: 320, q: 1.4,  g: -3.0 },  /* 300Hz 언저리 먹먹함만 */
-    { f: 500, q: 0.9,  g: 6.0 },   /* 기타·베이스 몸통 — 레퍼런스가 두꺼운 대역 */
-    { f: 760, q: 1.1,  g: 2.5 },   /* 몸통 윗부분 */
-    { f: 1100, q: 0.8, g: 4.0 },   /* 픽·손끝 어택 */
-    { f: 1500, q: 0.9, g: 2.5 },   /* 스네어 몸통 */
-    { f: 2000, q: 1.0, g: 2.0 },   /* 프레즌스 */
-    { f: 4100, q: 1.0, g: -1.5 },  /* 4k 살짝 정리 */
-    { f: 5400, q: 1.0, g: 5.0 },   /* 햇·기타 윗숨 */
-    { f: 9000, q: 1.2, g: -2.0 },  /* 8~10k 치찰음 */
-    { f: 14000, q: 0.7, g: 3.0 }   /* 공기감 */
+    { f: 58,  q: 1.4,  g: 3.0 },   /* 킥·베이스 아래쪽 */
+    { f: 82,  q: 1.8,  g: 1.0 },   /* 80Hz */
+    { f: 100, q: 1.3,  g: 4.0 },   /* 베이스 기본음 두께 */
+    { f: 155, q: 1.4,  g: 8.5 },   /* 펀치 — 레퍼런스가 강한 대역 */
+    { f: 320, q: 1.4,  g: -2.0 },  /* 300Hz 언저리 먹먹함 */
+    { f: 500, q: 0.9,  g: 4.0 },   /* 중역 */
+    { f: 760, q: 1.1,  g: 2.0 },   /* 몸통 */
+    { f: 1100, q: 0.8, g: 3.0 },   /* 픽·손끝 어택 */
+    { f: 1500, q: 0.9, g: 1.0 },   /* 스네어 몸통 */
+    { f: 2000, q: 1.0, g: 1.0 },   /* 프레즌스 */
+    { f: 4100, q: 1.0, g: -1.0 },  /* 4k 살짝 정리 */
+    { f: 5400, q: 1.0, g: 5.5 },   /* 햇·기타 윗숨 */
+    { f: 9000, q: 1.2, g: 1.0 },   /* 8~10k 치찰음 */
+    { f: 14000, q: 0.7, g: 4.5 }   /* 공기감 */
   ];
 
 
@@ -488,11 +516,33 @@ var Sound = (function(){
       f.type = 'peaking'; f.frequency.value = b.f; f.Q.value = b.q; f.gain.value = b.g;
       prev.connect(f); prev = f;
     });
-    prev.connect(comp); comp.connect(lim); lim.connect(ctx.destination);
+    prev.connect(comp); comp.connect(lim);
+    /* 전체 출력 트림 — 레퍼런스 음량(-18.2 dBFS)에 맞춘 상수 */
+    var outG = ctx.createGain(); outG.gain.value = 0.80;
+    lim.connect(outG); outG.connect(ctx.destination);
+    outTrim = outG;
     bus.drum = ctx.createGain(); bus.drum.gain.value = 1; bus.drum.connect(master);
     bus.guitar = ctx.createGain(); bus.guitar.gain.value = 1; bus.guitar.connect(master);
     bus.keys = ctx.createGain(); bus.keys.gain.value = 1; bus.keys.connect(master);
     bus.bass = ctx.createGain(); bus.bass.gain.value = 1; bus.bass.connect(master);
+    /* 룸 리버브 — 건반·기타 뒤에 짧은 방 울림. 원곡의 '공간'을 만들어 준다 */
+    (function(){
+      var len = Math.floor(ctx.sampleRate * 0.85);
+      var ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for(var c = 0; c < 2; c++){
+        var d = ir.getChannelData(c);
+        for(var i = 0; i < len; i++){
+          var decay = Math.pow(1 - i / len, 3.4);
+          d[i] = (Math.random() * 2 - 1) * decay * 0.6;
+        }
+      }
+      rv = ctx.createConvolver(); rv.buffer = ir;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4600; lp.Q.value = 0.6;
+      var out = ctx.createGain(); out.gain.value = 0.13;
+      rv.connect(lp); lp.connect(out); out.connect(master);
+      var sg = ctx.createGain(); sg.gain.value = 0.13; bus.guitar.connect(sg); sg.connect(rv);
+      var sk = ctx.createGain(); sk.gain.value = 0.16; bus.keys.connect(sk); sk.connect(rv);
+    })();
     /* 악기 보이스 — 실제 녹음 샘플의 몸통은 살리고, 겹침만 가볍게 정리 */
     function vchain(inst, trim, spec){
       var head = ctx.createGain(); head.gain.value = trim;
@@ -740,25 +790,28 @@ var Sound = (function(){
     var availReal = Math.max(0.06, (s.buf.duration - off) / ratio);
     var peak, hold, rel, open, closed, atk;
     if(inst === 'guitar'){
-      /* 펑크 컴핑 — 짧게 물고 손날로 끊는다. 톤도 같이 닫혀야 뮤트처럼 들린다 */
+      /* 펑크 컴핑 — 짧은 뮤트 스크래치는 손날로 끊고, 긴 코드는 현이 살아 있게 */
+      var ring = dur >= 0.24;
       peak = 0.92 * v;
-      rel = 0.030;
+      rel = ring ? 0.075 : 0.030;
       hold = clamp(Math.min(dur, availReal - rel - 0.03), 0.045, availReal - rel - 0.02);
-      open = 5200 + 2800 * v; closed = 1800 + 900 * (1 - v * 0.5);
-      atk = 0.0018;
+      open = 5200 + 2800 * v;
+      closed = ring ? (3100 + 1000 * v) : (1800 + 900 * (1 - v * 0.5));
+      atk = ring ? 0.0028 : 0.0018;
     } else if(inst === 'keys'){
       /* 로즈 — 부드러운 어택, 긴 꼬리를 자연스럽게 놓아준다 */
       peak = 0.80 * v;
-      rel = 0.16;
-      hold = clamp(Math.min(dur + 0.05, availReal - rel - 0.05), 0.10, availReal - rel - 0.03);
+      rel = 0.26;
+      hold = clamp(Math.min(dur + 0.05, availReal - rel - 0.04), 0.10, availReal - rel - 0.02);
       open = 5200 + 1600 * v; closed = 3000;
       atk = 0.004;
     } else {
-      /* 핑거 베이스 — 손끝 어택 뒤 짧고 통통한 릴리즈 */
+      /* 핑거 베이스 — 길게 끌고 가는 음은 몸통을 살리고, 짧은 음만 통통하게 */
+      var longB = dur >= 0.35;
       peak = 1.0 * v;
-      rel = 0.025;
+      rel = longB ? 0.085 : 0.030;
       hold = clamp(Math.min(dur, availReal - rel - 0.03), 0.05, availReal - rel - 0.02);
-      open = 2800 + 1600 * v; closed = 1200;
+      open = 2800 + 1600 * v; closed = longB ? 1600 : 1200;
       atk = 0.0022;
     }
     lp.frequency.setValueAtTime(open, when);
@@ -948,7 +1001,7 @@ var Sound = (function(){
       var s = pickSmp(inst, midi);
       return s ? { m: s.m, shift: midi - s.m, c: s.c, dur: Math.round(s.buf.duration * 1000) } : null;
     },
-    tap: function(){ return lim || master; },
+    tap: function(){ return outTrim || lim || master; },
     gains: function(){
       var out = {};
       ['drum','guitar','keys','bass'].forEach(function(k){ out[k] = bus[k] ? +bus[k].gain.value.toFixed(3) : null; });
@@ -1058,9 +1111,13 @@ function bassMidi(chord, deg, nextChord){
   if(deg === 'O') return r + 12;
   if(deg === '5') return r + 7;
   if(deg === '3') return r + third;
+  if(deg === 'b3') return r + 3;
   if(deg === 'b7') return r + (chord.maj7 ? 11 : 10);
+  if(deg === '7') return r + 11;
   if(deg === '6') return r + 9;
   if(deg === '4') return r + 5;
+  if(deg === '2') return r + 2;
+  if(deg === 'b6') return r + 8;
   if(deg === '9') return r + 14;
   if(deg === 'APP'){
     /* 워킹 — 다음 마디 코드로 반음에서 다가가기 */
@@ -1070,7 +1127,15 @@ function bassMidi(chord, deg, nextChord){
   }
   return r;
 }
-
+/* 시그니처 리드(한 음씩) — 기타 음역(C3~)으로 올려 연주 */
+function leadMidi(chord, deg){
+  if(!chord || chord.nc) return null;
+  var r = 48 + mod(chord.root, 12);
+  while(r < 52) r += 12;
+  var map = { R:0, '2':2, b3:3, '3':(chord.minor ? 3 : 4), '4':5, '5':7, '6':9, b7: (chord.maj7 ? 11 : 10), '7':11, O:12, '9':14, b6:8 };
+  var d = (map[deg] == null) ? 0 : map[deg];
+  return r + d;
+}
 function queue(v){
   vis.push(v);
   if(vis.length > 2 && vis[vis.length - 1].t < vis[vis.length - 2].t){
@@ -1096,52 +1161,72 @@ function scheduleBar(abs){
   }
 
   var bar = curSong.bars[real];
-  var g = GROOVES[state.groove] || GROOVES.swing;
+  var g = grooveOf(real);
+  var bi = mod(real, Math.max(1, g.cycle || 1));
 
-  g.drum().forEach(function(e){
-    var t = t0 + e.t * beat;
+  /* 드럼 — 다운비트는 거의 정확히, 오프비트는 살짝 몸으로 타게 */
+  var dr = (typeof g.drum === 'function') ? (g.drum(bi, bar) || []) : [];
+  dr.forEach(function(e){
+    var hum = (e.t % 1 === 0) ? (Math.random() - 0.5) * 0.003 : (Math.random() - 0.5) * 0.007;
+    var t = t0 + e.t * beat + hum;
     Sound.hit(e.inst, t, e.vel, e.inst === 'openhat');
     queue({ t: t, kind:'hit', part:'drum' });
   });
 
   ['guitar','keys'].forEach(function(part){
-    var pat = (g.comp[part] || []);
+    var pat = evOf(g.comp && g.comp[part], bi, bar);
     pat.forEach(function(ev, ei){
-      var seg = segAt(bar, ev[0]);
+      var seg = segAt(bar, ev.beat);
       if(!seg || seg.nc) return;
-      var t = t0 + ev[0] * beat;
-      var dur = ev[1] * beat;
+      var t = t0 + ev.beat * beat;
+      var dur = ev.dur * beat;
       var notes = voicingOf(seg.chord, part);
       if(!notes.length) return;
+      /* 사람 손의 미세한 흔들림 — 건반은 살짝 늦게 앉고, 기타는 스트로크 방향에 따라 */
+      var hum = part === 'guitar'
+        ? (Math.random() - 0.5) * 0.008 + ((ev.beat % 1) ? 0.003 : 0)
+        : 0.002 + Math.random() * 0.005;
       /* 기타는 실제 스트럼처럼 현을 훑는다 — 3현 기준 다운 14ms, 업 11ms, 낮은 현이 먼저 */
       var up = (ei % 2) === 1;
       var n = notes.length;
       notes.forEach(function(m, i){
         if(part === 'guitar'){
           var lag = up ? (n - 1 - i) * 0.0055 : i * 0.007;
-          var acc = ev[2] * 0.92 * (up ? (1 - i * 0.07) : (1 - i * 0.05));
-          Sound.pluck(m, t + lag + (Math.random() - 0.5) * 0.004, acc, Math.max(0.14, dur));
+          var acc = ev.vel * 0.92 * (up ? (1 - i * 0.07) : (1 - i * 0.05));
+          Sound.pluck(m, t + lag + hum + (Math.random() - 0.5) * 0.004, acc, Math.max(0.12, dur));
         } else {
-          Sound.ep(m, t + i * 0.003 + (Math.random() - 0.5) * 0.003, ev[2] * 0.85 * (1 - i * 0.04), Math.max(0.3, dur));
+          Sound.ep(m, t + i * 0.002 + hum + (Math.random() - 0.5) * 0.004, ev.vel * 0.85 * (1 - i * 0.04), Math.max(0.3, dur));
         }
       });
       queue({ t: t, kind:'hit', part: part });
     });
   });
 
+  /* 시그니처 리드 — 원곡 리프를 한 음씩 */
+  var ld = evOf(g.comp && g.comp.lead, bi, bar);
+  ld.forEach(function(ev){
+    var seg = segAt(bar, ev.beat);
+    if(!seg || seg.nc) return;
+    var m = leadMidi(seg.chord, ev.deg);
+    if(m === null) return;
+    var t = t0 + ev.beat * beat + (Math.random() - 0.5) * 0.008;
+    Sound.pluck(m, t, ev.vel * (0.9 + Math.random() * 0.12), Math.max(0.18, ev.dur * beat));
+    queue({ t: t, kind:'hit', part:'guitar' });
+  });
+
   /* 베이스 — 그루브별 라인, N.C. 마디는 쉼 */
-  var bassPat = (g.comp.bass || []);
+  var bassPat = evOf(g.comp && g.comp.bass, bi, bar);
   if(bassPat.length){
     var nextBar = curSong.bars[mod(real + 1, totalBars())];
     var nextChord = (nextBar && nextBar.segs[0]) ? nextBar.segs[0].chord : null;
     bassPat.forEach(function(ev){
-      var seg = segAt(bar, ev[0]);
+      var seg = segAt(bar, ev.beat);
       if(!seg || seg.nc) return;
-      var m = bassMidi(seg.chord, ev[3], nextChord);
+      var m = bassMidi(seg.chord, ev.deg, nextChord);
       if(m === null) return;
-      var t = t0 + ev[0] * beat;
-      /* 베이스는 그리드에 정확히 — 다만 셈여림을 손으로 친 것처럼 조금 흘린다 */
-      Sound.bass(m, t, ev[2] * (0.96 + Math.random() * 0.08), Math.max(0.16, ev[1] * beat));
+      var t = t0 + ev.beat * beat;
+      /* 베이스는 그리드에 정확히 — 다만 셈여림과 2~4ms 흘림을 손으로 친 것처럼 */
+      Sound.bass(m, t + (Math.random() - 0.5) * 0.009, ev.vel * (0.95 + Math.random() * 0.1), Math.max(0.18, ev.dur * beat));
       queue({ t: t, kind:'hit', part:'bass' });
     });
   }
@@ -1294,7 +1379,7 @@ function renderChart(startReal){
   el.songNote.textContent = curSong.note || '코드 톤을 지판에서 찾으며 루트만으로 버티는 연습부터.';
   el.songKey.textContent = pretty(curSong.key || '—');
   el.songForm.textContent = bars.length + ' bars';
-  el.songGroove.textContent = (GROOVES[state.groove] || {}).label || '—';
+  el.songGroove.textContent = grooveLabel();
 
   var first = startReal != null ? segAt(bars[startReal], 0) : segAt(bars[0], 0);
   if(first) showChord(first.chord);
@@ -1540,7 +1625,7 @@ function renderTransport(){
     el.playIcon.innerHTML = '<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2"/>';
     el.statusBox.className = 'status live';
     el.statusTxt.textContent = 'PLAYING';
-    el.dockSub.textContent = (state.loopOn && state.loop.a >= 0 ? 'LOOP ' + (state.loop.a + 1) + '–' + (Math.max(state.loop.a, state.loop.b) + 1) + ' · ' : 'FORM · ') + (GROOVES[state.groove] || {}).label;
+    el.dockSub.textContent = (state.loopOn && state.loop.a >= 0 ? 'LOOP ' + (state.loop.a + 1) + '–' + (Math.max(state.loop.a, state.loop.b) + 1) + ' · ' : 'FORM · ') + grooveLabel();
   } else {
     el.playBtn.classList.remove('live');
     el.playBtn.setAttribute('aria-label', '재생');
@@ -1664,7 +1749,9 @@ function selectSong(id, opts){
 
   state.bpm = clamp(Number(store.get('bpm.' + s.id, s.bpm)) || s.bpm, 40, 220);
   state.groove = store.get('groove.' + s.id, s.groove) || s.groove;
-  if(!GROOVES[state.groove]) state.groove = s.groove;
+  if(state.groove === 'orig' && !hasSig(s.id)) state.groove = 'funk16';
+  if(state.groove !== 'orig' && !GROOVES[state.groove]) state.groove = s.groove || 'funk16';
+  if(state.groove !== 'orig' && !GROOVES[state.groove]) state.groove = 'funk16';
   var lp = store.get('loop.' + s.id, [-1, -1]);
   state.loop = { a: Array.isArray(lp) ? lp[0] : -1, b: Array.isArray(lp) ? lp[1] : -1 };
   if(state.loop.a >= s.bars.length) state.loop = { a:-1, b:-1 };
@@ -1713,10 +1800,13 @@ function paintFocus(){
 /* ─────────────────────────── groove chips ──────────────────────── */
 function renderGroove(){
   el.grooveChips.innerHTML = '';
-  GROOVE_KEYS.forEach(function(k){
+  var sig = hasSig(curSong.id) ? SIG[curSong.id] : null;
+  var keys = sig ? ['orig'].concat(GROOVE_KEYS) : GROOVE_KEYS.slice();
+  keys.forEach(function(k){
     var b = document.createElement('button');
     b.className = (state.groove === k ? 'on' : '');
-    b.textContent = GROOVES[k].label;
+    b.textContent = (k === 'orig') ? (sig.short || '원곡') : GROOVES[k].label;
+    if(k === 'orig') b.title = sig.label || '원곡 그루브';
     b.addEventListener('click', function(){
       state.groove = k;
       store.set('groove.' + curSong.id, k);
@@ -2212,18 +2302,23 @@ function boot(){
     bassLine: function(real){
       var bar = curSong.bars[real];
       if(!bar) return [];
-      var g = GROOVES[state.groove] || GROOVES.swing;
+      var g = grooveOf(real);
+      var bi = mod(real, Math.max(1, g.cycle || 1));
       var nb = curSong.bars[mod(real + 1, totalBars())];
       var nch = (nb && nb.segs[0]) ? nb.segs[0].chord : null;
-      return (g.comp.bass || []).map(function(ev){
-        var seg = segAt(bar, ev[0]);
-        var m = (seg && !seg.nc) ? bassMidi(seg.chord, ev[3], nch) : null;
-        return { beat: ev[0], deg: ev[3], midi: m, note: m === null ? null : (PC_SHARP[mod(m, 12)] + (Math.floor(m / 12) - 1)) };
+      return evOf(g.comp.bass, bi, bar).map(function(ev){
+        var seg = segAt(bar, ev.beat);
+        var m = (seg && !seg.nc) ? bassMidi(seg.chord, ev.deg, nch) : null;
+        return { beat: ev.beat, dur: ev.dur, deg: ev.deg, midi: m, note: m === null ? null : (PC_SHARP[mod(m, 12)] + (Math.floor(m / 12) - 1)) };
       });
     },
     parse: function(t){ var r = parseImport(t); return r.ok ? { ok:true, title:r.title, bars:r.barCount, chart:r.chart, key:r.key } : r; },
     select: function(id){ selectSong(id); },
     setBpm: setBpm,
+    setCountIn: function(v){ state.countIn = !!v; },
+    setGroove: function(k){ state.groove = k; renderGroove(); renderTransport(); renderChart(); },
+    songs: function(){ return SONGS.map(function(s){ return { id:s.id, title:s.title, bpm:s.bpm, bars:s.bars.length, groove:s.groove, sig:hasSig(s.id) }; }); },
+    labels: function(){ return { groove: grooveLabel(), sig: hasSig(curSong.id) ? SIG[curSong.id].label : null }; },
     mixer: function(part, vol, muted){ state.mix[part].vol = vol; state.mix[part].muted = !!muted; applyMix(); paintMixer(); return state.mix[part]; },
     setMaster: function(v){ state.master = v; Sound.setMaster(v); },
     start: start, stop: stop,
