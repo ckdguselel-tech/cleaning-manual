@@ -99,6 +99,16 @@ body{
 }
 .brand p{margin:4px 0 0;font-family:"JetBrains Mono",monospace;font-size:8px;letter-spacing:.26em;color:var(--ink-3);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mast-right{display:flex;align-items:center;gap:9px;flex:none}
+.mode-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:7px 11px 7px 9px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);cursor:pointer;
+  font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.14em;color:var(--ink-2);white-space:nowrap;
+}
+.mode-btn svg{width:12px;height:12px;opacity:.75}
+.mode-btn:hover{background:var(--panel-hi);border-color:var(--ink-3)}
+.mode-btn[aria-pressed="true"]{background:var(--solid);color:var(--solid-ink);border-color:var(--solid)}
+.mode-btn[aria-pressed="true"] svg{opacity:.9}
+@media(max-width:430px){.mode-btn{padding:6px 10px 6px 8px;font-size:8px;letter-spacing:.1em}.mast .status{display:none}.mast-right{gap:6px}}
 .status{
   display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;border-radius:999px;
   border:1px solid var(--line);background:var(--panel);font-family:"JetBrains Mono",monospace;
@@ -299,6 +309,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:2px solid var(
 .bar .ch{font-family:"Bodoni Moda",Hahmlet,serif;font-size:15.5px;font-weight:500;letter-spacing:-.005em;line-height:1.05;white-space:nowrap}
 .acc{font-family:Pretendard,system-ui,sans-serif;font-style:normal;font-size:.76em;opacity:.92;display:inline-block;transform:translateY(-.03em);margin:0 -.02em;font-weight:500;letter-spacing:0}
 .bar .ch.small{font-size:13px}
+/* 반복 마디 — 영상 코드표처럼 '%' 하나만 */
+.bar .ch.rep{color:var(--ink-3);font-size:15px;letter-spacing:.03em;font-weight:400}
+.bar .ch.brk,.bar.nc .ch.brk{font-style:normal;font-size:13.5px;letter-spacing:-.01em;color:var(--ink-2);font-weight:500}
+.bar.cur .ch.rep{color:rgba(255,247,238,.52)}
+.bar.cur .ch.brk{color:#FFF7EE}
+.bar.pos .ch.rep{color:var(--ink-3)}
 .bar.cur{background:linear-gradient(170deg,var(--accent-2),var(--accent));color:#FFF7EE;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .bar.cur .bn,.bar.cur .sec{color:rgba(255,247,238,.66)}
 .bar.cur .sec{color:#FFE3B4}
@@ -659,6 +675,43 @@ textarea#impText:focus{border-color:var(--ink-3);box-shadow:inset 0 1px 3px rgba
 
 .footnote{font-size:9.5px;color:var(--ink-3);line-height:1.8;margin:14px 4px 0;text-align:center;letter-spacing:.01em}
 .footnote b{color:var(--ink-2);font-weight:700;font-family:"JetBrains Mono",monospace;font-size:8.5px}
+
+/* ══ 간단히 보기 — 코드표 · 재생 · 지판만 ══════════════════ */
+body.simple .card-mixer,
+body.simple .card-tempo,
+body.simple .spec-row,
+body.simple .beats,
+body.simple .practice-note,
+body.simple .song-note,
+body.simple .footnote,
+body.simple .card-setlist .tabs,
+body.simple .card-setlist .ghost-btn,
+body.simple #bpmSlider,
+body.simple .bar .bn,
+body.simple .neck-foot .swipe,
+body.simple .card .mod{display:none}
+body.simple .card-top{margin-bottom:10px}
+body.simple .card-setlist{padding-bottom:2px}
+body.simple .card-setlist .rail{padding-bottom:2px}
+body.simple .sleeve{width:104px;padding:7px 9px 8px}
+body.simple .sleeve .ti{font-size:12px;min-height:0;margin-top:3px}
+body.simple .sleeve .bot{margin-top:4px}
+body.simple .song-title h2{font-size:clamp(23px,6.4vw,30px)}
+body.simple .bars{border-color:var(--ink-3)}
+body.simple .bar{min-height:64px;padding:8px 6px;justify-content:center;align-items:center;text-align:center}
+body.simple .bar .ch{font-size:19px}
+body.simple .bar .ch.small{font-size:15.5px}
+body.simple .bar .ch.rep{font-size:18px}
+body.simple .bar .ch.brk{font-size:15px}
+body.simple .deck{gap:10px}
+@media(min-width:900px){
+  body.simple .deck{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}
+  body.simple .col-a,body.simple .col-b{gap:10px}
+}
+/* 도크 파트 점 — 눌러서 음소거 */
+.dock-parts i{position:relative;cursor:pointer}
+.dock-parts i::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+body.simple .dock-parts{gap:8px}
 
 /* ══ motion ═════════════════════════════════════════════ */
 @keyframes ring{0%{opacity:.5;transform:scale(1)}70%{opacity:0;transform:scale(1.24)}100%{opacity:0;transform:scale(1.24)}}

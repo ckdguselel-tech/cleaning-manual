@@ -27,6 +27,10 @@
       </div>
     </div>
     <div class="mast-right">
+      <button class="mode-btn tactile" id="simpleBtn" aria-pressed="false" title="코드표만 크게 · 코드 · 재생 · 지판만">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M4 16h16M12 4v16"/></svg>
+        <span id="simpleTxt">간단히</span>
+      </button>
       <div class="status" id="statusBox"><i class="led" id="statusLed"></i><span id="statusTxt">STANDBY</span></div>
       <div class="serial">SN JS–04</div>
     </div>
@@ -38,7 +42,7 @@
     <div class="col-a">
 
       <!-- 01 set list -->
-      <section class="card">
+      <section class="card card-setlist">
         <div class="card-top">
           <span class="mod">01</span><span class="mod-name">Set list</span><span class="rule"></span>
           <button class="ghost-btn tactile" id="importBtn">＋ 코드표</button>
@@ -53,7 +57,7 @@
       </section>
 
       <!-- 02 changes -->
-      <section class="card">
+      <section class="card card-chart">
         <div class="card-top">
           <span class="mod">02</span><span class="mod-name">Changes</span><span class="rule"></span>
           <span class="card-meta" id="chartMeta">16 BARS</span>
@@ -98,7 +102,7 @@
 
     <div class="col-b">
       <!-- 03 fretboard -->
-      <section class="card">
+      <section class="card card-neck">
         <div class="card-top">
           <span class="mod">03</span><span class="mod-name">Fretboard</span><span class="rule"></span>
           <button class="mini-btn" id="scaleBtn" aria-pressed="false">＋ 스케일</button>
@@ -126,7 +130,7 @@
       </section>
 
       <!-- 04 mixer -->
-      <section class="card">
+      <section class="card card-mixer">
         <div class="card-top">
           <span class="mod">04</span><span class="mod-name">Mixer</span><span class="rule"></span>
           <span class="card-meta" id="sampleMeta">SAMPLES ·</span>
@@ -144,7 +148,7 @@
       </section>
 
       <!-- 05 tempo plan -->
-      <section class="card">
+      <section class="card card-tempo">
         <div class="card-top">
           <span class="mod">05</span><span class="mod-name">Tempo plan</span><span class="rule"></span>
           <span class="card-meta">BPM</span>

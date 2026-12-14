@@ -191,8 +191,8 @@ var SONGS = [
 
   /* ── 중급 ───────────────────────────────────────────── */
   { id:'chicken', title:'The Chicken', composer:'Pee Wee Ellis · Jaco Pastorius', level:'중급', key:'Bb', bpm:95, groove:'orig',
-    chart:'Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | D7 | G7 | C7 | C7 | C7 | N.C. | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7',
-    note:'원곡 전사 MIDI에서 마디마다 뽑은 실제 베이스·드럼 — B♭–B♭–D–D–E♭–E♭–F–G–B♭ 리프 · 12마디는 유니즌 브레이크 · 레퍼런스 실측 95 BPM' },
+    chart:'Bb7 | % | % | % | Bb7 | % | % | % | Eb7 | % | D7 | G7 | C7 | % | % | Break',
+    note:'영상 코드표 그대로 — B♭7 8마디 · E♭7 2 · D7 · G7 · C7 3 · Break · 베이스는 B♭–B♭–D–D–E♭–E♭–F–G–B♭ 리프' },
   { id:'cissy', title:'Cissy Strut', composer:'The Meters', level:'중급', key:'C', bpm:88, groove:'funk16',
     chart:'C9 | C9 | F9 | F9 | C9 | C9 | F9 | F9 | C9 | C9 | C9 | C9',
     note:'C9 스태틱 뱀프 · A(2마디) ×4 + B(4마디)' },
@@ -236,13 +236,19 @@ function compileChart(text){
   var raw = String(text || '').split('|').map(function(t){ return t.trim(); }).filter(function(t){ return t.length; });
   var cells = [];
   raw.forEach(function(t){
-    if(t === '%' || t === '-' || t === '/'){ cells.push(cells.length ? cells[cells.length - 1] : null); return; }
-    cells.push(t);
+    if(t === '%' || t === '-' || t === '/'){
+      /* 앞 마디 그대로 반복 — 영상 코드표처럼 '%' 로만 보여 준다 */
+      var prev = '';
+      for(var j = cells.length - 1; j >= 0; j--){ if(cells[j] && !cells[j].rep){ prev = cells[j].text; break; } }
+      cells.push({ text: prev, rep: true });
+      return;
+    }
+    cells.push({ text: t });
   });
   var bars = [];
   cells.forEach(function(cell){
-    if(cell == null) return;
-    var toks = cell.replace(/,/g, ' ').split(/\s+/).filter(function(x){ return x.length; });
+    if(!cell || !cell.text) { if(cell) bars.push({ segs: [{ sym:'%', chord: null, beat: 0, len: 4, nc: false, rep: true }], rep: true }); return; }
+    var toks = cell.text.replace(/,/g, ' ').split(/\s+/).filter(function(x){ return x.length; });
     var segs = [];
     var n = toks.length || 1;
     var cuts;
@@ -254,10 +260,12 @@ function compileChart(text){
     for(var i = 0; i < n; i++){
       var t = toks[i] || last || 'N.C.';
       last = t;
-      var ch = parseChord(t) || { sym:t, nc:false, tones:[], scale:null, root:nameToPc(t) || 0, voicing:[4,7], text:t, quality:'maj' };
-      segs.push({ sym: t, chord: ch, beat: cuts[i][0], len: cuts[i][1], nc: !!ch.nc });
+      var isBreak = /^(break|brk)$/i.test(t);
+      var ch = isBreak ? { sym:'N.C.', nc:true, tones:[], scale:null, root:0, voicing:[4,7], text:'Break', quality:'maj' }
+                       : (parseChord(t) || { sym:t, nc:false, tones:[], scale:null, root:nameToPc(t) || 0, voicing:[4,7], text:t, quality:'maj' });
+      segs.push({ sym: isBreak ? 'Break' : t, chord: ch, beat: cuts[i][0], len: cuts[i][1], nc: !!ch.nc, rep: !!cell.rep });
     }
-    bars.push({ segs: segs });
+    bars.push({ segs: segs, rep: !!cell.rep });
   });
   return bars;
 }
@@ -1320,11 +1328,27 @@ function seekTo(real){
 /* ─────────────────────────── UI refs ─────────────────────────────── */
 var el = {};
 ['app','statusBox','statusLed','statusTxt','levelTabs','songRail','chartMeta','songTitle','songComposer','songKey','songForm','songGroove','songNote',
- 'dockFill','tempoPlan',
+ 'dockFill','tempoPlan','simpleBtn','simpleTxt',
  'bpmNum','bpmSlider','tapBtn','beatPips','bars','loopSw','loopTxt','loopClear','chordName','chordSub','legend','neckScroll','neck',
  'rootHint','scaleBtn','strips','grooveChips','masterSlider','masterVal','sampleMeta','playBtn','playIcon','dockBar','dockTotal',
  'dockChord','dockSub','dockParts','dockBpm','importBtn','importWrap','impText','impName','impBpm','impPreview','impAdd','impClear','impList'
 ].forEach(function(id){ el[id] = document.getElementById(id); });
+
+/* ── 간단히 보기(집중 모드) — 코드표 · 재생 · 지판만 ── */
+var simpleOn = !!store.get('simple', false);
+function applySimple(){
+  document.body.classList.toggle('simple', simpleOn);
+  if(el.simpleBtn){
+    el.simpleBtn.setAttribute('aria-pressed', String(simpleOn));
+    el.simpleBtn.setAttribute('title', simpleOn ? '전체 화면으로 (믹서·템포 플랜 다시 보기)' : '코드표만 크게 · 코드 · 재생 · 지판만');
+  }
+  if(el.simpleTxt) el.simpleTxt.textContent = simpleOn ? '전체' : '간단히';
+}
+function setSimple(v){
+  simpleOn = !!v;
+  store.set('simple', simpleOn);
+  applySimple();
+}
 
 /* ─────────────────────────── render: rail ────────────────────────── */
 function songListFor(tab){
@@ -1374,11 +1398,14 @@ function renderChart(startReal){
     var sec = (i === 0 || (i % 8 === 0)) ? '§' + (Math.floor(i / 8) + 1) : '';
     var inner = '<span class="bn"><span>' + String(i + 1).padStart(2, '0') + '</span><span class="sec">' + sec + '</span></span><span class="chs">';
     bar.segs.forEach(function(seg){
-      inner += '<span class="ch' + (seg.sym.length > 4 ? ' small' : '') + '" data-i="' + seg.beat + '">' + (seg.nc ? 'N.C.' : prettyHtml(seg.sym)) + '</span>';
+      var lbl = seg.sym === 'Break' ? 'Break' : (seg.nc ? 'N.C.' : (seg.rep ? '%' : prettyHtml(seg.sym)));
+      var cls = 'ch' + (seg.sym.length > 4 ? ' small' : '') + (seg.rep ? ' rep' : '') + (seg.sym === 'Break' ? ' brk' : '');
+      inner += '<span class="' + cls + '" data-i="' + seg.beat + '">' + lbl + '</span>';
     });
     inner += '</span>';
     b.innerHTML = inner;
     if(bar.segs.length === 1 && bar.segs[0].nc) b.classList.add('nc');
+    if(bar.rep) b.classList.add('rep');
     el.bars.appendChild(b);
   });
   paintLoop();
@@ -1557,10 +1584,11 @@ function renderNeck(chord){
 function showChord(chord){
   if(!chord) return;
   if(chord.nc){
-    el.chordName.textContent = 'N.C.';
+    var isBreak = String(chord.text || '').toLowerCase() === 'break';
+    el.chordName.textContent = isBreak ? 'Break' : 'N.C.';
     el.chordName.classList.add('nc');
-    el.chordSub.textContent = '브레이크 · 드럼만';
-    el.dockChord.textContent = 'N.C.';
+    el.chordSub.textContent = isBreak ? '유니즌 브레이크 · 전 악기 같이' : '브레이크 · 드럼만';
+    el.dockChord.textContent = isBreak ? 'Break' : 'N.C.';
     el.rootHint.textContent = 'ROOT —';
     renderNeck({ nc:true, tones:[], scale:null });
     return;
@@ -2095,6 +2123,19 @@ function tapTempo(){
 }
 
 function bind(){
+  /* 간단히 보기 토글 */
+  if(el.simpleBtn) el.simpleBtn.addEventListener('click', function(){ setSimple(!simpleOn); });
+
+  /* 도크 파트 점 — 눌러서 그 악기만 음소거 */
+  if(el.dockParts) el.dockParts.addEventListener('click', function(e){
+    var d = e.target.closest('i[data-part]');
+    if(!d) return;
+    var k = d.getAttribute('data-part');
+    state.mix[k].muted = !state.mix[k].muted;
+    store.set('mute.' + k, state.mix[k].muted);
+    paintMixer(); applyMix();
+  });
+
   /* 레벨 탭 */
   el.levelTabs.addEventListener('click', function(e){
     var b = e.target.closest('button');
@@ -2258,6 +2299,7 @@ function boot(){
   renderPips();
   paintTabs();
   renderStrips();
+  applySimple();
   el.masterSlider.value = Math.round(state.master * 100);
   el.masterVal.textContent = String(Math.round(state.master * 100)).padStart(2, '0');
   el.scaleBtn.setAttribute('aria-pressed', String(state.scale));
@@ -2332,6 +2374,9 @@ function boot(){
     songs: function(){ return SONGS.map(function(s){ return { id:s.id, title:s.title, bpm:s.bpm, bars:s.bars.length, groove:s.groove, sig:hasSig(s.id) }; }); },
     labels: function(){ return { groove: grooveLabel(), sig: hasSig(curSong.id) ? SIG[curSong.id].label : null }; },
     mixer: function(part, vol, muted){ state.mix[part].vol = vol; state.mix[part].muted = !!muted; applyMix(); paintMixer(); return state.mix[part]; },
+    get simple(){ return simpleOn; },
+    setSimple: setSimple,
+    chart: function(){ return curSong.bars.map(function(b){ return b.segs.map(function(s){ return s.sym === 'Break' ? 'Break' : (s.nc ? 'N.C.' : (s.rep ? '%' : s.sym)); }).join(' '); }); },
     setMaster: function(v){ state.master = v; Sound.setMaster(v); },
     start: start, stop: stop,
     tap: tapTempo,
