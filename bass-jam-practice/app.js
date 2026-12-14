@@ -545,10 +545,10 @@ var Sound = (function(){
         }
       }
       rv = ctx.createConvolver(); rv.buffer = ir;
-      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4600; lp.Q.value = 0.6;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.6;
       var out = ctx.createGain(); out.gain.value = 0.13;
       rv.connect(lp); lp.connect(out); out.connect(master);
-      var sg = ctx.createGain(); sg.gain.value = 0.13; bus.guitar.connect(sg); sg.connect(rv);
+      var sg = ctx.createGain(); sg.gain.value = 0.15; bus.guitar.connect(sg); sg.connect(rv);
       var sk = ctx.createGain(); sk.gain.value = 0.16; bus.keys.connect(sk); sk.connect(rv);
     })();
     /* 악기 보이스 — 실제 녹음 샘플의 몸통은 살리고, 겹침만 가볍게 정리 */
@@ -565,12 +565,17 @@ var Sound = (function(){
       p.connect(bus[inst]);
       vin[inst] = head;
     }
-    vchain('guitar', 1.36, [
-      { t:'highpass', f: 150, q: 0.7 },
-      { t:'peaking', f: 500, q: 0.9, g: -6.0 },
-      { t:'peaking', f: 1700, q: 1.0, g: -4.0 },
-      { t:'highshelf', f: 4200, g: 2.6 },
-      { t:'lowpass', f: 9800, q: 0.7 }
+    /* 기타 — 재즈 할로우바디 톤: 우디한 중저역을 살리고, 톡 쏘는 1.6k와 밝은 상단을 눌러
+       2.6~3.2k 위로는 부드럽게 롤오프한다(레퍼런스 실측 톤 커브 기준) */
+    vchain('guitar', 0.50, [
+      { t:'highpass', f: 130, q: 0.7 },          /* 저역만 정리 — 베이스와 겹치는 아래 */
+      { t:'lowshelf', f: 420, g: 7.5 },          /* 몸통 전체를 따뜻하게 — 할로우바디의 두께 */
+      { t:'peaking', f: 300, q: 0.9, g: 4.5 },   /* 우디 바디 — 몸통이 울리는 자리 */
+      { t:'peaking', f: 700, q: 1.0, g: 2.5 },   /* 중역 두께 */
+      { t:'peaking', f: 950, q: 0.9, g: -4.0 },  /* 1k 언저리 톡 쏘는 소리를 눌러 둥글게 */
+      { t:'peaking', f: 2600, q: 1.1, g: -1.5 }, /* 프레즌스 살짝만 */
+      { t:'peaking', f: 3600, q: 0.8, g: 1.5 },  /* 3~4k 숨통 — 완전히 먹먹하지 않게 */
+      { t:'lowpass', f: 5000, q: 0.6 }           /* 넥 픽업 같은 감미로운 롤오프 */
     ]);
     vchain('keys', 0.84, [
       { t:'highpass', f: 105, q: 0.7 },
@@ -801,11 +806,11 @@ var Sound = (function(){
       /* 펑크 컴핑 — 짧은 뮤트 스크래치는 손날로 끊고, 긴 코드는 현이 살아 있게 */
       var ring = dur >= 0.24;
       peak = 0.92 * v;
-      rel = ring ? 0.075 : 0.030;
+      rel = ring ? 0.115 : 0.055;                /* 재즈 — 끝을 딱 자르지 않고 부드럽게 놓는다 */
       hold = clamp(Math.min(dur, availReal - rel - 0.03), 0.045, availReal - rel - 0.02);
-      open = 5200 + 2800 * v;
-      closed = ring ? (3100 + 1000 * v) : (1800 + 900 * (1 - v * 0.5));
-      atk = ring ? 0.0028 : 0.0018;
+      open = 3000 + 900 * v;                     /* 어택도 3k 언저리에서 부드럽게 시작 */
+      closed = ring ? (2100 + 450 * v) : (1500 + 500 * (1 - v * 0.5));
+      atk = ring ? 0.0058 : 0.0048;              /* 5~6ms — 살짝 부드러운 어택 */
     } else if(inst === 'keys'){
       /* 로즈 — 부드러운 어택, 긴 꼬리를 자연스럽게 놓아준다 */
       peak = 0.80 * v;
@@ -837,7 +842,7 @@ var Sound = (function(){
     return true;
   }
 
-  /* ── 기타 (클린 일렉트릭 컴핑) ── 실제 스트랫 클린 녹음 멀티샘플 */
+  /* ── 기타 (재즈 컴핑) ── 실제 할로우바디 재즈 일렉 기타 녹음 멀티샘플 */
   function pluck(midi, t, vel, dur){
     fired++;
     if(playInst('guitar', midi, t, vel, dur)) return;
@@ -859,35 +864,33 @@ var Sound = (function(){
   }
 
   /* ── 합성 fallback — 샘플 디코딩이 실패했을 때만 쓰인다 ── */
-  /* 기타 합성 fallback */
+  /* 기타 합성 fallback — 재즈 톤(우디 바디 + 부드러운 상단) */
   function synthPluck(midi, t, vel, dur){
     var f = 440 * Math.pow(2, (midi - 69) / 12);
-    var tail = Math.max(0.16, dur * 1.15);
-    var out = ctx.createGain(); out.gain.value = 1.85; out.connect(bus.guitar);
-    /* 저역 먹먹함 정리 — 베이스와 부딪히지 않게 */
-    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 190; hp.Q.value = 0.6;
-    /* 바디의 따뜻함 (300~500Hz) — 320Hz는 마스터에서 빼므로 여기선 살짝만 */
+    var tail = Math.max(0.20, dur * 1.25);
+    var out = ctx.createGain(); out.gain.value = 2.0; out.connect(bus.guitar);
+    /* 저역만 정리 — 베이스와 부딪히는 아래 */
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; hp.Q.value = 0.6;
+    /* 할로우바디 몸통 — 따뜻한 중저역 */
     var body = ctx.createBiquadFilter(); body.type = 'peaking';
-    body.frequency.value = 380; body.Q.value = 0.9; body.gain.value = 0.6;
+    body.frequency.value = 420; body.Q.value = 0.9; body.gain.value = 2.5;
     /* 다이나믹 감쇠 — 어택은 열고 서스테인에서 부드럽게 닫는다 */
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.0;
-    lp.frequency.setValueAtTime(Math.min(12000, f * 10), t);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(1800, f * 3.6), t + Math.max(0.09, dur * 0.7));
-    /* 픽업 어택 프레즌스 (1.8~3.2kHz) — 펑크 컴핑의 ’칙’ 소리 */
-    var pk = ctx.createBiquadFilter(); pk.type = 'peaking';
-    pk.frequency.value = 2200; pk.Q.value = 1.1; pk.gain.value = 5.5;
-    var pk2 = ctx.createBiquadFilter(); pk2.type = 'peaking';
-    pk2.frequency.value = 3000; pk2.Q.value = 1.4; pk2.gain.value = 3.2;
-    /* 브라이트 컷 — 치찰음만 방지 */
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.9;
+    lp.frequency.setValueAtTime(Math.min(6000, f * 6), t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(1200, f * 2.4), t + Math.max(0.09, dur * 0.7));
+    /* 톡 쏘는 대역을 부드럽게 */
+    var warm = ctx.createBiquadFilter(); warm.type = 'peaking';
+    warm.frequency.value = 1600; warm.Q.value = 1.0; warm.gain.value = -1.5;
+    /* 브라이트 컷 — 넥 픽업 같은 롤오프 */
     var air = ctx.createBiquadFilter(); air.type = 'lowpass';
-    air.frequency.value = 7200; air.Q.value = 0.7;
+    air.frequency.value = 4000; air.Q.value = 0.6;
     var amp = ctx.createGain();
     amp.gain.setValueAtTime(0.0001, t);
-    amp.gain.linearRampToValueAtTime(1.02 * vel, t + 0.003);
+    amp.gain.linearRampToValueAtTime(1.02 * vel, t + 0.0055);
     amp.gain.exponentialRampToValueAtTime(0.0001, t + tail);
-    hp.connect(body); body.connect(lp); lp.connect(pk); pk.connect(pk2); pk2.connect(air); air.connect(amp); amp.connect(out);
-    /* 클린 일렉트릭 — triangle 바디에 saw를 살짝 섞어 싱글 픽업의 배음을 채운다 */
-    var parts = [[1, 1, 'triangle'], [2, .44, 'sine'], [3.01, .2, 'sine'], [1, .24, 'sawtooth']];
+    hp.connect(body); body.connect(warm); warm.connect(lp); lp.connect(air); air.connect(amp); amp.connect(out);
+    /* 재즈 클린 — triangle 바디에 sine 배음을 살짝, saw는 거의 지운다 */
+    var parts = [[1, 1, 'triangle'], [2, .34, 'sine'], [3.01, .16, 'sine'], [1, .09, 'sawtooth']];
     parts.forEach(function(p, i){
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = p[2]; o.frequency.value = f * p[0];
@@ -898,9 +901,9 @@ var Sound = (function(){
       track(o);
     });
     var n = noiseSrc(t, 0.04), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.4;
-    ng.gain.setValueAtTime(0.22 * vel, t);
-    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+    bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.0;
+    ng.gain.setValueAtTime(0.13 * vel, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
     n.connect(bp); bp.connect(ng); ng.connect(out);
   }
 
@@ -1202,12 +1205,12 @@ function scheduleBar(abs){
       var hum = part === 'guitar'
         ? (Math.random() - 0.5) * 0.008 + ((ev.beat % 1) ? 0.003 : 0)
         : 0.002 + Math.random() * 0.005;
-      /* 기타는 실제 스트럼처럼 현을 훑는다 — 3현 기준 다운 14ms, 업 11ms, 낮은 현이 먼저 */
+      /* 기타는 실제 스트럼처럼 현을 훑는다 — 3현 기준 다운 15ms, 업 12ms, 낮은 현이 먼저 */
       var up = (ei % 2) === 1;
       var n = notes.length;
       notes.forEach(function(m, i){
         if(part === 'guitar'){
-          var lag = up ? (n - 1 - i) * 0.0055 : i * 0.007;
+          var lag = up ? (n - 1 - i) * 0.0060 : i * 0.0075;
           var acc = ev.vel * 0.92 * (up ? (1 - i * 0.07) : (1 - i * 0.05));
           Sound.pluck(m, t + lag + hum + (Math.random() - 0.5) * 0.004, acc, Math.max(0.12, dur));
         } else {
