@@ -192,7 +192,7 @@ var SONGS = [
   /* ── 중급 ───────────────────────────────────────────── */
   { id:'chicken', title:'The Chicken', composer:'Pee Wee Ellis · Jaco Pastorius', level:'중급', key:'Bb', bpm:95, groove:'orig',
     chart:'Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | D7 | G7 | C7 | C7 | C7 | N.C. | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7 | Bb7 Eb7',
-    note:'16마디 A 폼 · 브리지 E♭7–E♭7–D7–G7–C7–C7–C7 + 12마디 브레이크 · 13~16마디는 B♭7–E♭7 태그 (레퍼런스 실측 95 BPM)' },
+    note:'원곡 전사 MIDI에서 마디마다 뽑은 실제 베이스·드럼 — B♭–B♭–D–D–E♭–E♭–F–G–B♭ 리프 · 12마디는 유니즌 브레이크 · 레퍼런스 실측 95 BPM' },
   { id:'cissy', title:'Cissy Strut', composer:'The Meters', level:'중급', key:'C', bpm:88, groove:'funk16',
     chart:'C9 | C9 | F9 | F9 | C9 | C9 | F9 | F9 | C9 | C9 | C9 | C9',
     note:'C9 스태틱 뱀프 · A(2마디) ×4 + B(4마디)' },
@@ -414,8 +414,8 @@ function evOf(spec, bi, bar){
   for(var i = 0; i < a.length; i++){
     var e = a[i];
     if(e == null) continue;
-    if(e.s != null) out.push({ beat: e.s * 0.25, dur: (e.l == null ? 1 : e.l) * 0.25, vel: (e.v == null ? 0.8 : e.v), deg: e.d });
-    else out.push({ beat: e[0], dur: e[1], vel: e[2], deg: e[3] });
+    if(e.s != null) out.push({ beat: e.s * 0.25, dur: (e.l == null ? 1 : e.l) * 0.25, vel: (e.v == null ? 0.8 : e.v), deg: e.d, p: e.p });
+    else out.push({ beat: e[0], dur: e[1], vel: e[2], deg: e[3], p: e[4] });
   }
   return out;
 }
@@ -1177,6 +1177,14 @@ function scheduleBar(abs){
     var pat = evOf(g.comp && g.comp[part], bi, bar);
     pat.forEach(function(ev, ei){
       var seg = segAt(bar, ev.beat);
+      if(ev.p != null){                                  /* 악보에 적힌 실제 음(절대음) — N.C.에서도 울린다 */
+        var tp = t0 + ev.beat * beat;
+        var dp = Math.max(0.12, ev.dur * beat);
+        if(part === 'guitar') Sound.pluck(ev.p, tp, ev.vel, dp);
+        else Sound.ep(ev.p, tp, ev.vel * 0.9, Math.max(0.3, dp));
+        queue({ t: tp, kind:'hit', part: part });
+        return;
+      }
       if(!seg || seg.nc) return;
       var t = t0 + ev.beat * beat;
       var dur = ev.dur * beat;
@@ -1206,8 +1214,7 @@ function scheduleBar(abs){
   var ld = evOf(g.comp && g.comp.lead, bi, bar);
   ld.forEach(function(ev){
     var seg = segAt(bar, ev.beat);
-    if(!seg || seg.nc) return;
-    var m = leadMidi(seg.chord, ev.deg);
+    var m = (ev.p != null) ? ev.p : leadMidi(seg && !seg.nc ? seg.chord : null, ev.deg);
     if(m === null) return;
     var t = t0 + ev.beat * beat + (Math.random() - 0.5) * 0.008;
     Sound.pluck(m, t, ev.vel * (0.9 + Math.random() * 0.12), Math.max(0.18, ev.dur * beat));
@@ -1221,8 +1228,12 @@ function scheduleBar(abs){
     var nextChord = (nextBar && nextBar.segs[0]) ? nextBar.segs[0].chord : null;
     bassPat.forEach(function(ev){
       var seg = segAt(bar, ev.beat);
-      if(!seg || seg.nc) return;
-      var m = bassMidi(seg.chord, ev.deg, nextChord);
+      var m;
+      if(ev.p != null) m = ev.p;                         /* 악보에 적힌 실제 음(절대음) */
+      else {
+        if(!seg || seg.nc) return;
+        m = bassMidi(seg.chord, ev.deg, nextChord);
+      }
       if(m === null) return;
       var t = t0 + ev.beat * beat;
       /* 베이스는 그리드에 정확히 — 다만 셈여림과 2~4ms 흘림을 손으로 친 것처럼 */
@@ -2309,7 +2320,7 @@ function boot(){
       var nch = (nb && nb.segs[0]) ? nb.segs[0].chord : null;
       return evOf(g.comp.bass, bi, bar).map(function(ev){
         var seg = segAt(bar, ev.beat);
-        var m = (seg && !seg.nc) ? bassMidi(seg.chord, ev.deg, nch) : null;
+        var m = (ev.p != null) ? ev.p : ((seg && !seg.nc) ? bassMidi(seg.chord, ev.deg, nch) : null);
         return { beat: ev.beat, dur: ev.dur, deg: ev.deg, midi: m, note: m === null ? null : (PC_SHARP[mod(m, 12)] + (Math.floor(m / 12) - 1)) };
       });
     },
