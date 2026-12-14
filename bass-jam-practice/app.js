@@ -670,7 +670,7 @@ var P = {
   playing: false, timer: null,
   abs: 0, nextAbs: 0,
   anchorAbs: 0, anchorTime: 0, barDur: 2.4,
-  seekBase: 0, seekOrigin: 0,
+  seekBase: 0, seekOrigin: 0, origin: 0,
   LOOKAHEAD: 0.16,
   curReal: -1, curSeg: null
 };
@@ -781,7 +781,8 @@ function start(){
   vis = [];
   P.playing = true;
   P.abs = 0; P.nextAbs = state.countIn ? -1 : 0;
-  P.seekBase = Math.max(0, P.nextAbs); P.seekOrigin = state.loopOn && state.loop.a >= 0 ? state.loop.a : 0;
+  P.seekBase = Math.max(0, P.nextAbs);
+  P.seekOrigin = state.loopOn && state.loop.a >= 0 ? state.loop.a : (P.origin || 0);
   P.anchorAbs = P.nextAbs;
   P.anchorTime = ac.currentTime + (Sound.samples().state === 'loading' ? 0.34 : 0.14);
   P.barDur = barDurNow();
@@ -814,9 +815,11 @@ function reseek(real){
 }
 function seekTo(real){
   if(!P.playing){
-    renderChart(real);
-    showChord(segAt(curSong.bars[real], 0).chord);
+    P.origin = real;
     P.curReal = real;
+    renderChart(real);
+    highlightBar(real, true);
+    showChord(segAt(curSong.bars[real], 0).chord);
     renderTransport();
     return;
   }
@@ -1278,6 +1281,7 @@ function selectSong(id, opts){
   paintFocus();
   paintLoop();
   renderTransport();
+  P.origin = 0;
   if(wasPlaying) start();
   else { P.curReal = 0; highlightBar(0, true); }
 }
