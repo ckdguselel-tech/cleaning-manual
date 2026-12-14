@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F8FB">
+<title>🥁 베이스 드럼 비트 · BPM</title>
+<style>
+:root{
+  --bg:#F6F8FB; --card:#FFFFFF; --ink:#111827; --ink-inv:#FFFFFF; --ink-2:#374151; --muted:#6B7280;
+  --line:#E4E9F1; --soft:#EEF2F8; --blue:#2563EB; --blue-soft:#E4EDFF;
+  --amber:#F59E0B; --amber-soft:#FFF4DE;
+  --sh:3px 3px 0 rgba(24,24,27,.09); --sh-sm:2px 2px 0 rgba(24,24,27,.09);
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1116; --card:#171B21; --ink:#F3F4F6; --ink-inv:#0E1116; --ink-2:#D1D5DB; --muted:#9CA3AF;
+    --line:#262C36; --soft:#1D232B; --blue:#5B8CFF; --blue-soft:#1B2740;
+    --amber:#FBBF24; --amber-soft:#33280F;
+    --sh:3px 3px 0 rgba(0,0,0,.55); --sh-sm:2px 2px 0 rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(118px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+.wrap{max-width:1100px;margin:0 auto}
+
+/* ── header ─────────────────────────────── */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 4px 16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.tile{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm);display:grid;place-items:center;color:var(--ink);flex:none}
+.tile svg{width:26px;height:26px}
+h1{font-size:17px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+h1 span{color:var(--amber)}
+.sub{margin:3px 0 0;font-size:11.5px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm);font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#C7CDD8;transition:background .12s}
+.status.live .dot{background:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.16)}
+.status.count .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.18)}
+
+/* ── cards ──────────────────────────────── */
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){
+  .grid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);align-items:start}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;min-width:0}
+.cardhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.cardhead h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:800}
+.hint{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ── tempo ──────────────────────────────── */
+.bpm-row{display:grid;grid-template-columns:46px 46px minmax(0,1fr) 46px 46px;gap:8px;align-items:center}
+.step-btn{height:46px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:700 15px/1 "Barlow Condensed",Pretendard,sans-serif;box-shadow:var(--sh-sm);cursor:pointer;
+  display:grid;place-items:center;transition:transform .05s ease,box-shadow .05s ease,background .05s}
+.step-btn:active{transform:translate(2px,2px);box-shadow:none;background:var(--soft)}
+.bpm-display{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.84;min-width:0}
+.num{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:clamp(56px,16.5vw,84px);font-weight:600;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .12s}
+.num.bump{color:var(--blue)}
+.unit{font-size:9.5px;letter-spacing:.3em;color:var(--muted);font-weight:800;margin-top:5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:12px 0 4px;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--ink);border:2px solid var(--card);box-shadow:var(--sh-sm)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(--card);border-radius:50%;background:var(--ink)}
+.chips{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;padding:8px 0;text-align:center;
+  font:700 11.5px/1 "Barlow Condensed",Pretendard,sans-serif;box-shadow:var(--sh-sm);cursor:pointer;transition:background .08s,color .08s}
+.chip.on{background:var(--ink);color:var(--ink-inv);border-color:var(--ink)}
+.tap{margin-top:12px;width:100%;height:48px;border-radius:14px;border:1px dashed var(--line);background:var(--soft);
+  color:var(--ink);font:800 13px/1 Pretendard,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;transition:background .1s,border-color .1s,transform .05s}
+.tap:active,.tap.hit{background:var(--amber-soft);border-color:var(--amber);transform:translate(1px,1px)}
+.tap .t2{font-weight:600;color:var(--muted);font-size:11.5px}
+.beats{display:flex;gap:7px;margin-top:14px}
+.pip{flex:1;height:36px;border-radius:11px;background:var(--soft);border:1px solid var(--line);
+  display:grid;place-items:center;font:700 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);
+  transition:transform .06s ease,background .06s ease,color .06s ease}
+.pip.on{color:#fff;background:var(--blue);border-color:var(--blue);transform:scale(1.05)}
+.pip.first.on{background:var(--amber);border-color:var(--amber);color:#2A1B00;transform:scale(1.07)}
+
+/* ── patterns ───────────────────────────── */
+.patlist{display:grid;gap:7px}
+.pat{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 12px;border-radius:14px;
+  border:1px solid var(--line);background:var(--card);cursor:pointer;box-shadow:var(--sh-sm);
+  transition:background .08s,color .08s,transform .05s}
+.pat:active{transform:translate(1px,1px)}
+.pat.on{background:var(--ink);border-color:var(--ink);color:var(--ink-inv);box-shadow:none}
+.pat .idx{width:23px;height:23px;border-radius:8px;background:var(--soft);display:grid;place-items:center;
+  font:800 11px/1 "Barlow Condensed",sans-serif;color:var(--muted);flex:none}
+.pat.on .idx{background:rgba(130,130,140,.22);color:var(--ink-inv)}
+.pat .txt{min-width:0;flex:1}
+.pat .nm{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.pat .ds{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pat.on .ds{color:rgba(130,130,140,.95)}
+.pat .arrow{font:700 13px/1 "Barlow Condensed",sans-serif;color:var(--muted);opacity:.6}
+
+.preview{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.pv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.pv-head .t{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.pv-head .s{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pv-rows{display:grid;gap:4px}
+.pv-row{display:grid;grid-template-columns:14px repeat(var(--cols),1fr);gap:3px;align-items:center}
+.pv-lbl{font:800 9.5px/1 "Barlow Condensed",sans-serif;color:var(--muted);text-align:center}
+.cell{height:15px;border-radius:4px;background:var(--soft);border:1px solid transparent;transition:transform .05s,background .05s,border-color .05s}
+.cell.hit.kick{background:var(--ink)}
+.cell.hit.snare{background:var(--blue)}
+.cell.hit.hat{background:var(--amber)}
+.cell.hit.click{background:var(--blue)}
+.cell.col{background:var(--blue-soft);border-color:rgba(37,99,235,.35)}
+.cell.col.hit{transform:scale(1.06);border-color:rgba(37,99,235,.6)}
+.ruler{display:grid;grid-template-columns:14px repeat(var(--cols),1fr);gap:3px;margin-top:5px}
+.ruler i{font:700 9px/1 "Barlow Condensed",sans-serif;color:var(--muted);text-align:center;font-style:normal}
+
+/* ── mixer / practice ───────────────────── */
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rowline + .rowline{margin-top:14px}
+.lbl{font-size:12px;font-weight:700;color:var(--ink-2)}
+.val{font:700 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 11px;font:800 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh-sm)}
+.mutes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.mute{display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:10px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);box-shadow:var(--sh-sm);cursor:pointer;transition:opacity .1s}
+.mute .k{font:800 9.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:var(--muted)}
+.mute .v{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+.mute[aria-pressed=true]{opacity:.4}
+.mute[aria-pressed=true] .v{text-decoration:line-through}
+.switch{width:46px;height:27px;border-radius:999px;background:var(--soft);border:1px solid var(--line);position:relative;
+  cursor:pointer;flex:none;transition:background .15s,border-color .15s;padding:0}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;
+  background:var(--card);box-shadow:var(--sh-sm);transition:transform .15s}
+.switch[aria-checked=true]{background:var(--blue);border-color:var(--blue)}
+.switch[aria-checked=true]::after{transform:translateX(19px)}
+.mini{display:flex;gap:5px;opacity:.45;pointer-events:none;transition:opacity .15s}
+.mini.live{opacity:1;pointer-events:auto}
+.mini .chip{padding:5px 9px;font-size:11px}
+.note{font-size:11px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+.note b{color:var(--ink-2)}
+
+/* ── transport bar ──────────────────────── */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 0 rgba(24,24,27,.04)}
+.bar-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.play{width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:var(--ink-inv);
+  display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:var(--sh-sm);transition:background .12s,transform .05s}
+.play:active{transform:scale(.96)}
+.play.live{background:var(--blue)}
+.play svg{width:21px;height:21px}
+.bar-mid{min-width:0;flex:1}
+.bar-mid .b1{font:800 15px/1.1 "Barlow Condensed",Pretendard,sans-serif;letter-spacing:-.01em;display:flex;align-items:baseline;gap:6px}
+.bar-mid .b1 em{font-style:normal;font-size:11px;letter-spacing:.18em;color:var(--muted);font-weight:800}
+.bar-mid .b2{font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keys{font-size:11px;color:var(--muted);text-align:right;line-height:1.5;display:none}
+@media(min-width:880px){.keys{display:block}}
+.keys kbd{font:700 10.5px/1 "Barlow Condensed",sans-serif;background:var(--soft);border:1px solid var(--line);
+  border-radius:5px;padding:2px 5px;color:var(--ink-2)}
+.warn{display:none;margin:0 4px 14px;padding:11px 13px;border-radius:13px;background:var(--amber-soft);
+  border:1px solid var(--amber);font-size:12px;font-weight:600;line-height:1.5}
+.warn.show{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="tile" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="11.5" cy="8.5" rx="8" ry="3.1"/>
+          <path d="M3.5 8.5v5.4c0 1.75 3.58 3.1 8 3.1s8-1.35 8-3.1V8.5"/>
+          <path d="M3.5 11.2c0 1.75 3.58 3.1 8 3.1s8-1.35 8-3.1"/>
+          <path d="M17.4 3.2 21.6 1.4"/>
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <h1>드럼 비트 <span>·</span> BPM</h1>
+        <p class="sub">베이스 연습용 리얼 드럼 &amp; 메트로놈</p>
+      </div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusText">정지</span></div>
+  </header>
+
+  <p class="warn" id="warn">이 브라우저에서는 소리를 낼 수 없어요 (Web Audio 미지원). 화면은 그대로 쓸 수 있어요.</p>
+
+  <main class="grid">
+    <!-- ── tempo ── -->
+    <section class="card bpm" aria-labelledby="h-tempo">
+      <div class="cardhead">
+        <h2 id="h-tempo">템포</h2>
+        <span class="hint" id="sigHint">4/4 · ♩ 기준</span>
+      </div>
+      <div class="bpm-row">
+        <button class="step-btn" data-delta="-5" aria-label="5 빼기">-5</button>
+        <button class="step-btn" data-delta="-1" aria-label="1 빼기">-1</button>
+        <div class="bpm-display"><div class="num" id="bpmNum">100</div><div class="unit">BPM</div></div>
+        <button class="step-btn" data-delta="1" aria-label="1 더하기">+1</button>
+        <button class="step-btn" data-delta="5" aria-label="5 더하기">+5</button>
+      </div>
+      <input type="range" id="bpmSlider" min="40" max="220" step="1" value="100" aria-label="BPM">
+      <div class="chips" id="presets">
+        <button class="chip" data-bpm="60">60</button>
+        <button class="chip" data-bpm="80">80</button>
+        <button class="chip" data-bpm="90">90</button>
+        <button class="chip" data-bpm="100">100</button>
+        <button class="chip" data-bpm="110">110</button>
+        <button class="chip" data-bpm="120">120</button>
+        <button class="chip" data-bpm="140">140</button>
+        <button class="chip" data-bpm="160">160</button>
+      </div>
+      <button class="tap" id="tapBtn"><span>탭 템포</span><span class="t2" id="tapHint">박자에 맞춰 두드리기</span></button>
+      <div class="beats" id="beats" aria-hidden="true"></div>
+    </section>
+
+    <!-- ── pattern ── -->
+    <section class="card" aria-labelledby="h-beat">
+      <div class="cardhead">
+        <h2 id="h-beat">드럼 비트</h2>
+        <span class="hint" id="patHint">16분음표</span>
+      </div>
+      <div class="patlist" id="patList"></div>
+      <div class="preview">
+        <div class="pv-head"><span class="t">그루브 미리보기</span><span class="s" id="pvSig">4/4</span></div>
+        <div class="pv-rows" id="pvRows"></div>
+        <div class="ruler" id="pvRuler"></div>
+      </div>
+    </section>
+
+    <!-- ── mixer + practice ── -->
+    <section class="card" aria-labelledby="h-mix">
+      <div class="cardhead"><h2 id="h-mix">믹서 · 연습</h2><span class="hint" id="mixHint">Kick · Snare · Hi-Hat</span></div>
+
+      <div class="rowline">
+        <span class="lbl">마스터 볼륨</span>
+        <span class="val" id="volVal">80%</span>
+      </div>
+      <input type="range" id="volSlider" min="0" max="100" step="1" value="80" aria-label="마스터 볼륨">
+
+      <div class="mutes" id="mutes">
+        <button class="mute" data-part="kick" aria-pressed="false"><span class="k">KICK</span><span class="v">킥</span></button>
+        <button class="mute" data-part="snare" aria-pressed="false"><span class="k">SNARE</span><span class="v">스네어</span></button>
+        <button class="mute" data-part="hat" aria-pressed="false"><span class="k">HI-HAT</span><span class="v">하이햇</span></button>
+      </div>
+
+      <div class="rowline" style="margin-top:16px">
+        <span class="lbl">박자</span>
+        <div class="seg" id="sigSeg" role="group" aria-label="박자 선택">
+          <button data-sig="4/4" class="on">4/4</button>
+          <button data-sig="3/4">3/4</button>
+          <button data-sig="6/8">6/8</button>
+        </div>
+      </div>
+
+      <div class="rowline" style="margin-top:14px">
+        <span class="lbl">카운트 인 <span style="color:var(--muted);font-weight:600">1마디 클릭</span></span>
+        <button class="switch" id="countInSw" role="switch" aria-checked="false" aria-label="카운트 인"></button>
+      </div>
+
+      <div class="rowline" style="margin-top:14px">
+        <span class="lbl">템포 트레이너 <span style="color:var(--muted);font-weight:600">4마디마다</span></span>
+        <button class="switch" id="trainerSw" role="switch" aria-checked="false" aria-label="템포 트레이너"></button>
+      </div>
+      <div class="mini" id="trainerStep" style="margin-top:8px;justify-content:flex-end">
+        <button class="chip" data-step="2">+2</button>
+        <button class="chip" data-step="5">+5</button>
+      </div>
+
+      <p class="note">BPM은 <b>4분음표 기준</b>이야. 6/8은 8분음표 6개로 한 마디가 굴러가고, 템포 트레이너는 켜 두면 4마디마다 자동으로 올라가!</p>
+    </section>
+  </main>
+</div>
+
+<div class="bar">
+  <div class="bar-inner">
+    <button class="play" id="playBtn" aria-label="재생">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l11-6.8a.8.8 0 0 0 0-1.36l-11-6.8A.8.8 0 0 0 8 5.2Z"/></svg>
+    </button>
+    <div class="bar-mid">
+      <div class="b1"><span id="barBpm">100</span><em>BPM</em><span style="color:var(--muted);font-weight:600;font-size:12px" id="barPat">8비트 록/팝</span></div>
+      <div class="b2" id="barSub">준비됐어 · 재생을 눌러 줘</div>
+    </div>
+    <div class="keys"><kbd>Space</kbd> 재생/정지<br><kbd>←</kbd><kbd>→</kbd> ±1 · <kbd>↑</kbd><kbd>↓</kbd> ±5</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ══════════════════════════════════════════
+     저장 (localStorage — 키마다 따로)
+     ══════════════════════════════════════════ */
+  var PATTERN_KEYS = ['rock8','funk16','shuffle','slowrock','click'];
+
+  var store = {
+    get: function(k, d){
+      try{ var v = localStorage.getItem('bdb.' + k); return v === null ? d : JSON.parse(v); }
+      catch(e){ return d; }
+    },
+    set: function(k, v){
+      try{ localStorage.setItem('bdb.' + k, JSON.stringify(v)); }catch(e){}
+    }
+  };
+
+  var state = {
+    bpm: clampBpm(store.get('bpm', 100)),
+    pattern: PATTERN_KEYS.indexOf(store.get('pattern', 'rock8')) >= 0 ? store.get('pattern', 'rock8') : 'rock8',
+    sig: ['4/4','3/4','6/8'].indexOf(store.get('sig', '4/4')) >= 0 ? store.get('sig', '4/4') : '4/4',
+    volume: Math.min(1, Math.max(0, Number(store.get('volume', 0.8)) || 0)),
+    countIn: !!store.get('countIn', false),
+    trainer: !!store.get('trainer', false),
+    trainerStep: Number(store.get('trainerStep', 2)) === 5 ? 5 : 2,
+    mute: {
+      kick: !!store.get('mute.kick', false),
+      snare: !!store.get('mute.snare', false),
+      hat: !!store.get('mute.hat', false)
+    }
+  };
+
+  function clampBpm(v){ v = Math.round(Number(v) || 100); return Math.max(40, Math.min(220, v)); }
+
+  /* ══════════════════════════════════════════
+     패턴 정의 — 위치는 '4분음표 1박 = 1' 단위
+     ══════════════════════════════════════════ */
+  var PATTERNS = {
+    rock8: {
+      name: '8비트 록/팝',
+      desc: '가장 기본이 되는 8분음표 드럼 비트',
+      swing: false,
+      build: function(sig){
+        var o = [], add = function(t,i,v){ o.push({t:t,inst:i,vel:v}); };
+        if(sig === '6/8'){
+          for(var i=0;i<6;i++) add(i*0.5, 'hat', i % 3 === 0 ? 0.74 : 0.5);
+          add(0,'kick',1); add(1.5,'kick',0.9); add(2.5,'kick',0.62);
+          add(1.5,'snare',0.96);
+        } else {
+          var bar = Number(sig[0]);
+          for(var t=0;t<bar;t+=0.5){
+            var lastHat = (bar === 4 && Math.abs(t - (bar - 0.5)) < 1e-9);
+            add(t, lastHat ? 'hatOpen' : 'hat', t % 1 === 0 ? 0.74 : (lastHat ? 0.7 : 0.5));
+          }
+          add(0,'kick',1); add(2,'kick',0.94);
+          add(1,'snare',1);
+          if(bar === 4){ add(2.5,'kick',0.6); add(3,'snare',0.94); }
+          else { add(1.5,'snare',0.55); }
+        }
+        return o;
+      }
+    },
+    funk16: {
+      name: '16비트 펑크',
+      desc: '베이스 그루브용 촘촘한 16분음표',
+      swing: false,
+      build: function(sig){
+        var o = [], add = function(t,i,v){ o.push({t:t,inst:i,vel:v}); };
+        if(sig === '6/8'){
+          for(var i=0;i<6;i++) add(i*0.5,'hat', i % 3 === 0 ? 0.88 : 0.52);
+          add(0,'kick',1); add(1.5,'kick',0.96); add(2.5,'kick',0.7);
+          add(1.5,'snare',1); add(1.0,'snare',0.2);
+        } else {
+          var bar = Number(sig[0]);
+          var accent = {0:0.95, 0.25:0.42, 0.5:0.66, 0.75:0.45, 1:0.85, 1.25:0.42, 1.5:0.62, 1.75:0.45,
+                        2:0.9,  2.25:0.42, 2.5:0.64, 2.75:0.45, 3:0.85, 3.25:0.42, 3.5:0.6,  3.75:0.45};
+          for(var t=0;t<bar-1e-9;t+=0.25){
+            var k = Math.round(t*100)/100;
+            add(k,'hat', accent[k] !== undefined ? accent[k] : 0.45);
+          }
+          add(0,'kick',1); add(0.75,'kick',0.8); add(2,'kick',0.96);
+          if(bar === 4){ add(2.75,'kick',0.72); add(1,'snare',1); add(3,'snare',0.95);
+                         add(1.75,'snare',0.22); add(3.75,'snare',0.24); }
+          else { add(1,'snare',1); add(2.5,'snare',0.86); add(1.75,'snare',0.22); }
+        }
+        return o;
+      }
+    },
+    shuffle: {
+      name: '셔플 / 블루스',
+      desc: '3연음 스윙이 살아 있는 셔플 그루브',
+      swing: true,
+      build: function(sig){
+        var o = [], add = function(t,i,v){ o.push({t:t,inst:i,vel:v}); };
+        if(sig === '6/8'){
+          for(var i=0;i<6;i++) add(i*0.5,'hat', (i % 3 === 0) ? 0.8 : 0.48);
+          add(0,'kick',1); add(2.5,'kick',0.68); add(1.5,'snare',1);
+        } else {
+          var bar = Number(sig[0]);
+          for(var b=0;b<bar;b++){ add(b,'hat',0.82); add(b + 2/3,'hat',0.46); }
+          add(0,'kick',1); add(2,'kick',0.9);
+          add(1,'snare',1);
+          if(bar === 4){ add(3,'snare',0.94); add(2 + 2/3,'kick',0.5); }
+          else { add(2 + 2/3,'kick',0.5); }
+        }
+        return o;
+      }
+    },
+    slowrock: {
+      name: '슬로우 락',
+      desc: '12/8 발라드 느낌의 느긋한 그루브',
+      swing: true,
+      build: function(sig){
+        var o = [], add = function(t,i,v){ o.push({t:t,inst:i,vel:v}); };
+        if(sig === '6/8'){
+          for(var i=0;i<6;i++) add(i*0.5,'hat', (i % 3 === 0) ? 0.55 : 0.34);
+          add(0,'kick',0.96); add(2.5,'kick',0.6);
+          add(1.5,'snare',1);
+        } else {
+          var bar = Number(sig[0]);
+          for(var b=0;b<bar;b++){ add(b,'hat',0.56); add(b + 2/3,'hat',0.33); }
+          add(0,'kick',0.96); add(2,'kick',0.72);
+          add(1,'snare',1);
+          if(bar === 4){ add(3,'snare',0.9); add(3 + 2/3,'snare',0.18); }
+        }
+        return o;
+      }
+    },
+    click: {
+      name: '클릭 메트로놈',
+      desc: '첫 박에 액센트가 붙는 순수 클릭',
+      swing: false,
+      build: function(sig){
+        var o = [];
+        if(sig === '6/8'){
+          for(var i=0;i<6;i++) o.push({t:i*0.5, inst:'click', vel: i === 0 ? 1 : (i === 3 ? 0.85 : 0.65)});
+        } else {
+          var bar = Number(sig[0]);
+          for(var b=0;b<bar;b++) o.push({t:b, inst:'click', vel: b === 0 ? 1 : 0.76});
+        }
+        return o;
+      }
+    }
+  };
+
+  /* ══════════════════════════════════════════
+     리듬 격자 계산
+     ══════════════════════════════════════════ */
+  function barBeats(sig){ return sig === '6/8' ? 3 : Number(sig[0]); }
+  function stepDurBeats(){
+    if(state.sig === '6/8') return 0.5;              // 8분음표
+    return PATTERNS[state.pattern].swing ? 1/3 : 0.25; // 3연음 / 16분음표
+  }
+  function stepsPerBar(){ return Math.round(barBeats(state.sig) / stepDurBeats()); }
+  function pipCount(){ return state.sig === '6/8' ? 6 : Number(state.sig[0]); }
+  function pipOfStep(step){
+    var spb = stepsPerBar(), n = pipCount();
+    return Math.min(n - 1, Math.floor(step / (spb / n)));
+  }
+
+  /* ══════════════════════════════════════════
+     드럼 엔진 — 어쿠스틱 드럼 합성
+     ══════════════════════════════════════════ */
+  var Drum = (function(){
+    var ctx = null, master = null, comp = null, drumBus = null, clickBus = null;
+    var roomConv = null, roomReturn = null, roomSend = null;
+    var busKick = null, busSnare = null, busHat = null, busCrash = null;
+    var noiseBuf = null, satCurve = null;
+    var active = [];
+    var HAT_FREQS = [205.3, 304.4, 369.6, 522.7, 540.0, 800.0];
+    var counter = 0;
+
+    function track(node){
+      active.push(node);
+      if(active.length > 260) active = active.slice(-200);
+      try{
+        node.onended = function(){
+          var i = active.indexOf(node); if(i >= 0) active.splice(i,1);
+        };
+      }catch(e){}
+      return node;
+    }
+
+    function makeCurve(k){
+      var n = 2048, c = new Float32Array(n);
+      for(var i=0;i<n;i++){
+        var x = (i / (n-1)) * 2 - 1;
+        c[i] = Math.tanh(x * k) / Math.tanh(k);
+      }
+      return c;
+    }
+
+    /* 짧은 어쿠스틱 룸 임펄스 응답 (합성) */
+    function makeIR(c){
+      var rate = c.sampleRate, dur = 1.05, len = Math.floor(dur * rate);
+      var buf = c.createBuffer(2, len, rate);
+      for(var ch=0; ch<2; ch++){
+        var d = buf.getChannelData(ch), lp = 0;
+        for(var i=0;i<len;i++){
+          var t = i / len;
+          var env = Math.pow(1 - t, 2.7) * Math.exp(-2.6 * t);
+          var n = Math.random() * 2 - 1;
+          lp = lp * 0.74 + n * 0.26;            // 살짝 어둡게
+          d[i] = lp * env * 0.85;
+        }
+        var refl = [0.009, 0.017, 0.029, 0.043, 0.061];
+        for(var k=0;k<refl.length;k++){
+          var idx = Math.floor(refl[k] * (1 + ch * 0.05) * rate);
+          if(idx < len) d[idx] += (k % 2 ? -0.55 : 0.62) * (1 - k * 0.14);
+        }
+      }
+      return buf;
+    }
+
+    function makeNoise(c){
+      var rate = c.sampleRate, len = Math.floor(rate * 2), buf = c.createBuffer(1, len, rate);
+      var d = buf.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    function ensure(){
+      if(ctx) return ctx;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      try{ ctx = new AC({ latencyHint: 'interactive' }); }catch(e){ ctx = new AC(); }
+
+      master = ctx.createGain(); master.gain.value = gainOf(state.volume);
+
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -17; comp.knee.value = 12; comp.ratio.value = 3.4;
+      comp.attack.value = 0.004; comp.release.value = 0.17;
+
+      master.connect(comp);
+      comp.connect(ctx.destination);
+
+      drumBus = ctx.createGain(); drumBus.gain.value = 0.92;
+
+      roomConv = ctx.createConvolver();
+      try{ roomConv.buffer = makeIR(ctx); }catch(e){}
+      roomReturn = ctx.createGain(); roomReturn.gain.value = 0.62;
+      roomConv.connect(roomReturn); roomReturn.connect(master);
+      roomSend = ctx.createGain(); roomSend.gain.value = 1; roomSend.connect(roomConv);
+
+      function chan(sendAmount, pan){
+        var g = ctx.createGain(); g.gain.value = state.mute[arguments[2] || 'kick'] ? 0 : 1;
+        g.connect(drumBus);
+        var s = ctx.createGain(); s.gain.value = sendAmount;
+        g.connect(s); s.connect(roomSend);
+        return g;
+      }
+
+      busKick = chan(0.10);
+      busSnare = chan(0.30);
+      busHat = chan(0.11);
+      busCrash = chan(0.26);
+
+      clickBus = ctx.createGain(); clickBus.gain.value = 0.9; clickBus.connect(master);
+
+      noiseBuf = makeNoise(ctx);
+      satCurve = makeCurve(2.3);
+      applyMutes();
+      return ctx;
+    }
+
+    function gainOf(v){ return Math.pow(Math.max(0, Math.min(1, v)), 1.5) * 1.0; }
+
+    function noise(t, dur){
+      var s = ctx.createBufferSource();
+      s.buffer = noiseBuf;
+      s.loop = true;
+      try{ s.start(t, Math.random() * 1.6); }catch(e){ s.start(t); }
+      s.stop(t + dur + 0.02);
+      return track(s);
+    }
+
+    /* ── 킥: 비터 클릭 + 서브 바디 + 소프트 새츄레이션 ── */
+    function kick(t, vel){
+      vel = Math.max(0.05, Math.min(1.2, vel));
+      var out = ctx.createGain();
+      out.connect(busKick);
+
+      var sub = ctx.createOscillator(); sub.type = 'sine';
+      sub.frequency.setValueAtTime(178 + 26 * vel, t);
+      sub.frequency.exponentialRampToValueAtTime(56, t + 0.055);
+      sub.frequency.exponentialRampToValueAtTime(46, t + 0.30);
+
+      var low = ctx.createOscillator(); low.type = 'sine';
+      low.frequency.setValueAtTime(78, t);
+      low.frequency.exponentialRampToValueAtTime(50, t + 0.14);
+
+      var bodyG = ctx.createGain(); bodyG.gain.value = 0.95;
+      var lowG = ctx.createGain(); lowG.gain.value = 0.55;
+
+      var shaper = ctx.createWaveShaper(); shaper.curve = satCurve; shaper.oversample = '2x';
+
+      var amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, t);
+      amp.gain.linearRampToValueAtTime(0.95 * vel, t + 0.004);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.30 + 0.22 * vel);
+
+      sub.connect(bodyG); low.connect(lowG);
+      bodyG.connect(shaper); lowG.connect(shaper);
+      shaper.connect(amp); amp.connect(out);
+
+      sub.start(t); sub.stop(t + 0.72);
+      low.start(t); low.stop(t + 0.5);
+
+      // 비터 어택 (짧은 밴드패스 노이즈)
+      var n = noise(t, 0.05);
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.1;
+      var cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.0001, t);
+      cg.gain.linearRampToValueAtTime(0.3 * vel, t + 0.0016);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.014);
+      n.connect(bp); bp.connect(cg); cg.connect(out);
+      counter++;
+    }
+
+    /* ── 스네이어: 쉘 톤 + 와이어 버즈 2겹 ── */
+    function snare(t, vel){
+      vel = Math.max(0.05, Math.min(1.2, vel));
+      var out = ctx.createGain();
+      out.gain.value = 0.9;
+      out.connect(busSnare);
+
+      var shellOut = ctx.createGain(); shellOut.gain.value = 0.5 * (0.55 + 0.45 * vel);
+
+      var o1 = ctx.createOscillator(); o1.type = 'triangle';
+      o1.frequency.setValueAtTime(196, t); o1.frequency.exponentialRampToValueAtTime(152, t + 0.075);
+      var o2 = ctx.createOscillator(); o2.type = 'sine';
+      o2.frequency.setValueAtTime(348, t); o2.frequency.exponentialRampToValueAtTime(262, t + 0.055);
+
+      var sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.0001, t);
+      sg.gain.linearRampToValueAtTime(0.5, t + 0.002);
+      sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.115 + 0.05 * vel);
+
+      o1.connect(sg); o2.connect(sg); sg.connect(shellOut); shellOut.connect(out);
+      o1.start(t); o1.stop(t + 0.3); o2.start(t); o2.stop(t + 0.25);
+
+      // 스네어 와이어 (메인 버즈)
+      var n1 = noise(t, 0.4);
+      var hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 1350;
+      var pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 4100; pk.gain.value = 7; pk.Q.value = 0.9;
+      var wg = ctx.createGain();
+      wg.gain.setValueAtTime(0.0001, t);
+      wg.gain.linearRampToValueAtTime(0.62 * (0.4 + 0.6 * vel), t + 0.002);
+      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.15 + 0.18 * vel);
+      n1.connect(hp1); hp1.connect(pk); pk.connect(wg); wg.connect(out);
+
+      // 크리스프한 상단
+      var n2 = noise(t, 0.14);
+      var hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 6200;
+      var g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(0.26 * vel, t + 0.0012);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      n2.connect(hp2); hp2.connect(g2); g2.connect(out);
+      counter++;
+    }
+
+    /* ── 하이햇: 비조화 금속 오실레이터 뱅크 + 노이즈 ── */
+    function hat(t, vel, open){
+      vel = Math.max(0.04, Math.min(1.2, vel));
+      var decay = open ? 0.34 : 0.042 + 0.02 * vel;
+      var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7100;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 10400; bp.Q.value = 0.55;
+
+      var amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, t);
+      amp.gain.linearRampToValueAtTime(0.62 * vel, t + 0.0012);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+
+      for(var i=0;i<HAT_FREQS.length;i++){
+        var o = ctx.createOscillator();
+        o.type = (i % 2) ? 'square' : 'triangle';
+        o.frequency.value = HAT_FREQS[i] * (1 + (i % 3) * 0.002);
+        var og = ctx.createGain(); og.gain.value = 0.085;
+        o.connect(og); og.connect(hp);
+        o.start(t); o.stop(t + decay + 0.05);
+        track(o);
+      }
+
+      var n = noise(t, decay + 0.05);
+      var nhp = ctx.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 8300;
+      var ng = ctx.createGain(); ng.gain.value = 0.34;
+      n.connect(nhp); nhp.connect(hp);
+
+      hp.connect(bp); bp.connect(amp);
+      if(pan){ pan.pan.value = 0.2; amp.connect(pan); pan.connect(busHat); }
+      else { amp.connect(busHat); }
+      counter++;
+    }
+
+    /* ── 크래시 (마디 시작 강조) ── */
+    function crash(t, vel){
+      vel = Math.max(0.05, Math.min(1.2, vel || 0.45));
+      var decay = 1.45;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 8200; bp.Q.value = 0.4;
+      var amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, t);
+      amp.gain.linearRampToValueAtTime(0.34 * vel, t + 0.004);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+
+      for(var i=0;i<HAT_FREQS.length;i++){
+        var o = ctx.createOscillator();
+        o.type = (i % 2) ? 'square' : 'triangle';
+        o.frequency.value = HAT_FREQS[i] * 1.6 + i * 7;
+        var og = ctx.createGain(); og.gain.value = 0.07;
+        o.connect(og); og.connect(hp);
+        o.start(t); o.stop(t + decay + 0.1);
+        track(o);
+      }
+      var n = noise(t, decay + 0.1);
+      var nhp = ctx.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 5600;
+      var ng = ctx.createGain(); ng.gain.value = 0.3;
+      n.connect(nhp); nhp.connect(hp);
+
+      hp.connect(bp); bp.connect(amp);
+      if(ctx.createStereoPanner){
+        var p = ctx.createStereoPanner(); p.pan.value = -0.22; amp.connect(p); p.connect(busCrash);
+      } else { amp.connect(busCrash); }
+    }
+
+    /* ── 메트로놈 클릭 ── */
+    function click(t, accent){
+      var o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(accent ? 1760 : 1174, t);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(accent ? 0.5 : 0.32, t + 0.0015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      o.connect(g); g.connect(clickBus);
+      o.start(t); o.stop(t + 0.09); track(o);
+
+      var n = noise(t, 0.02);
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
+      var ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.1 * (accent ? 1 : 0.7), t + 0.001);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+      n.connect(hp); hp.connect(ng); ng.connect(clickBus);
+      counter++;
+    }
+
+    function applyMutes(){
+      if(!busKick) return;
+      var now = ctx.currentTime;
+      [['kick',busKick],['snare',busSnare],['hat',busHat]].forEach(function(pair){
+        var m = state.mute[pair[0]] ? 0 : 1;
+        try{
+          pair[1].gain.cancelScheduledValues(now);
+          pair[1].gain.setTargetAtTime(m, now, 0.012);
+        }catch(e){ pair[1].gain.value = m; }
+      });
+    }
+
+    function setVolume(v){
+      if(!master) return;
+      try{ master.gain.setTargetAtTime(gainOf(v), ctx.currentTime, 0.02); }
+      catch(e){ master.gain.value = gainOf(v); }
+    }
+
+    function stopAll(){
+      for(var i=0;i<active.length;i++){
+        try{ active[i].stop(0); }catch(e){}
+      }
+      active = [];
+    }
+
+    return {
+      ensure: ensure, kick: kick, snare: snare, hat: hat, crash: crash, click: click,
+      applyMutes: applyMutes, setVolume: setVolume, stopAll: stopAll,
+      getCtx: function(){ return ctx; },
+      exists: function(){ return !!ctx; },
+      count: function(){ return counter; }
+    };
+  })();
+
+  /* ══════════════════════════════════════════
+     스케줄러 (lookahead)
+     ══════════════════════════════════════════ */
+  var isPlaying = false, timer = null, step = 0, barCount = 0, countInBar = false;
+  var visQueue = [];
+  var LOOKAHEAD = 0.12, TICK = 25, START_DELAY = 0.12;
+  var barMap = [];
+
+  /* ── 드리프트 없는 절대 시각 계산 ──
+     기준점(anchorAbs / anchorTime / anchorDur) 하나만 들고,
+     timeOf(abs) = anchorTime + (abs - anchorAbs) * anchorDur  ← 곱셈 1회라 누적 오차가 없어. */
+  var absStep = 0;
+  var anchorAbs = 0, anchorTime = 0, anchorDur = 0.125;
+  var stepLog = [], noteLog = [];
+
+  function rebuild(){
+    var spb = stepsPerBar(), sd = stepDurBeats();
+    barMap = [];
+    for(var i=0;i<spb;i++) barMap.push([]);
+    var ev = PATTERNS[state.pattern].build(state.sig);
+    for(var k=0;k<ev.length;k++){
+      var idx = Math.round(ev[k].t / sd);
+      if(idx >= 0 && idx < spb) barMap[idx].push(ev[k]);
+    }
+    renderPips();
+    renderPreview();
+    sigHintEl.textContent = state.sig + (state.sig === '6/8' ? ' · ♪ 기준' : ' · ♩ 기준');
+    pvSigEl.textContent = state.sig + ' · ' + (state.pattern === 'click' ? '클릭' : (PATTERNS[state.pattern].swing ? '3연음' : (state.sig === '6/8' ? '8분음표' : '16분음표')));
+    patHintEl.textContent = state.pattern === 'click' ? '메트로놈' : (PATTERNS[state.pattern].swing ? '3연음 그루브' : (state.sig === '6/8' ? '8분음표 그루브' : '16분음표 그루브'));
+    updateBar();
+  }
+
+  function stepDurNow(){ return (60 / state.bpm) * stepDurBeats(); }
+  function timeOf(abs){ return anchorTime + (abs - anchorAbs) * anchorDur; }
+  function reanchor(abs, time, dur){ anchorAbs = abs; anchorTime = time; anchorDur = dur; }
+
+  /* 마디를 처음으로 되돌리되 시각 격자는 그대로 이어 붙인다(박이 밀리지 않는다). */
+  function restartBar(){
+    var t = timeOf(absStep);
+    step = 0; barCount = 0; countInBar = false; visQueue = [];
+    reanchor(absStep, t, stepDurNow());
+  }
+
+  function scheduleStep(s, t, abs){
+    stepLog.push({ abs: abs, time: t });
+    if(countInBar){
+      var spb = stepsPerBar(), n = pipCount(), per = spb / n;
+      if(s % per === 0){
+        var pip = Math.round(s / per);
+        Drum.click(t, pip === 0);
+        noteLog.push({ abs: abs, time: t, inst: 'click' });
+      }
+    } else {
+      var hits = barMap[s] || [];
+      for(var i=0;i<hits.length;i++){
+        var h = hits[i];
+        /* 타이밍은 예약 시각 그대로 — 흔들림(jitter) 없이 0ms 고정, 리얼함은 음색과 벨로시티로만 */
+        if(h.inst === 'kick') Drum.kick(t, h.vel);
+        else if(h.inst === 'snare') Drum.snare(t, h.vel);
+        else if(h.inst === 'hat') Drum.hat(t, h.vel, false);
+        else if(h.inst === 'hatOpen') Drum.hat(t, h.vel, true);
+        else if(h.inst === 'click') Drum.click(t, h.vel > 0.9);
+        noteLog.push({ abs: abs, time: t, inst: h.inst });
+      }
+      if(s === 0 && barCount === 0 && state.pattern !== 'click'){
+        Drum.crash(t, 0.4);
+        noteLog.push({ abs: abs, time: t, inst: 'crash' });
+      }
+    }
+    visQueue.push({ t: t, step: s, countIn: countInBar });
+    if(stepLog.length > 40000) stepLog.splice(0, 20000);
+    if(noteLog.length > 40000) noteLog.splice(0, 20000);
+  }
+
+  function scheduler(){
+    var ctx = Drum.getCtx();
+    if(!ctx) return;
+    var now = ctx.currentTime;
+    /* 탭이 오래 멈춰 있던 경우엔 과거로 몰아치지 않게 기준점만 앞으로 옮긴다 */
+    if(timeOf(absStep) < now - 0.25) reanchor(absStep, now + 0.02, anchorDur);
+    var guard = 0;
+    while(guard++ < 600){
+      var t = timeOf(absStep);
+      if(t > now + LOOKAHEAD) break;
+      scheduleStep(step, t, absStep);
+      absStep++;
+      advance();
+    }
+  }
+
+  function advance(){
+    step++;
+    if(step >= stepsPerBar()){
+      step = 0;
+      if(countInBar){ countInBar = false; barCount = 1; }
+      else {
+        barCount++;
+        if(state.trainer && barCount > 1 && barCount % 4 === 0){
+          setBpm(state.bpm + state.trainerStep, { flash: true, fromTrainer: true });
+        }
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════
+     재생 / 정지
+     ══════════════════════════════════════════ */
+  var playBtn, playIcon, statusEl, statusText, barSub;
+
+  function start(){
+    var ac = Drum.ensure();
+    if(!ac){ warnEl.classList.add('show'); return; }
+    try{ if(ac.state === 'suspended') ac.resume(); }catch(e){}
+    isPlaying = true;
+    step = 0; barCount = 0; countInBar = state.countIn; visQueue = [];
+    stepLog = []; noteLog = []; absStep = 0;
+    reanchor(0, ac.currentTime + START_DELAY, stepDurNow());
+    clearInterval(timer);
+    timer = setInterval(scheduler, TICK);
+    scheduler();
+    updateTransport();
+  }
+
+  function stop(){
+    isPlaying = false;
+    clearInterval(timer); timer = null;
+    visQueue = [];
+    Drum.stopAll();
+    resetVisuals();
+    updateTransport();
+  }
+
+  function togglePlay(){ isPlaying ? stop() : start(); }
+
+  function updateTransport(){
+    if(isPlaying){
+      playBtn.classList.add('live');
+      playBtn.setAttribute('aria-label', '정지');
+      playIcon.innerHTML = '<rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/>';
+      statusEl.className = 'status live';
+      statusText.textContent = countInBar ? '카운트 인' : '재생 중';
+      if(countInBar) statusEl.className = 'status count';
+      barSub.textContent = PATTERNS[state.pattern].name + ' · ' + state.sig;
+    } else {
+      playBtn.classList.remove('live');
+      playBtn.setAttribute('aria-label', '재생');
+      playIcon.innerHTML = '<path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l11-6.8a.8.8 0 0 0 0-1.36l-11-6.8A.8.8 0 0 0 8 5.2Z"/>';
+      statusEl.className = 'status';
+      statusText.textContent = '정지';
+      barSub.textContent = '준비됐어 · 재생을 눌러 줘';
+    }
+    updateBar();
+  }
+
+  /* ══════════════════════════════════════════
+     화면
+     ══════════════════════════════════════════ */
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var bpmNum, bpmSlider, beatsEl, presetsEl, tapBtn, tapHintEl;
+  var patListEl, pvRowsEl, pvRulerEl, pvSigEl, patHintEl, sigHintEl;
+  var volSlider, volVal, mutesEl, sigSegEl, countInSw, trainerSw, trainerStepEl;
+  var barBpm, barPat, warnEl;
+  var cellsByStep = [], pipEls = [];
+  var lastPip = -1, lastCol = -1;
+
+  function renderPips(){
+    beatsEl.innerHTML = '';
+    pipEls = [];
+    var n = pipCount();
+    for(var i=0;i<n;i++){
+      var d = document.createElement('div');
+      d.className = 'pip' + (i === 0 ? ' first' : '');
+      d.textContent = i + 1;
+      beatsEl.appendChild(d);
+      pipEls.push(d);
+    }
+    lastPip = -1;
+  }
+
+  function renderPreview(){
+    var spb = stepsPerBar();
+    pvRowsEl.style.setProperty('--cols', spb);
+    pvRulerEl.style.setProperty('--cols', spb);
+    pvRowsEl.innerHTML = '';
+    cellsByStep = [];
+    for(var i=0;i<spb;i++) cellsByStep.push([]);
+
+    var rows = state.pattern === 'click'
+      ? [['click', 'CLK']]
+      : [['kick', 'K'], ['snare', 'S'], ['hat', 'H']];
+
+    var hitMap = {};
+    for(var s=0;s<spb;s++){
+      hitMap[s] = {};
+      for(var h2=0;h2<barMap[s].length;h2++){
+        var iName = barMap[s][h2].inst;
+        hitMap[s][iName === 'hatOpen' ? 'hat' : iName] = true;
+      }
+    }
+
+    for(var r=0;r<rows.length;r++){
+      var row = document.createElement('div');
+      row.className = 'pv-row';
+      var lbl = document.createElement('span');
+      lbl.className = 'pv-lbl';
+      lbl.textContent = rows[r][1];
+      row.appendChild(lbl);
+      for(var c=0;c<spb;c++){
+        var cell = document.createElement('div');
+        cell.className = 'cell' + (hitMap[c][rows[r][0]] ? ' hit ' + rows[r][0] : '');
+        row.appendChild(cell);
+        cellsByStep[c].push(cell);
+      }
+      pvRowsEl.appendChild(row);
+    }
+
+    pvRulerEl.innerHTML = '';
+    var blank = document.createElement('i');
+    pvRulerEl.appendChild(blank);
+    var n = pipCount(), per = spb / n;
+    for(var k=0;k<spb;k++){
+      var it = document.createElement('i');
+      it.textContent = (k % per === 0) ? String(Math.round(k / per) + 1) : '';
+      pvRulerEl.appendChild(it);
+    }
+    lastCol = -1;
+  }
+
+  function setPlayhead(col){
+    if(col === lastCol) return;
+    if(lastCol >= 0 && cellsByStep[lastCol]) cellsByStep[lastCol].forEach(function(c){ c.classList.remove('col'); });
+    if(col >= 0 && cellsByStep[col]) cellsByStep[col].forEach(function(c){ c.classList.add('col'); });
+    lastCol = col;
+  }
+
+  function setPip(i){
+    if(i === lastPip) return;
+    if(lastPip >= 0 && pipEls[lastPip]) pipEls[lastPip].classList.remove('on');
+    if(i >= 0 && pipEls[i]) pipEls[i].classList.add('on');
+    lastPip = i;
+  }
+
+  function resetVisuals(){
+    setPip(-1); setPlayhead(-1);
+    if(statusEl){ statusEl.className = 'status'; statusText.textContent = '정지'; }
+  }
+
+  function renderPatterns(){
+    patListEl.innerHTML = '';
+    PATTERN_KEYS.forEach(function(key, i){
+      var p = PATTERNS[key];
+      var b = document.createElement('button');
+      b.className = 'pat' + (state.pattern === key ? ' on' : '');
+      b.setAttribute('data-key', key);
+      b.innerHTML = '<span class="idx">' + (i + 1) + '</span>' +
+        '<span class="txt"><span class="nm">' + p.name + '</span><span class="ds">' + p.desc + '</span></span>' +
+        '<span class="arrow">›</span>';
+      b.addEventListener('click', function(){
+        if(state.pattern === key) return;
+        state.pattern = key; store.set('pattern', key);
+        renderPatterns(); rebuild();
+        if(isPlaying) restartBar();
+        updateTransport();
+      });
+      patListEl.appendChild(b);
+    });
+  }
+
+  function updateBar(){
+    barBpm.textContent = state.bpm;
+    barPat.textContent = PATTERNS[state.pattern].name;
+  }
+
+  function setBpm(v, opts){
+    opts = opts || {};
+    var n = clampBpm(v);
+    var changed = n !== state.bpm;
+    state.bpm = n;
+    bpmNum.textContent = n;
+    bpmSlider.value = n;
+    store.set('bpm', n);
+    updateBar();
+    updateChips();
+    if(changed && isPlaying && Drum.getCtx()){
+      /* 지금까지의 간격으로 '다음 스텝 시각'을 먼저 확정하고, 그 지점부터 새 간격을 적용
+         → BPM 을 바꿔도 박이 끊기거나 밀리지 않고 다음 스텝부터 정확한 간격으로 이어짐 */
+      var t = timeOf(absStep);
+      reanchor(absStep, t, stepDurNow());
+    }
+    if(opts.flash){
+      bpmNum.classList.add('bump');
+      setTimeout(function(){ bpmNum.classList.remove('bump'); }, 260);
+    }
+  }
+
+  function updateChips(){
+    var chips = presetsEl.querySelectorAll('.chip');
+    for(var i=0;i<chips.length;i++){
+      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-bpm')) === state.bpm);
+    }
+  }
+
+  function updateMixUI(){
+    volSlider.value = Math.round(state.volume * 100);
+    volVal.textContent = Math.round(state.volume * 100) + '%';
+    var ms = mutesEl.querySelectorAll('.mute');
+    for(var i=0;i<ms.length;i++){
+      ms[i].setAttribute('aria-pressed', String(!!state.mute[ms[i].getAttribute('data-part')]));
+    }
+    var segs = sigSegEl.querySelectorAll('button');
+    for(var j=0;j<segs.length;j++){
+      segs[j].classList.toggle('on', segs[j].getAttribute('data-sig') === state.sig);
+    }
+    countInSw.setAttribute('aria-checked', String(state.countIn));
+    trainerSw.setAttribute('aria-checked', String(state.trainer));
+    trainerStepEl.classList.toggle('live', state.trainer);
+    var steps = trainerStepEl.querySelectorAll('.chip');
+    for(var k=0;k<steps.length;k++){
+      steps[k].classList.toggle('on', Number(steps[k].getAttribute('data-step')) === state.trainerStep);
+    }
+  }
+
+  /* ── 탭 템포 ── */
+  var taps = [];
+  function tapTempo(){
+    var now = performance.now();
+    if(taps.length && now - taps[taps.length - 1] > 2200) taps = [];
+    taps.push(now);
+    if(taps.length > 6) taps.shift();
+    if(taps.length >= 2){
+      var sum = 0;
+      for(var i=1;i<taps.length;i++) sum += taps[i] - taps[i-1];
+      setBpm(60000 / (sum / (taps.length - 1)), { flash: true });
+      tapHintEl.textContent = taps.length + '번째 · ' + state.bpm + ' BPM';
+    } else {
+      tapHintEl.textContent = '한 번 더!';
+    }
+    tapBtn.classList.add('hit');
+    setTimeout(function(){ tapBtn.classList.remove('hit'); }, 120);
+  }
+
+  /* ══════════════════════════════════════════
+     초기화
+     ══════════════════════════════════════════ */
+  function init(){
+    bpmNum = $('#bpmNum'); bpmSlider = $('#bpmSlider'); beatsEl = $('#beats'); presetsEl = $('#presets');
+    tapBtn = $('#tapBtn'); tapHintEl = $('#tapHint');
+    patListEl = $('#patList'); pvRowsEl = $('#pvRows'); pvRulerEl = $('#pvRuler'); pvSigEl = $('#pvSig');
+    patHintEl = $('#patHint'); sigHintEl = $('#sigHint');
+    volSlider = $('#volSlider'); volVal = $('#volVal'); mutesEl = $('#mutes'); sigSegEl = $('#sigSeg');
+    countInSw = $('#countInSw'); trainerSw = $('#trainerSw'); trainerStepEl = $('#trainerStep');
+    barBpm = $('#barBpm'); barPat = $('#barPat'); barSub = $('#barSub');
+    playBtn = $('#playBtn'); playIcon = $('#playIcon');
+    statusEl = $('#status'); statusText = $('#statusText'); warnEl = $('#warn');
+
+    bpmNum.textContent = state.bpm;
+    bpmSlider.value = state.bpm;
+    updateChips();
+    renderPatterns();
+    rebuild();
+    updateMixUI();
+    updateTransport();
+
+    // BPM
+    bpmSlider.addEventListener('input', function(){ setBpm(this.value); });
+    var stepBtns = document.querySelectorAll('.step-btn');
+    for(var i=0;i<stepBtns.length;i++){
+      stepBtns[i].addEventListener('click', function(){
+        setBpm(state.bpm + Number(this.getAttribute('data-delta')));
+      });
+    }
+    presetsEl.addEventListener('click', function(e){
+      var b = e.target.closest('.chip');
+      if(b) setBpm(Number(b.getAttribute('data-bpm')), { flash: true });
+    });
+    tapBtn.addEventListener('click', tapTempo);
+
+    // 믹서
+    volSlider.addEventListener('input', function(){
+      state.volume = Number(this.value) / 100;
+      volVal.textContent = this.value + '%';
+      store.set('volume', state.volume);
+      Drum.setVolume(state.volume);
+    });
+    mutesEl.addEventListener('click', function(e){
+      var b = e.target.closest('.mute');
+      if(!b) return;
+      var part = b.getAttribute('data-part');
+      state.mute[part] = !state.mute[part];
+      store.set('mute.' + part, state.mute[part]);
+      b.setAttribute('aria-pressed', String(state.mute[part]));
+      Drum.applyMutes();
+    });
+
+    // 박자
+    sigSegEl.addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if(!b) return;
+      var sig = b.getAttribute('data-sig');
+      if(sig === state.sig) return;
+      state.sig = sig; store.set('sig', sig);
+      rebuild(); updateMixUI();
+      if(isPlaying) restartBar();
+      updateTransport();
+    });
+
+    // 연습 옵션
+    countInSw.addEventListener('click', function(){
+      state.countIn = !state.countIn;
+      store.set('countIn', state.countIn);
+      this.setAttribute('aria-checked', String(state.countIn));
+    });
+    trainerSw.addEventListener('click', function(){
+      state.trainer = !state.trainer;
+      store.set('trainer', state.trainer);
+      this.setAttribute('aria-checked', String(state.trainer));
+      if(state.trainer) barCount = 0;
+      updateMixUI();
+    });
+    trainerStepEl.addEventListener('click', function(e){
+      var b = e.target.closest('.chip');
+      if(!b) return;
+      state.trainerStep = Number(b.getAttribute('data-step'));
+      store.set('trainerStep', state.trainerStep);
+      updateMixUI();
+    });
+
+    // 재생
+    playBtn.addEventListener('click', togglePlay);
+
+    // 키보드
+    document.addEventListener('keydown', function(e){
+      if(e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = (e.target.tagName || '').toLowerCase();
+      if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      var handled = true;
+      if(e.code === 'Space' || e.key === ' '){ togglePlay(); }
+      else if(e.key === 'ArrowRight'){ setBpm(state.bpm + 1); }
+      else if(e.key === 'ArrowLeft'){ setBpm(state.bpm - 1); }
+      else if(e.key === 'ArrowUp'){ setBpm(state.bpm + 5); }
+      else if(e.key === 'ArrowDown'){ setBpm(state.bpm - 5); }
+      else if(e.key === 't' || e.key === 'T'){ tapTempo(); }
+      else { handled = false; }
+      if(handled) e.preventDefault();
+    });
+
+    // 시각 동기화 루프
+    function raf(){
+      var ac = Drum.getCtx();
+      if(isPlaying && ac){
+        var now = ac.currentTime;
+        while(visQueue.length && visQueue[0].t <= now){
+          var v = visQueue.shift();
+          setPlayhead(v.step);
+          setPip(pipOfStep(v.step));
+          if(v.countIn){ statusEl.className = 'status count'; statusText.textContent = '카운트 인'; }
+          else if(countInBar === false && statusEl.className !== 'status live'){
+            statusEl.className = 'status live'; statusText.textContent = '재생 중';
+          }
+        }
+      }
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // 테스트/디버그 훅
+    window.__app = {
+      get bpm(){ return state.bpm; },
+      get pattern(){ return state.pattern; },
+      get sig(){ return state.sig; },
+      get playing(){ return isPlaying; },
+      get step(){ return step; },
+      get pip(){ return lastPip; },
+      get col(){ return lastCol; },
+      get voices(){ return Drum.count(); },
+      get audio(){ return Drum.exists(); },
+      get volume(){ return state.volume; },
+      get mute(){ return JSON.parse(JSON.stringify(state.mute)); },
+      get countIn(){ return state.countIn; },
+      get trainer(){ return state.trainer; },
+      get absStep(){ return absStep; },
+      get stepLog(){ return stepLog.slice(); },
+      get notes(){ return noteLog.slice(); },
+      get anchor(){ return { abs: anchorAbs, time: anchorTime, dur: anchorDur }; },
+      stepDur: function(){ return stepDurNow(); },
+      resetLog: function(){ stepLog = []; noteLog = []; },
+      setBpm: function(v){ setBpm(v); },
+      tap: function(){ tapTempo(); },
+      start: start, stop: stop
+    };
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
