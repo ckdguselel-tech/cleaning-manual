@@ -780,21 +780,21 @@ var Sound = (function(){
   function pluck(midi, t, vel, dur){
     fired++;
     if(playInst('guitar', midi, t, vel, dur)) return;
-    synthPluck(midi, t, vel, dur);
+    if(state === 'failed' || state === 'partial') synthPluck(midi, t, vel, dur);
   }
 
   /* ── 일렉트릭 핑거 베이스 ── 실제 핑거 베이스 녹음 멀티샘플 */
   function bass(midi, t, vel, dur){
     fired++;
     if(playInst('bass', midi, t, vel, dur)) return;
-    synthBass(midi, t, vel, dur);
+    if(state === 'failed' || state === 'partial') synthBass(midi, t, vel, dur);
   }
 
   /* ── 전기 피아노 (로즈 EP) ── 실제 Rhodes 녹음 멀티샘플 */
   function ep(midi, t, vel, dur){
     fired++;
     if(playInst('keys', midi, t, vel, dur)) return;
-    synthEp(midi, t, vel, dur);
+    if(state === 'failed' || state === 'partial') synthEp(midi, t, vel, dur);
   }
 
   /* ── 합성 fallback — 샘플 디코딩이 실패했을 때만 쓰인다 ── */
