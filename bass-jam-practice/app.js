@@ -57,7 +57,8 @@ function parseChord(raw){
   var s = String(raw).trim()
     .replace(/♭/g, 'b').replace(/♯/g, '#')
     .replace(/[–—−]/g, '-')
-    .replace(/△/g, 'maj');
+    .replace(/△/g, 'maj')
+    .replace(/\^/g, 'maj');        /* Bb^7 · Db^7 처럼 ^ 로 쓴 메이저 7도 */
   if(!s) return null;
   if(/^(n\.?c\.?|nc)$/i.test(s.replace(/\s/g, ''))) return { sym:'N.C.', nc:true, tones:[], scale:null };
 
@@ -73,7 +74,8 @@ function parseChord(raw){
   var halfDim  = /ø|h(?![a-z])|m7b5|min7b5/.test(low);
   var dim      = !halfDim && /dim|°|o(?![a-z])|o7/.test(low) || /dim|°/.test(low);
   var minor    = !halfDim && (/^m(?!aj)/.test(low) || /^-/.test(low) || /min/.test(low));
-  var majSeven = /maj|^m7|^m9|^m6|^m13/.test(low) || /^maj/.test(low) || /ma7/.test(low);
+  /* 메이저 7도 — maj7 · ma7 · Δ7. 'm7'(마이너 7)은 여기에 들어오면 안 된다 */
+  var majSeven = /maj|ma7/.test(low);
   var aug      = /aug|\+/.test(low);
   var susM     = /sus([24])?/.exec(low);
   var sus      = susM ? Number(susM[1] || 4) : 0;
@@ -84,10 +86,11 @@ function parseChord(raw){
   var six      = has(6) && !has(13) && !has(7) && !has(9);
   var seventh  = has(7) || has(9) || has(11) || has(13);
   var b5 = /b5/.test(low), s5 = /#5/.test(low) || /\+/.test(low);
-  var b9 = /b9/.test(low), s9 = /#9/.test(low), n9 = has(9);
-  var s11 = /#11/.test(low), n11 = has(11);
+  var b9 = /b9/.test(low), s9 = /#9/.test(low);
+  var s11 = /#11/.test(low), n11 = has(11) && !s11;
+  var n9 = has(9) && !b9 && !s9;
   var b13 = /b13/.test(low), n13 = has(13);
-  var alt = /\balt\b/.test(low) || /\balt/.test(low);
+  var alt = /alt/.test(low);
 
   var tones = [];
   function add(pc, label, role){ tones.push({ pc: mod(pc,12), label: label, role: role }); }
@@ -164,29 +167,32 @@ function parseChord(raw){
 
 /* ─────────────────────────── song library ────────────────────────── */
 function rep(s, n){ var a = []; for(var i = 0; i < n; i++) a.push(s); return a.join(' | '); }
+/* 같은 코드가 이어지는 마디는 %(반복 기호)로 접어 4마디 단위 차트로 만든다 */
+function grp(s, n){ var a = []; for(var i = 0; i < n; i++) a.push(s + ' | % | % | %'); return a.join(' | '); }
 
 var SONGS = [
   /* ── 입문 ───────────────────────────────────────────── */
   { id:'chameleon', title:'Chameleon', composer:'Herbie Hancock', level:'입문', key:'Bbm', bpm:98, groove:'funkhalf',
     chart: rep('Bbm7 | Eb7', 8),
-    note:'B♭m–E♭7 두 코드 뱀프 · 16마디 AABB · 베이스는 두 음만으로 버텨도 충분해' },
+    note:'16마디 AABB · 한 마디에 한 코드씩 B♭m7–E♭7이 번갈아 · 베이스는 원곡 12음 신스 리프(B♭–D♭–E♭–E–F–G♭ 하행)' },
   { id:'sowhat', title:'So What', composer:'Miles Davis', level:'입문', key:'Dm', bpm:132, groove:'swing',
-    chart: rep('Dm7', 16) + ' | ' + rep('Ebm7', 8) + ' | ' + rep('Dm7', 8),
-    note:'도리안 모드 32마디 · D 16 → E♭ 8 → D 8' },
+    chart: grp('Dm7', 4) + ' | ' + grp('Ebm7', 2) + ' | ' + grp('Dm7', 2),
+    note:'도리안 모드 32마디 · D 16 → E♭ 8 → D 8 · 베이스는 D 페달에 5도·♭7로만 살짝 움직여' },
   { id:'cantaloupe', title:'Cantaloupe Island', composer:'Herbie Hancock', level:'입문', key:'Fm', bpm:114, groove:'boogaloo',
-    chart: rep('Fm7', 4) + ' | ' + rep('Db7', 4) + ' | ' + rep('Dm7', 4) + ' | ' + rep('Fm7', 4),
+    chart: grp('Fm7', 1) + ' | ' + grp('Db7', 1) + ' | ' + grp('Dm7', 1) + ' | ' + grp('Fm7', 1),
     note:'16마디 3코드 모달 뱀프 · 채널 인기 버전 114 BPM' },
   { id:'watermelon', title:'Watermelon Man', composer:'Herbie Hancock', level:'입문', key:'F', bpm:120, groove:'boogaloo',
-    chart: 'F7#9 | F7#9 | F7#9 | F7#9 | Bb9 | Bb9 | F7#9 | F7#9 | C9 | Bb9 | C9 | Bb9 | C9 | Bb9 | F7#9 | F7#9',
-    note:'F 16마디 블루스 · V–IV를 세 번 반복하는 엔딩' },
+    chart: 'F7#9 | % | % | % | Bb9 | % | F7#9 | % | C9 | Bb9 | C9 | Bb9 | C9 | Bb9 | F7#9 | %',
+    note:'16마디 블루스 · 앞 8마디는 기본 블루스, 뒤 8마디는 C–B♭를 여섯 번 번갈아' },
   { id:'sunny', title:'Sunny', composer:'Bobby Hebb', level:'입문', key:'Am', bpm:115, groove:'funk16',
     chart:'Am7 | C7 | Fmaj7 | Bm7b5 E7b9 | Am7 | C7 | Fmaj7 | Bm7b5 E7b9 | Am7 | C7 | Fmaj7 | Bb7 | Bm7b5 | E7b9 | Am7 | E7b9',
     note:'16마디 · 12마디째 B♭7은 대리(♭II7) 코드 · 채널 인기 버전 115 BPM' },
   { id:'songfather', title:'Song For My Father', composer:'Horace Silver', level:'입문', key:'Fm', bpm:132, groove:'latin',
-    chart:'Fm | Fm | Eb7 | Eb7 | Db7 | Gm7 C7sus | Fm | Fm | Eb7 | Eb7 | Fm | Fm | Eb7 Db7 | C7alt | Fm | Fm',
-    note:'16마디 라틴(A 8 + B 8) · Fm–E♭7–D♭7–C7 하행 라인' },
+    chart: 'Fm | % | Eb7 | % | Db7 | C7sus | Fm | % | Fm | % | Eb7 | % | Db7 | C7sus | Fm | % | ' +
+           'Eb7 | % | Fm | % | Eb7 Db7 | C7alt | Fm | %',
+    note:'24마디 AAB · A는 Fm7–E♭7 두 마디씩, B는 5마디째 E♭7–D♭7이 반 마디씩' },
   { id:'allblues', title:'All Blues', composer:'Miles Davis', level:'입문', key:'G', bpm:120, groove:'swing', meter:'6/8',
-    chart:'G7 | G7 | G7 | G7 | Gm7 | Gm7 | G7 | G7 | D7#9 | Eb7#9 | G7 | G7',
+    chart:'G7 | % | % | % | Gm7 | % | G7 | % | D7#9 | Eb7#9 | G7 | %',
     note:'12마디 블루스 · 원곡은 6/8이라 셔플(스윙)로 연주 · 9~10마디 D7♯9–E♭7♯9가 포인트' },
 
   /* ── 중급 ───────────────────────────────────────────── */
@@ -194,14 +200,15 @@ var SONGS = [
     chart:'Bb7 | % | % | % | Bb7 | % | % | % | Eb7 | % | D7 | G7 | C7 | % | % | Break',
     note:'영상 코드표 그대로 — B♭7 8마디 · E♭7 2 · D7 · G7 · C7 3 · Break · 베이스는 B♭–B♭–D–D–E♭–E♭–F–G–B♭ 리프' },
   { id:'cissy', title:'Cissy Strut', composer:'The Meters', level:'중급', key:'C', bpm:88, groove:'funk16',
-    chart:'C9 | C9 | F9 | F9 | C9 | C9 | F9 | F9 | C9 | C9 | C9 | C9',
-    note:'C9 스태틱 뱀프 · A(2마디) ×4 + B(4마디)' },
+    chart:'C9 | % | F9 | % | C9 | % | F9 | % | C9 | % | % | %',
+    note:'C9 스태틱 뱀프 · A(2마디 ×2) + B(4마디) · 원곡 A는 C9에서 F(4 sus)로 잠깐 기울어' },
   { id:'bluebossa', title:'Blue Bossa', composer:'Kenny Dorham', level:'중급', key:'Cm', bpm:150, groove:'latin',
-    chart:'Cm7 | Cm7 | Fm7 | Fm7 | Dm7b5 | G7 | Cm7 | Cm7 | Ebm7 | Ab7 | Db^7 | Db^7 | Dm7b5 | G7 | Cm7 | Cm7',
+    chart:'Cm7 | % | Fm7 | % | Dm7b5 | G7 | Cm7 | % | Ebm7 | Ab7 | Db^7 | % | Dm7b5 | G7 | Cm7 | %',
     note:'16마디 · Cm7 → E♭m7–A♭7 → D♭Maj7 · 채널 인기 버전 150 BPM' },
   { id:'autumn', title:'Autumn Leaves', composer:'Joseph Kosma', level:'중급', key:'Gm', bpm:120, groove:'swing',
-    chart:'Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | Gm7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | Gm7 | ' +
-          'Am7b5 | D7 | Gm7 | Gm7 | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 C7 | Fm7 Bb7 | Eb^7 | Eb^7 | Eb^7 | Eb^7',
+    chart:'Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | % | ' +
+          'Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 | % | ' +
+          'Am7b5 | D7 | Gm7 | % | Cm7 | F7 | Bb^7 | Eb^7 | Am7b5 | D7 | Gm7 C7 | Fm7 Bb7 | Eb^7 | % | % | %',
     note:'32마디 AABC · 마지막 4마디 E♭Maj7 · 채널 인기 버전 120 BPM' },
   { id:'strasbourg', title:'Strasbourg St. Denis', composer:'Roy Hargrove', level:'중급', key:'Ab', bpm:100, groove:'funkhalf',
     chart:'Bbm7 Cm7 | Dbmaj7 F7b9 | Bbm7 Cm7 | Dbmaj7 F7b9 | Bbm7 Cm7 | Dbmaj7 Eb7b9 | Abmaj7 F7b9 | F7b9',
@@ -213,21 +220,22 @@ var SONGS = [
     chart:"C#m7 | F#9 | B11 B9 | E | C#m7 | F#9 | B11 B9 | E | Amaj7 | G#7#5 | C#m7 | F#9 | B11 | B9 | E | E G#7",
     note:'16마디 · C♯m7–F♯9–B9–E 순환(VI–II7–V–I) · 후반 A♭Maj7–G♯7♯5 구간' },
   { id:'sidewinder', title:'The Sidewinder', composer:'Lee Morgan', level:'중급', key:'Eb', bpm:132, groove:'boogaloo',
-    chart:'Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Eb7 | Ab7 | Ab7 | Ab7 | Ab7 | Eb7 | Eb7 | Eb7 | Eb7 | Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | Eb7 | Eb7',
+    chart:'Eb7 | % | % | % | Eb7 | % | % | % | Ab7 | % | % | % | Eb7 | % | % | % | Bb7 | % | % | % | Eb7 | % | % | %',
     note:'24마디 블루스(E♭7 8 · A♭7 4 · E♭7 4 · B♭7 4 · E♭7 4) · 테마에서는 17~18마디에 마이너 코드가 들어와' },
 
   /* ── 상급 ───────────────────────────────────────────── */
   { id:'spain', title:'Spain', composer:'Chick Corea', level:'상급', key:'Bm', bpm:138, groove:'latin',
-    chart: rep('Gmaj7#11', 4) + ' | ' + rep('F#7b13', 4) + ' | Em7 | Em7 | A7 | A7 | Dmaj7 | Dmaj7 | Gmaj7#11 | Gmaj7#11 | ' +
-           'C#7alt | C#7alt | F#7b13 | F#7b13 | Bm7 | Bm7 | B7 | B7',
+    chart: grp('Gmaj7#11', 1) + ' | ' + grp('F#7b13', 1) + ' | ' +
+           'Em7 | % | A7 | % | Dmaj7 | % | Gmaj7#11 | % | ' +
+           'C#7alt | % | F#7b13 | % | Bm7 | % | B7 | %',
     note:'24마디 · G△7♯11 4 → F♯7♭13 4 → 5도 하행 → C♯7alt → Bm7–B7' },
   { id:'giantsteps', title:'Giant Steps', composer:'John Coltrane', level:'상급', key:'B', bpm:180, groove:'swing',
     chart:'Bmaj7 | D7 | Gmaj7 | Bb7 | Ebmaj7 | Am7 D7 | Gmaj7 | Bb7 | Ebmaj7 | F#7 | Bmaj7 | Fm7 Bb7 | Ebmaj7 | Am7 D7 | Gmaj7 | C#m7 F#7',
     note:'16마디 3키 순환 · B–G–E♭ 콜트레인 체인지' },
   { id:'affirmation', title:'Affirmation', composer:'George Benson · José Feliciano', level:'상급', key:'Bm', bpm:104, groove:'funk16',
-    chart:'Em9 | Em9 | Bm9 | Bm9 | Em9 | Em9 | Bm9 | Bm9 | Bm9 | Am7 D7 | Gmaj9 | Gmaj9 | E9 | E9 | A9sus | A9sus | ' +
-          'Em9 | Em9 | Bm9 | Bm9 | Em9 | Em9 | Bm9 | Bm9 | Bm9 | Am7 D7 | Gmaj9 | C9 | F#m7 F9 | Em7 Eb9 | Dmaj9 | Dmaj9 | ' +
-          'Bbmaj9 | Bbmaj9 | Bbmaj9 | Bbmaj9 | Bbmaj9 | Bbmaj9 | A9sus | A9sus',
+    chart:'Em9 | % | Bm9 | % | Em9 | % | Bm9 | % | Bm9 | Am7 D7 | Gmaj9 | % | E9 | % | A9sus | % | ' +
+          'Em9 | % | Bm9 | % | Em9 | % | Bm9 | % | Bm9 | Am7 D7 | Gmaj9 | C9 | F#m7 F9 | Em7 Eb9 | Dmaj9 | % | ' +
+          'Bbmaj9 | % | % | % | Bbmaj9 | % | A9sus | %',
     note:'40마디 AAB · Bm9–Em9 뱀프 → G△9 → B♭△9 브리지 · 훵크 16분 그루브' }
 ];
 
@@ -1107,36 +1115,112 @@ function segAt(bar, beat){
   return out;
 }
 
-/* ── 베이스 음 결정 ── */
-function bassRootMidi(chord){
-  var m = 36 + mod(chord.root, 12);        /* C2부터 */
-  while(m > 43) m -= 12;                   /* G2 이하로 내려 4현 베이스 저역에 놓는다 */
-  while(m < 28) m += 12;
+/* ── 베이스 음 결정 ──────────────────────────────────────────────────
+   4현 베이스 E1(28)~G3(55) 범위 안에서, 직전에 튼 음에서 가장 가까운 옥타브로
+   음을 골라 베이스 라인이 계단처럼 이어지게 한다(한 번에 6반음 이내).
+   · 코드톤·경과음: E1~D3(28~50) — 저역이 뭉개지지 않게 G1(31) 아래로는 내려가지 않는다
+   · 옥타브(O): 40~55 로 올려 치는 펑크 팝 */
+var BASS_LO = 28, BASS_HI = 52, BASS_TOP = 55, BASS_REF = 38;
+var BASS_FLOOR = 31;                              /* 이보다 낮으면 한 옥타브 위로 */
+
+/* pc(피치클래스)를 ref 근처 옥타브로 — 같은 거리면 위쪽을 고른다 */
+function nearPc(pc, ref, lo, hi){
+  lo = (lo == null ? BASS_LO : lo); hi = (hi == null ? BASS_HI : hi);
+  var best = null, bestD = 999;
+  for(var m = lo; m <= hi; m++){
+    if(mod(m, 12) !== mod(pc, 12)) continue;
+    var d = Math.abs(m - ref);
+    if(d < bestD || (d === bestD && best !== null && m > best)){ bestD = d; best = m; }
+  }
+  if(best !== null && best < BASS_FLOOR && best + 12 <= hi) best += 12;
+  return best;
+}
+function upDown(r, off, lo, hi){
+  var v = r + off;
+  while(v > (hi == null ? BASS_HI : hi)) v -= 12;
+  while(v < (lo == null ? BASS_LO : lo)) v += 12;
+  return v;
+}
+function bassRootMidi(chord, ref){
+  return nearPc(chord.root, (ref == null ? BASS_REF : ref), BASS_LO, BASS_HI);
+}
+function bassMidi(chord, deg, nextChord, ref){
+  if(!chord || chord.nc) return null;
+  var p = (ref == null ? BASS_REF : ref);
+  var third = chord.minor ? 3 : 4;
+  var off, m;
+  if(deg === 'O') return upDown(nearPc(chord.root, p, BASS_LO, BASS_HI), 12, 40, BASS_TOP);
+  if(deg === 'APP'){
+    /* 워킹 — 다음 코드 루트로 반음에서 다가간다(직전 음 쪽에서) */
+    var nxPc = (nextChord && !nextChord.nc) ? nextChord.root : mod(chord.root + 7, 12);
+    var nx = nearPc(nxPc, p, BASS_LO, BASS_HI);
+    m = nx + (nx >= p ? -1 : 1);
+    if(m < BASS_LO) m += 12; else if(m > BASS_HI) m -= 12;
+    return m;
+  }
+  if(deg === 'R') off = 0;
+  else if(deg === '5') off = 7;
+  else if(deg === '3') off = third;
+  else if(deg === 'b3') off = 3;
+  else if(deg === 'b7') off = chord.maj7 ? 11 : 10;
+  else if(deg === '7') off = 11;
+  else if(deg === '6') off = 9;
+  else if(deg === '4') off = 5;
+  else if(deg === '2') off = 2;
+  else if(deg === 'b6') off = 8;
+  else if(deg === '9') off = 2;
+  else off = 0;
+  return nearPc(chord.root + off, p, BASS_LO, BASS_HI);
+}
+/* 옥타브 다듬기 — 직전 음에서 7반음을 넘게 떨어지면 같은 음정의 옥타브로 붙인다 */
+function smoothLeap(m, prev, deg){
+  if(prev == null || m == null || deg === 'O') return m;
+  if(Math.abs(m - prev) <= 7) return m;
+  var lo = BASS_FLOOR, hi = 50;
+  for(var k = -1; k <= 1; k += 2){
+    var v = m + 12 * k;
+    if(v < lo || v > hi) continue;
+    if(Math.abs(v - prev) < Math.abs(m - prev)) m = v;
+  }
   return m;
 }
-function bassMidi(chord, deg, nextChord){
-  if(!chord || chord.nc) return null;
-  var r = bassRootMidi(chord);
-  var third = chord.minor ? 3 : 4;
-  if(deg === 'R') return r;
-  if(deg === 'O') return r + 12;
-  if(deg === '5') return r + 7;
-  if(deg === '3') return r + third;
-  if(deg === 'b3') return r + 3;
-  if(deg === 'b7') return r + (chord.maj7 ? 11 : 10);
-  if(deg === '7') return r + 11;
-  if(deg === '6') return r + 9;
-  if(deg === '4') return r + 5;
-  if(deg === '2') return r + 2;
-  if(deg === 'b6') return r + 8;
-  if(deg === '9') return r + 14;
-  if(deg === 'APP'){
-    /* 워킹 — 다음 마디 코드로 반음에서 다가가기 */
-    var nx = (nextChord && !nextChord.nc) ? bassRootMidi(nextChord) : null;
-    if(nx === null) return r + (chord.maj7 ? 11 : 10);
-    return nx + (nx > r ? -1 : 1);
+/* ── 곡별 베이스 라인 미리 계산 ──
+   마디마다 (코드 · 도수 → 실제 음)을 풀어 두고 스케줄러는 결과만 읽는다.
+   앞 마디에서 튼 음을 기준으로 옥타보를 고르므로 곡 단위로 한 번에 계산한다. */
+var bassCache = { key:'', lines:null };
+function bassCacheKey(){
+  return [curSong && curSong.id, state.groove, curSong && curSong.bars ? curSong.bars.length : 0].join('|');
+}
+function buildBassLines(){
+  var key = bassCacheKey();
+  if(bassCache.key === key && bassCache.lines) return bassCache.lines;
+  var bars = curSong.bars, n = bars.length, lines = [], prev = BASS_REF;
+  for(var real = 0; real < n; real++){
+    var bar = bars[real];
+    var gg = grooveOf(real);
+    var bi = mod(real, Math.max(1, gg.cycle || 1));
+    var nb = bars[mod(real + 1, n)];
+    var nch = (nb && nb.segs[0]) ? nb.segs[0].chord : null;
+    var out = [];
+    evOf(gg.comp && gg.comp.bass, bi, bar).forEach(function(ev){
+      var seg = segAt(bar, ev.beat);
+      var m = null;
+      if(ev.p != null) m = ev.p;                       /* 악보에 적힌 실제 음 */
+      else if(seg && !seg.nc) m = bassMidi(seg.chord, ev.deg, nch, prev);
+      if(m == null) return;
+      if(ev.p == null) m = smoothLeap(m, prev, ev.deg);
+      m = Math.max(BASS_LO, Math.min(BASS_TOP, m));
+      prev = m;
+      out.push({ beat: ev.beat, dur: ev.dur, vel: ev.vel, midi: m, deg: ev.deg });
+    });
+    lines.push(out);
   }
-  return r;
+  bassCache = { key:key, lines:lines };
+  return lines;
+}
+function bassNotesAt(real){
+  var lines = buildBassLines();
+  return (real >= 0 && real < lines.length) ? lines[real] : [];
 }
 /* 시그니처 리드(한 음씩) — 기타 음역(C3~)으로 올려 연주 */
 function leadMidi(chord, deg){
@@ -1232,23 +1316,13 @@ function scheduleBar(abs){
     queue({ t: t, kind:'hit', part:'guitar' });
   });
 
-  /* 베이스 — 그루브별 라인, N.C. 마디는 쉼 */
-  var bassPat = evOf(g.comp && g.comp.bass, bi, bar);
+  /* 베이스 — 그루브별 라인, N.C. 마디는 쉼. 옥타브·포지션은 곡 단위로 미리 계산된 값을 쓴다 */
+  var bassPat = bassNotesAt(real);
   if(bassPat.length){
-    var nextBar = curSong.bars[mod(real + 1, totalBars())];
-    var nextChord = (nextBar && nextBar.segs[0]) ? nextBar.segs[0].chord : null;
     bassPat.forEach(function(ev){
-      var seg = segAt(bar, ev.beat);
-      var m;
-      if(ev.p != null) m = ev.p;                         /* 악보에 적힌 실제 음(절대음) */
-      else {
-        if(!seg || seg.nc) return;
-        m = bassMidi(seg.chord, ev.deg, nextChord);
-      }
-      if(m === null) return;
       var t = t0 + ev.beat * beat;
       /* 베이스는 그리드에 정확히 — 다만 셈여림과 2~4ms 흘림을 손으로 친 것처럼 */
-      Sound.bass(m, t + (Math.random() - 0.5) * 0.009, ev.vel * (0.95 + Math.random() * 0.1), Math.max(0.18, ev.dur * beat));
+      Sound.bass(ev.midi, t + (Math.random() - 0.5) * 0.009, ev.vel * (0.95 + Math.random() * 0.1), Math.max(0.18, ev.dur * beat));
       queue({ t: t, kind:'hit', part:'bass' });
     });
   }
@@ -2356,16 +2430,15 @@ function boot(){
       return out;
     },
     bars: function(){ return curSong.bars.length; },
+    chordInfo: function(sym){
+      var c = parseChord(sym);
+      if(!c) return null;
+      return { sym:c.sym, root:c.root, quality:c.quality, nc:!!c.nc, maj7:!!c.maj7, dom:!!c.dom,
+               tones:(c.tones || []).map(function(t){ return t.label; }), scale:c.scale ? c.scale.name : null };
+    },
     bassLine: function(real){
-      var bar = curSong.bars[real];
-      if(!bar) return [];
-      var g = grooveOf(real);
-      var bi = mod(real, Math.max(1, g.cycle || 1));
-      var nb = curSong.bars[mod(real + 1, totalBars())];
-      var nch = (nb && nb.segs[0]) ? nb.segs[0].chord : null;
-      return evOf(g.comp.bass, bi, bar).map(function(ev){
-        var seg = segAt(bar, ev.beat);
-        var m = (ev.p != null) ? ev.p : ((seg && !seg.nc) ? bassMidi(seg.chord, ev.deg, nch) : null);
+      return bassNotesAt(real).map(function(ev){
+        var m = ev.midi;
         return { beat: ev.beat, dur: ev.dur, deg: ev.deg, midi: m, note: m === null ? null : (PC_SHARP[mod(m, 12)] + (Math.floor(m / 12) - 1)) };
       });
     },
