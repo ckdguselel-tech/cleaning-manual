@@ -59,7 +59,7 @@ var SIG = (function(){
        베이스는 루트를 0.5~0.6초씩 길게 끌고 가다 구간 끝에서 F–G–A–B♭ 크로매틱 픽업.
        12마디 N.C.는 한 방 치고 브레이크, 13~16마디는 B♭7–E♭7 태그(2박씩). */
     chicken: {
-      label:'원곡 (펑크 16 · 95)', short:'원곡',
+      label:'원곡 · 펑크 16 · 95', short:'원곡',
       cycle: 16,
       drum: function(bi){
         var b = bi % 16, o = [];
@@ -111,7 +111,7 @@ var SIG = (function(){
 
     /* ══════════════════ Chameleon — B♭m7–E♭7 신스 오스티나토 ══════════════════ */
     chameleon: {
-      label:'원곡 (B♭m 오스티나토)', short:'원곡',
+      label:'원곡 · B♭m 오스티나토', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = [];
@@ -137,7 +137,7 @@ var SIG = (function(){
 
     /* ══════════════════ So What — Dm7 모달 스윙 ══════════════════ */
     sowhat: {
-      label:'원곡 (모달 스윙)', short:'원곡',
+      label:'원곡 · 모달 스윙', short:'원곡',
       cycle: 4,
       drum: function(bi){
         var o = swing8(.52);
@@ -158,7 +158,7 @@ var SIG = (function(){
 
     /* ══════════════════ Cantaloupe Island — Fm7 부갈루 ══════════════════ */
     cantaloupe: {
-      label:'원곡 (부갈루 오스티나토)', short:'원곡',
+      label:'원곡 · 부갈루 오스티나토', short:'원곡',
       cycle: 16,
       drum: function(bi){
         var o = sixteen('6.4.5.6.4.5.6.5.');
@@ -187,7 +187,7 @@ var SIG = (function(){
 
     /* ══════════════════ Watermelon Man — F 부갈루 ══════════════════ */
     watermelon: {
-      label:'원곡 (부갈루 펑크)', short:'원곡',
+      label:'원곡 · 부갈루 펑크', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = eight(.6);
@@ -211,7 +211,7 @@ var SIG = (function(){
 
     /* ══════════════════ Sunny — Am 펑크 16 ══════════════════ */
     sunny: {
-      label:'원곡 (펑크 16)', short:'원곡',
+      label:'원곡 · 펑크 16', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = sixteen('6556657565556575');
@@ -240,7 +240,7 @@ var SIG = (function(){
 
     /* ══════════════════ Song For My Father — Fm 라틴 오스티나토 ══════════════════ */
     songfather: {
-      label:'원곡 (라틴 오스티나토)', short:'원곡',
+      label:'원곡 · 라틴 오스티나토', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = eight(.5);
@@ -262,7 +262,7 @@ var SIG = (function(){
 
     /* ══════════════════ All Blues — G 6/8 → 셔플 ══════════════════ */
     allblues: {
-      label:'원곡 (셔플 블루스)', short:'원곡',
+      label:'원곡 · 셔플 블루스', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = swing8(.5);
@@ -283,7 +283,7 @@ var SIG = (function(){
 
     /* ══════════════════ Cissy Strut — C 뉴올리언스 펑크 ══════════════════ */
     cissy: {
-      label:'원곡 (뉴올리언스 펑크)', short:'원곡',
+      label:'원곡 · 뉴올리언스 펑크', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = sixteen('7.4.6.4.7.4.5.4.');
@@ -309,7 +309,7 @@ var SIG = (function(){
 
     /* ══════════════════ Blue Bossa — Cm 보사노바 ══════════════════ */
     bluebossa: {
-      label:'원곡 (보사노바)', short:'원곡',
+      label:'원곡 · 보사노바', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = eight(.42);
@@ -331,7 +331,7 @@ var SIG = (function(){
 
     /* ══════════════════ Autumn Leaves — Gm 스윙 ══════════════════ */
     autumn: {
-      label:'원곡 (스윙 컴핑)', short:'원곡',
+      label:'원곡 · 스윙 컴핑', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = swing8(.5);
@@ -352,7 +352,7 @@ var SIG = (function(){
 
     /* ══════════════════ Strasbourg St. Denis — A♭ 네오소울 하프타임 ══════════════════ */
     strasbourg: {
-      label:'원곡 (네오소울 하프타임)', short:'원곡',
+      label:'원곡 · 네오소울 하프타임', short:'원곡',
       cycle: 8,
       drum: function(bi){
         var o = sixteen('5.3.4.3.5.3.4.3.');
@@ -374,7 +374,7 @@ var SIG = (function(){
 
     /* ══════════════════ Just The Two Of Us — Fm 소울 ══════════════════ */
     twoofus: {
-      label:'원곡 (소울 그루브)', short:'원곡',
+      label:'원곡 · 소울 그루브', short:'원곡',
       cycle: 8,
       drum: function(bi){
         var o = sixteen('5.4.5.4.5.4.5.4.');
@@ -396,7 +396,7 @@ var SIG = (function(){
 
     /* ══════════════════ Isn't She Lovely — E 펑크 ══════════════════ */
     lovely: {
-      label:'원곡 (디스코 펑크)', short:'원곡',
+      label:'원곡 · 디스코 펑크', short:'원곡',
       cycle: 16,
       drum: function(bi){
         var b = bi % 16, o = [];
@@ -426,7 +426,7 @@ var SIG = (function(){
 
     /* ══════════════════ The Sidewinder — E♭ 부갈루 ══════════════════ */
     sidewinder: {
-      label:'원곡 (부갈루 블루스)', short:'원곡',
+      label:'원곡 · 부갈루 블루스', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = eight(.6);
@@ -445,7 +445,7 @@ var SIG = (function(){
 
     /* ══════════════════ Spain — Bm 라틴 ══════════════════ */
     spain: {
-      label:'원곡 (라틴 몬투노)', short:'원곡',
+      label:'원곡 · 라틴 몬투노', short:'원곡',
       cycle: 2,
       drum: function(bi){
         var o = eight(.46);
@@ -467,7 +467,7 @@ var SIG = (function(){
 
     /* ══════════════════ Giant Steps — B 비밥 스윙 ══════════════════ */
     giantsteps: {
-      label:'원곡 (비밥 스윙)', short:'원곡',
+      label:'원곡 · 비밥 스윙', short:'원곡',
       cycle: 1,
       drum: function(){
         var o = swing8(.46);
@@ -484,7 +484,7 @@ var SIG = (function(){
 
     /* ══════════════════ Affirmation — Bm 펑크 ══════════════════ */
     affirmation: {
-      label:'원곡 (펑크 16)', short:'원곡',
+      label:'원곡 · 펑크 16', short:'원곡',
       cycle: 8,
       drum: function(bi){
         var b = bi % 8, o = [];
