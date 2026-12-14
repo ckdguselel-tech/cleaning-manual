@@ -409,11 +409,11 @@ var Sound = (function(){
     { f: 100, q: 1.3,  g: 3.0 },   /* 베이스 기본음 두께 */
     { f: 155, q: 1.4,  g: 9.5 },   /* 펀치 — 레퍼런스가 강한 대역 */
     { f: 320, q: 1.4,  g: -3.0 },  /* 300Hz 언저리 먹먹함만 */
-    { f: 500, q: 0.9,  g: 6.5 },   /* 기타·베이스 몸통 — 레퍼런스가 두꺼운 대역 */
-    { f: 760, q: 1.1,  g: 3.0 },   /* 몸통 윗부분 */
-    { f: 1100, q: 0.8, g: 4.5 },   /* 픽·손끝 어택 */
+    { f: 500, q: 0.9,  g: 6.0 },   /* 기타·베이스 몸통 — 레퍼런스가 두꺼운 대역 */
+    { f: 760, q: 1.1,  g: 2.5 },   /* 몸통 윗부분 */
+    { f: 1100, q: 0.8, g: 4.0 },   /* 픽·손끝 어택 */
     { f: 1500, q: 0.9, g: 2.5 },   /* 스네어 몸통 */
-    { f: 2000, q: 1.0, g: 2.5 },   /* 프레즌스 */
+    { f: 2000, q: 1.0, g: 2.0 },   /* 프레즌스 */
     { f: 4100, q: 1.0, g: -1.5 },  /* 4k 살짝 정리 */
     { f: 5400, q: 1.0, g: 5.0 },   /* 햇·기타 윗숨 */
     { f: 9000, q: 1.2,  g: -2.0 }, /* 8~10k 치찰음 */
@@ -648,7 +648,7 @@ var Sound = (function(){
     fired++;
     var f = 440 * Math.pow(2, (midi - 69) / 12);
     var tail = Math.max(0.16, dur * 1.15);
-    var out = ctx.createGain(); out.gain.value = 1.26; out.connect(bus.guitar);
+    var out = ctx.createGain(); out.gain.value = 1.85; out.connect(bus.guitar);
     /* 저역 먹먹함 정리 — 베이스와 부딪히지 않게 */
     var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 190; hp.Q.value = 0.6;
     /* 바디의 따뜻함 (300~500Hz) — 320Hz는 마스터에서 빼므로 여기선 살짝만 */
@@ -841,7 +841,7 @@ var state = {
   mix: {
     drum:   { vol: clamp(Number(store.get('vol.drum', .82)) || 0, 0, 1), muted: !!store.get('mute.drum', false) },
     guitar: { vol: clamp(Number(store.get('vol.guitar', .8)) || 0, 0, 1), muted: !!store.get('mute.guitar', false) },
-    keys:   { vol: clamp(Number(store.get('vol.keys', .5)) || 0, 0, 1), muted: !!store.get('mute.keys', false) },
+    keys:   { vol: clamp(Number(store.get('vol.keys', .44)) || 0, 0, 1), muted: !!store.get('mute.keys', false) },
     bass:   { vol: clamp(Number(store.get('vol.bass', .78)) || 0, 0, 1), muted: !!store.get('mute.bass', false) }
   }
 };
