@@ -829,7 +829,7 @@ var el = {};
  'dockFill','tempoPlan',
  'bpmNum','bpmSlider','tapBtn','beatPips','bars','loopSw','loopTxt','loopClear','chordName','chordSub','legend','neckScroll','neck',
  'rootHint','scaleBtn','strips','grooveChips','masterSlider','masterVal','sampleMeta','playBtn','playIcon','dockBar','dockTotal',
- 'dockChord','dockSub','dockParts','importBtn','importWrap','impText','impName','impBpm','impPreview','impAdd','impPaste','impList'
+ 'dockChord','dockSub','dockParts','importBtn','importWrap','impText','impName','impBpm','impPreview','impAdd','impClear','impList'
 ].forEach(function(id){ el[id] = document.getElementById(id); });
 
 /* ─────────────────────────── render: rail ────────────────────────── */
@@ -1710,19 +1710,13 @@ function bind(){
   el.impText.addEventListener('input', previewImport);
   el.impText.addEventListener('paste', function(){ setTimeout(previewImport, 30); });
   el.impAdd.addEventListener('click', addImported);
-  el.impPaste.addEventListener('click', function(){
-    if(navigator.clipboard && navigator.clipboard.readText){
-      navigator.clipboard.readText().then(function(t){
-        if(t){ el.impText.value = t; previewImport(); }
-        else previewImport();
-      }).catch(function(){
-        el.impPreview.className = 'imp-preview err';
-        el.impPreview.textContent = '클립보드를 못 읽었어 — 길게 눌러 직접 붙여넣어 줘';
-      });
-    } else {
-      el.impPreview.className = 'imp-preview';
-      el.impPreview.textContent = '이 화면에선 클립보드 자동 읽기가 안 돼 — 직접 붙여넣어 줘';
-    }
+  el.impClear.addEventListener('click', function(){
+    el.impText.value = '';
+    el.impPreview.className = 'imp-preview';
+    el.impPreview.textContent = '칸을 길게 눌러 코드표를 붙여넣어 줘';
+    el.impAdd.disabled = true;
+    pendingImport = null;
+    try{ el.impText.focus(); }catch(e){}
   });
   el.impList.addEventListener('click', function(e){
     var b = e.target.closest('[data-rm]');
