@@ -556,7 +556,7 @@ var Sound = (function(){
       var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.6;
       var out = ctx.createGain(); out.gain.value = 0.13;
       rv.connect(lp); lp.connect(out); out.connect(master);
-      var sg = ctx.createGain(); sg.gain.value = 0.15; bus.guitar.connect(sg); sg.connect(rv);
+      var sg = ctx.createGain(); sg.gain.value = 0.10; bus.guitar.connect(sg); sg.connect(rv);
       var sk = ctx.createGain(); sk.gain.value = 0.16; bus.keys.connect(sk); sk.connect(rv);
     })();
     /* 악기 보이스 — 실제 녹음 샘플의 몸통은 살리고, 겹침만 가볍게 정리 */
@@ -575,22 +575,22 @@ var Sound = (function(){
     }
     /* 기타 — 재즈 할로우바디 톤: 우디한 중저역을 살리고, 톡 쏘는 1.6k와 밝은 상단을 눌러
        2.6~3.2k 위로는 부드럽게 롤오프한다(레퍼런스 실측 톤 커브 기준) */
-    vchain('guitar', 0.20, [
+    vchain('guitar', 0.34, [
       { t:'highpass', f: 130, q: 0.7 },          /* 저역만 정리 — 베이스와 겹치는 아래 */
-      { t:'lowshelf', f: 430, g: 16.0 },         /* 몸통 전체를 따뜻하게 — 할로우바디의 두께 */
-      { t:'peaking', f: 340, q: 0.8, g: 13.0 },  /* 우디 바디 — 몸통이 울리는 자리 */
-      { t:'peaking', f: 700, q: 1.0, g: 3.0 },   /* 중역 두께 */
+      { t:'lowshelf', f: 380, g: 5.0 },         /* 몸통 전체를 따뜻하게 — 할로우바디의 두께 */
+      { t:'peaking', f: 420, q: 0.9, g: 4.0 },  /* 우디 바디 — 몸통이 울리는 자리 */
+      { t:'peaking', f: 800, q: 1.0, g: 2.0 },   /* 중역 두께 */
       { t:'peaking', f: 950, q: 0.9, g: -3.5 },  /* 1k 언저리 톡 쏘는 소리를 눌러 둥글게 */
       { t:'peaking', f: 2600, q: 1.1, g: -1.5 }, /* 프레즌스 살짝만 */
       { t:'peaking', f: 3600, q: 0.8, g: 2.0 },  /* 3~4k 숨통 — 완전히 먹먹하지 않게 */
-      { t:'lowpass', f: 5200, q: 0.6 }           /* 넥 픽업 같은 감미로운 롤오프 */
+      { t:'lowpass', f: 3800, q: 0.5 }           /* 넥 픽업 같은 감미로운 롤오프 */
     ]);
     vchain('keys', 0.84, [
       { t:'highpass', f: 105, q: 0.7 },
       { t:'peaking', f: 620, q: 1.0, g: -4.0 },
       { t:'peaking', f: 1300, q: 0.8, g: -3.5 },
-      { t:'highshelf', f: 3000, g: -2.0 },
-      { t:'lowpass', f: 8000, q: 0.7 }
+      { t:'highshelf', f: 3000, g: -3.5 },
+      { t:'lowpass', f: 6200, q: 0.6 }
     ]);
     vchain('bass', 2.12, [
       { t:'lowshelf', f: 110, g: 3.0 },
@@ -816,9 +816,9 @@ var Sound = (function(){
       peak = 0.92 * v;
       rel = ring ? 0.115 : 0.055;                /* 재즈 — 끝을 딱 자르지 않고 부드럽게 놓는다 */
       hold = clamp(Math.min(dur, availReal - rel - 0.03), 0.045, availReal - rel - 0.02);
-      open = 3000 + 900 * v;                     /* 어택도 3k 언저리에서 부드럽게 시작 */
-      closed = ring ? (2100 + 450 * v) : (1500 + 500 * (1 - v * 0.5));
-      atk = ring ? 0.0058 : 0.0048;              /* 5~6ms — 살짝 부드러운 어택 */
+      open = 2300 + 600 * v;                     /* 어택도 3k 언저리에서 부드럽게 시작 */
+      closed = ring ? (1650 + 350 * v) : (1200 + 350 * (1 - v * 0.5));
+      atk = ring ? 0.0085 : 0.0070;              /* 5~6ms — 살짝 부드러운 어택 */
     } else if(inst === 'keys'){
       /* 로즈 — 부드러운 어택, 긴 꼬리를 자연스럽게 놓아준다 */
       peak = 0.80 * v;
@@ -1037,9 +1037,12 @@ function voicingOf(chord, part){
   if(!chord || chord.nc) return [];
   var key = chord.sym + '|' + part;
   if(vCache[key]) return vCache[key];
-  var lo = part === 'guitar' ? 51 : 50;
-  var hi = part === 'guitar' ? 76 : 74;
-  var center = part === 'guitar' ? 62 : 61;
+  /* 재즈 컴핑: 루트리스 3·7도 중심의 좁은 보이싱을 중음역에 둔다.
+     기존에는 각 음을 중심음 근처에서 따로 골라 보이싱 폭이 한 옥타브를
+     넘고 음역이 높아, 기타가 얇고 건반과 부딪히게 들렸다. */
+  var lo = part === 'guitar' ? 52 : 50;
+  var hi = part === 'guitar' ? 66 : 67;
+  var center = part === 'guitar' ? 58 : 57;
   var count = part === 'guitar' ? 3 : 4;
   var offs = (chord.voicing || [4, 7]).slice(0, count);
   var notes = [];
@@ -1054,6 +1057,12 @@ function voicingOf(chord, part){
     if(best !== null && notes.indexOf(best) < 0) notes.push(best);
   });
   notes.sort(function(a, b){ return a - b; });
+  /* 폭이 10반음을 넘으면 가장 높은 음을 한 옥타브 내려 좁힌다 */
+  while(notes.length > 1 && notes[notes.length - 1] - notes[0] > 10){
+    var top = notes.pop() - 12;
+    if(notes.indexOf(top) < 0) notes.push(top);
+    notes.sort(function(a, b){ return a - b; });
+  }
   vCache[key] = notes;
   return notes;
 }
@@ -1144,7 +1153,7 @@ function bassMidi(chord, deg, nextChord, ref){
   if(deg === 'O') return Math.min(BASS_TOP, root + 12);      /* 옥타브 팝 — 정확히 +12 */
   if(deg === 'APP'){
     /* 워킹 — 다음 코드 루트로 반음에서 다가간다 */
-    var nxPc = (nextChord && !nextChord.nc) ? nextChord.root : mod(chord.root + 7, 12);
+    var nxPc = (nextChord && !nextChord.nc && nextChord.root !== chord.root) ? nextChord.root : mod(chord.root + 7, 12);
     var nx = nearPc(nxPc, root, BASS_LO, BASS_TOP);
     var m = nx - 1;
     if(m < BASS_LO) m += 12;
@@ -1167,6 +1176,126 @@ function bassMidi(chord, deg, nextChord, ref){
   if(v < BASS_LO) v += 12;
   return v;
 }
+
+/* BASSGEN-START */
+/* ── 베이스 라인 생성 (수정본) ──────────────────────────────────────
+   기존 문제: sig.js 타브 절대음을 그대로 재생해 마디마다 음역이 크게
+   뛰고(예: 워킹 4박 접근음이 한 옥타브 아래로 떨어짐), 같은 패턴이
+   모든 마디에 기계적으로 반복돼 곡 전체가 이상하게 들렸다.
+   수정: 시그니처 리듬(타이밍·셈여림)은 유지하되 음정은 코드 구간마다
+   스타일별 패턴 + 보이스 리딩으로 다시 만든다. 리프 자체가 곡인
+   Chameleon/The Chicken/Cissy Strut만 원래 윤곽을 유지하고 음역만 접는다. */
+var BASS_STYLE = {
+  chameleon:'keep', sowhat:'modal', cantaloupe:'modal', watermelon:'boogaloo',
+  sunny:'funk', songfather:'latin', allblues:'modal', chicken:'keep',
+  cissy:'keep', bluebossa:'latin', autumn:'swing', strasbourg:'halftime',
+  twoofus:'halftime', lovely:'funk', sidewinder:'boogaloo', spain:'latin',
+  giantsteps:'swing', affirmation:'funk'
+};
+function bassDegOff(chord, deg){
+  var third = chord.minor ? 3 : 4;
+  if(deg === '3') return third;
+  if(deg === 'b3') return 3;
+  if(deg === '5') return chord.quality === 'm7b5' || chord.quality === 'dim' ? 6 : 7;
+  if(deg === 'b7') return chord.maj7 ? 11 : 10;
+  if(deg === '7') return 11;
+  if(deg === '6') return 9;
+  if(deg === '9') return 2;
+  if(deg === '4') return 5;
+  if(deg === 'O') return 12;
+  return 0;
+}
+function bassCandidates(pc, lo, hi){
+  var out = [];
+  for(var m = lo; m <= hi; m++) if(mod(m, 12) === mod(pc, 12)) out.push(m);
+  return out;
+}
+function bassRootPitch(pc, prev){
+  var best = null, bestScore = 1e9;
+  bassCandidates(pc, 31, 43).forEach(function(m){
+    var score = Math.abs(m - 36) * 1.2 + Math.abs(m - prev) * 0.5;
+    if(score < bestScore){ bestScore = score; best = m; }
+  });
+  return best;
+}
+function bassTonePitch(chord, deg, prev, rootPitch, ascend){
+  var pc = mod(chord.root + bassDegOff(chord, deg), 12);
+  var best = null, bestScore = 1e9;
+  bassCandidates(pc, 29, 44).forEach(function(m){
+    var leap = Math.abs(m - prev);
+    var score = leap * 1.0 + Math.abs(m - 36) * 0.35;
+    if(leap > 7) score += (leap - 7) * 3;
+    if(ascend && m <= prev) score += 4;
+    if(!ascend && m > prev + 5) score += 3;
+    if(deg === 'O') score = Math.abs(m - (rootPitch + 12)) * 10;
+    if(score < bestScore){ bestScore = score; best = m; }
+  });
+  return best;
+}
+function bassApproachPitch(nextPc, prev, nextRootPitch){
+  /* 다음 루트 반음 아래/위 또는 온음 아래 중 이전 음과 가까운 것.
+     다음 코드가 같으면 반음 접근 대신 5도를 쓴다(불협 방지). */
+  var options = [nextRootPitch - 1, nextRootPitch + 1, nextRootPitch - 2];
+  var best = null, bestScore = 1e9;
+  options.forEach(function(m){
+    if(m < 29 || m > 48) return;
+    var score = Math.abs(m - prev) + Math.abs(m - 38) * 0.2;
+    if(score < bestScore){ bestScore = score; best = m; }
+  });
+  return best;
+}
+var BASS_PATTERNS = {
+  swing:    ['R','3','5','APP'],
+  modal:    ['R','5','b7','R'],
+  latin:    ['R','5','R','5'],
+  boogaloo: ['R','5','b7','R'],
+  funk:     ['R','R','O','R','b7','5','R','APP'],
+  halftime: ['R','5','b7','R','5','R']
+};
+/* events: [{chord, nextChord, idxInSeg, segEventCount, isFirst, isLast, p, deg}]
+   반환: events와 같은 길이의 MIDI 배열 */
+function generateBassPitches(events, style){
+  var out = [], prev = 36, rootPitch = 36;
+  var pattern = BASS_PATTERNS[style] || BASS_PATTERNS.swing;
+  for(var i = 0; i < events.length; i++){
+    var ev = events[i], chord = ev.chord, m;
+    if(style === 'keep' && ev.p != null){
+      m = ev.p;
+      while(m > 44) m -= 12;
+      while(m < 29) m += 12;
+      if(ev.isFirst) rootPitch = m;
+    } else if(!chord || chord.nc){
+      m = prev;
+    } else if(ev.isFirst){
+      rootPitch = bassRootPitch(chord.root, prev);
+      m = rootPitch;
+    } else if(ev.isLast && ev.nextChord && !ev.nextChord.nc &&
+              ev.nextChord.root !== chord.root &&
+              (style === 'swing' || style === 'latin' || style === 'funk') &&
+              ev.segEventCount >= 3){
+      var nrp = bassRootPitch(ev.nextChord.root, prev);
+      m = bassApproachPitch(ev.nextChord.root, prev, nrp);
+    } else {
+      var deg = pattern[ev.idxInSeg % pattern.length];
+      if(deg === 'APP') deg = '5';
+      if(deg === 'R'){
+        m = rootPitch; /* 루트 반복은 같은 음역 유지 (옥타브로 튀지 않음) */
+      } else if(deg === 'O' && rootPitch + 12 > 44){
+        m = bassTonePitch(chord, '5', prev, rootPitch, false);
+      } else if(deg === '5' && style === 'latin'){
+        m = rootPitch - 5 >= 29 ? rootPitch - 5 : rootPitch + 7; /* 루트 아래 5도 */
+      } else {
+        m = bassTonePitch(chord, deg, prev, rootPitch, style === 'swing' && ev.idxInSeg < 3);
+      }
+    }
+    m = Math.max(28, Math.min(50, m));
+    out.push(m);
+    prev = m;
+  }
+  return out;
+}
+/* BASSGEN-END */
+
 /* ── 곡별 베이스 라인 미리 계산 ──
    마디마다 (코드 · 도수 → 실제 음)을 풀어 두고 스케줄러는 결과만 읽는다.
    앞 마디에서 튼 음을 기준으로 옥타브를 고르므로 곡 단위로 한 번에 계산한다. */
@@ -1177,26 +1306,51 @@ function bassCacheKey(){
 function buildBassLines(){
   var key = bassCacheKey();
   if(bassCache.key === key && bassCache.lines) return bassCache.lines;
-  var bars = curSong.bars, n = bars.length, lines = [], prev = BASS_REF;
+  var bars = curSong.bars, n = bars.length;
+  var style = BASS_STYLE[curSong.id] ||
+    (state.groove === 'latin' ? 'latin' : state.groove === 'boogaloo' ? 'boogaloo' :
+     state.groove === 'funk16' ? 'funk' : state.groove === 'funkhalf' ? 'halftime' : 'swing');
+  /* 전체 폼 이벤트를 코드 구간 단위로 모아 음정을 한 번에 결정한다 */
+  var flat = [], lines = [];
   for(var real = 0; real < n; real++){
     var bar = bars[real];
     var gg = grooveOf(real);
     var bi = mod(real, Math.max(1, gg.cycle || 1));
-    var nb = bars[mod(real + 1, n)];
-    var nch = (nb && nb.segs[0]) ? nb.segs[0].chord : null;
-    var out = [];
-    evOf(gg.comp && gg.comp.bass, bi, bar).forEach(function(ev){
+    var evs = evOf(gg.comp && gg.comp.bass, bi, bar);
+    var line = [];
+    evs.forEach(function(ev){
       var seg = segAt(bar, ev.beat);
-      var m = null;
-      if(ev.p != null) m = ev.p;                       /* 악보에 적힌 실제 음 */
-      else if(seg && !seg.nc) m = bassMidi(seg.chord, ev.deg, nch, prev);
-      if(m == null) return;
-      m = Math.max(BASS_LO, Math.min(BASS_TOP, m));
-      prev = m;
-      out.push({ beat: ev.beat, dur: ev.dur, vel: ev.vel, midi: m, deg: ev.deg });
+      if(!seg || seg.nc) return;
+      var item = { beat: ev.beat, dur: ev.dur, vel: ev.vel, deg: ev.deg, p: ev.p,
+                   chord: seg.chord, segKey: real + ':' + seg.beat };
+      flat.push(item);
+      line.push(item);
     });
-    lines.push(out);
+    lines.push(line);
   }
+  /* 구간 정보(첫 음/마지막 음/다음 코드) 표시 */
+  for(var i = 0; i < flat.length; i++){
+    var it = flat[i];
+    it.isFirst = (i === 0 || flat[i - 1].segKey !== it.segKey);
+    it.isLast = (i === flat.length - 1 || flat[i + 1].segKey !== it.segKey);
+    it.nextChord = (i + 1 < flat.length) ? flat[i + 1].chord : (flat[0] ? flat[0].chord : null);
+    if(it.isFirst){
+      var count = 0;
+      for(var j = i; j < flat.length && flat[j].segKey === it.segKey; j++) count++;
+      it.segEventCount = count;
+      it.idxInSeg = 0;
+    } else {
+      it.segEventCount = flat[i - 1].segEventCount;
+      it.idxInSeg = flat[i - 1].idxInSeg + 1;
+    }
+  }
+  var pitches = generateBassPitches(flat, style);
+  flat.forEach(function(it, idx){ it.midi = pitches[idx]; });
+  lines = lines.map(function(line){
+    return line.map(function(it){
+      return { beat: it.beat, dur: it.dur, vel: it.vel, midi: it.midi, deg: it.deg };
+    });
+  });
   bassCache = { key:key, lines:lines };
   return lines;
 }
