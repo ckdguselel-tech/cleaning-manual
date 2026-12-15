@@ -63,7 +63,8 @@ h1 span{color:var(--amber)}
 .step-btn:active{transform:translate(2px,2px);box-shadow:none;background:var(--soft)}
 .bpm-display{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.84;min-width:0}
 .num{font-family:"Barlow Condensed",Pretendard,sans-serif;font-size:clamp(56px,16.5vw,84px);font-weight:600;
-  letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .12s}
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .12s;
+  transform-origin:50% 62%;will-change:transform}
 .num.bump{color:var(--blue)}
 .unit{font-size:9.5px;letter-spacing:.3em;color:var(--muted);font-weight:800;margin-top:5px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:12px 0 4px;cursor:pointer;display:block}
@@ -73,19 +74,25 @@ input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:va
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(--card);border-radius:50%;background:var(--ink)}
 .chips{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;padding:8px 0;text-align:center;
-  font:700 11.5px/1 "Barlow Condensed",Pretendard,sans-serif;box-shadow:var(--sh-sm);cursor:pointer;transition:background .08s,color .08s}
+  font:700 11.5px/1 "Barlow Condensed",Pretendard,sans-serif;box-shadow:var(--sh-sm);cursor:pointer;
+  transition:background .08s,color .08s,box-shadow .12s,transform .18s cubic-bezier(.34,1.56,.64,1)}
 .chip.on{background:var(--ink);color:var(--ink-inv);border-color:var(--ink)}
+.chip:active{transform:scale(.94)}
 .tap{margin-top:12px;width:100%;height:48px;border-radius:14px;border:1px dashed var(--line);background:var(--soft);
   color:var(--ink);font:800 13px/1 Pretendard,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
   cursor:pointer;transition:background .1s,border-color .1s,transform .05s}
 .tap:active,.tap.hit{background:var(--amber-soft);border-color:var(--amber);transform:translate(1px,1px)}
 .tap .t2{font-weight:600;color:var(--muted);font-size:11.5px}
 .beats{display:flex;gap:7px;margin-top:14px}
-.pip{flex:1;height:36px;border-radius:11px;background:var(--soft);border:1px solid var(--line);
+.pip{position:relative;flex:1;height:36px;border-radius:11px;background:var(--soft);border:1px solid var(--line);
   display:grid;place-items:center;font:700 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);
   transition:transform .06s ease,background .06s ease,color .06s ease}
 .pip.on{color:#fff;background:var(--blue);border-color:var(--blue);transform:scale(1.05)}
 .pip.first.on{background:var(--amber);border-color:var(--amber);color:#2A1B00;transform:scale(1.07)}
+/* 박자 펄스 링 — 박이 떨어질 때 바깥으로 퍼지는 얇은 링(transform/opacity만) */
+.ping{position:absolute;inset:-1px;border-radius:inherit;border:2px solid var(--blue);opacity:0;
+  pointer-events:none;transform:scale(.96);will-change:transform,opacity}
+.pip.first .ping{border-color:var(--amber)}
 
 /* ── patterns ───────────────────────────── */
 .patlist{display:grid;gap:7px}
@@ -127,19 +134,31 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
 .lbl .sub2{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
 .val{font:700 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
 .seg{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:transparent;border-radius:9px;padding:7px 11px;font:800 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);cursor:pointer}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 11px;font:800 12px/1 "Barlow Condensed",Pretendard,sans-serif;color:var(--muted);cursor:pointer;
+  transition:background .12s,color .12s,box-shadow .12s,transform .18s cubic-bezier(.34,1.56,.64,1)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh-sm)}
+.seg button:active{transform:scale(.93)}
 .mutes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.mute{display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:10px;border-radius:12px;
-  border:1px solid var(--line);background:var(--card);box-shadow:var(--sh-sm);cursor:pointer;transition:opacity .1s}
+.mute{position:relative;display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:10px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card);box-shadow:var(--sh-sm);cursor:pointer;
+  transition:opacity .1s,transform .18s cubic-bezier(.34,1.56,.64,1)}
+.mute:active{transform:scale(.97)}
 .mute .k{font:800 9.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:var(--muted)}
 .mute .v{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
 .mute[aria-pressed=true]{opacity:.4}
 .mute[aria-pressed=true] .v{text-decoration:line-through}
+/* 타격 도트 — 실제 타격 시각에만 잠깐 켜진다 */
+.hitdot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--ink);
+  opacity:0;transform:scale(.7);pointer-events:none;box-shadow:0 0 0 4px rgba(24,24,27,.08);will-change:transform,opacity}
+.mute[data-part=snare] .hitdot{background:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.mute[data-part=hat] .hitdot{background:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.2)}
+.mute[aria-pressed=true] .hitdot{opacity:0!important}
 .switch{width:46px;height:27px;border-radius:999px;background:var(--soft);border:1px solid var(--line);position:relative;
-  cursor:pointer;flex:none;transition:background .15s,border-color .15s;padding:0}
+  cursor:pointer;flex:none;padding:0;
+  transition:background .15s,border-color .15s,transform .18s cubic-bezier(.34,1.56,.64,1)}
+.switch:active{transform:scale(.94)}
 .switch::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;
-  background:var(--card);box-shadow:var(--sh-sm);transition:transform .15s}
+  background:var(--card);box-shadow:var(--sh-sm);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
 .switch[aria-checked=true]{background:var(--blue);border-color:var(--blue)}
 .switch[aria-checked=true]::after{transform:translateX(19px)}
 .mini{display:flex;gap:5px;opacity:.45;pointer-events:none;transition:opacity .15s}
@@ -152,9 +171,17 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
   padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 0 rgba(24,24,27,.04)}
 .bar-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.play{width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:var(--ink-inv);
-  display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:var(--sh-sm);transition:background .12s,transform .05s}
+.play{position:relative;width:54px;height:54px;border-radius:50%;border:0;background:var(--ink);color:var(--ink-inv);
+  display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:var(--sh-sm);
+  transition:background .12s,transform .22s cubic-bezier(.34,1.56,.64,1)}
 .play:active{transform:scale(.96)}
+/* 재생 중엔 버튼 둘레로 은은하게 숨쉬는 링 */
+.play::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--blue);
+  opacity:0;pointer-events:none;transform:scale(.92);will-change:transform,opacity}
+.play.live::after{animation:playRing 1.9s cubic-bezier(.22,.61,.36,1) infinite}
+@keyframes playRing{0%{transform:scale(.92);opacity:.40}72%{transform:scale(1.26);opacity:0}100%{transform:scale(1.26);opacity:0}}
+.play svg{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.play:active svg{transform:scale(.9)}
 .play.live{background:var(--blue)}
 .play svg{width:21px;height:21px}
 .bar-mid{min-width:0;flex:1}
@@ -168,7 +195,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
 .warn{display:none;margin:0 4px 14px;padding:11px 13px;border-radius:13px;background:var(--amber-soft);
   border:1px solid var(--amber);font-size:12px;font-weight:600;line-height:1.5}
 .warn.show{display:block}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){.hitdot,.ping{display:none}}
 </style>
 </head>
 <body>
@@ -247,9 +275,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       <input type="range" id="volSlider" min="0" max="100" step="1" value="80" aria-label="마스터 볼륨">
 
       <div class="mutes" id="mutes">
-        <button class="mute" data-part="kick" aria-pressed="false"><span class="k">KICK</span><span class="v">킥</span></button>
-        <button class="mute" data-part="snare" aria-pressed="false"><span class="k">SNARE</span><span class="v">스네어</span></button>
-        <button class="mute" data-part="hat" aria-pressed="false"><span class="k">HI-HAT</span><span class="v">하이햇</span></button>
+        <button class="mute" data-part="kick" aria-pressed="false"><span class="hitdot" aria-hidden="true"></span><span class="k">KICK</span><span class="v">킥</span></button>
+        <button class="mute" data-part="snare" aria-pressed="false"><span class="hitdot" aria-hidden="true"></span><span class="k">SNARE</span><span class="v">스네어</span></button>
+        <button class="mute" data-part="hat" aria-pressed="false"><span class="hitdot" aria-hidden="true"></span><span class="k">HI-HAT</span><span class="v">하이햇</span></button>
       </div>
 
       <div class="rowline" style="margin-top:16px">
@@ -328,6 +356,28 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
   };
 
   function clampBpm(v){ v = Math.round(Number(v) || 100); return Math.max(40, Math.min(220, v)); }
+
+  /* ══════════════════════════════════════════
+     시각 효과 — 오디오 타이밍과 완전히 분리된 층
+     · 오디오 스케줄러는 건드리지 않는다. 여기서는 transform/opacity 만 움직여 GPU 합성으로 60fps.
+     · prefers-reduced-motion 이면 아무 것도 움직이지 않는다(상태 변화만).
+     ══════════════════════════════════════════ */
+  var REDUCED = false;
+  try{ REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  function animate(el, frames, opts){
+    if(REDUCED || !el || typeof el.animate !== 'function') return null;
+    try{ return el.animate(frames, opts); }catch(e){ return null; }
+  }
+
+  /* 선택된 컨트롤이 살짝 튀어오르는 스프링 팝 */
+  function popEl(el, scale){
+    animate(el, [
+      { transform: 'scale(1)' },
+      { transform: 'scale(' + (scale || 1.035) + ')' },
+      { transform: 'scale(1)' }
+    ], { duration: 260, easing: 'cubic-bezier(.34,1.4,.5,1)' });
+  }
 
   /* 스틱 카운트 인은 이제 기본 ON — 이전 버전의 테스트 값이 남아 있어도 한 번만 새 기본값으로 맞춘다 */
   function countInDefault(){
@@ -1006,11 +1056,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
   function restartBar(){
     var t = timeOf(absStep);
     step = 0; barCount = 0; countInBar = false; visQueue = [];
+    /* 마디를 처음으로 되돌릴 때 인디케이터도 같이 처음에서 다시 펄스를 시작하게 */
+    for(var i=0;i<pipEls.length;i++) pipEls[i].classList.remove('on');
+    lastPip = -1;
+    setPlayhead(-1);
     reanchor(absStep, t, stepDurNow());
   }
 
   function scheduleStep(s, t, abs){
     stepLog.push({ abs: abs, time: t });
+    var parts = null;   /* 이 스텝에서 실제로 울리는 파트 — 시각 효과용 정보만 */
     if(countInBar){
       var spb = stepsPerBar(), n = pipCount(), per = spb / n;
       if(s % per === 0){
@@ -1029,9 +1084,15 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
         else if(h.inst === 'hatOpen') Drum.hat(t, h.vel, true);
         else if(h.inst === 'click') Drum.click(t, h.vel > 0.9);
         noteLog.push({ abs: abs, time: t, inst: h.inst });
+        var pm = (h.inst === 'hatOpen') ? 'hat' : h.inst;
+        if(pm === 'kick' || pm === 'snare' || pm === 'hat'){
+          if(!parts) parts = [];
+          if(parts.indexOf(pm) < 0) parts.push(pm);
+        }
       }
     }
-    visQueue.push({ t: t, step: s, countIn: countInBar });
+    /* 시각 큐 — 소리는 이미 예약이 끝났고, 여기엔 '무엇이 언제 울리는지'만 담아 둔다 */
+    visQueue.push({ t: t, step: s, countIn: countInBar, parts: parts });
     if(stepLog.length > 40000) stepLog.splice(0, 20000);
     if(noteLog.length > 40000) noteLog.splice(0, 20000);
   }
@@ -1146,6 +1207,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       var d = document.createElement('div');
       d.className = 'pip' + (i === 0 ? ' first' : '');
       d.textContent = i + 1;
+      var ring = document.createElement('span');
+      ring.className = 'ping';
+      ring.setAttribute('aria-hidden', 'true');
+      d.appendChild(ring);
       beatsEl.appendChild(d);
       pipEls.push(d);
     }
@@ -1209,10 +1274,56 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
   }
 
   function setPip(i){
-    if(i === lastPip) return;
-    if(lastPip >= 0 && pipEls[lastPip]) pipEls[lastPip].classList.remove('on');
+    if(i === lastPip) return false;
+    if(lastPip >= 0 && pipEls[lastPip]){
+      pipEls[lastPip].classList.remove('on');
+      /* 박이 넘어가면 지난 박의 잔상 링은 바로 지운다 */
+      var oldRing = pipEls[lastPip].querySelector('.ping');
+      if(oldRing && typeof oldRing.getAnimations === 'function'){
+        try{ oldRing.getAnimations().forEach(function(a){ a.cancel(); }); }catch(e){}
+      }
+    }
     if(i >= 0 && pipEls[i]) pipEls[i].classList.add('on');
     lastPip = i;
+    return true;
+  }
+
+  /* 박자 펄스 — 박이 떨어진 순간 인디케이터가 탄성 있게 튀고 링이 퍼진다 (1박/약박은 더 또렷하게) */
+  function pulsePip(i, accent){
+    var el = pipEls[i];
+    if(!el) return;
+    animate(el, [
+      { transform: 'scale(1)' },
+      { transform: 'scale(' + (accent ? 1.22 : 1.13) + ')' },
+      { transform: 'scale(' + (accent ? 1.07 : 1.05) + ')' }
+    ], { duration: accent ? 340 : 260, easing: 'cubic-bezier(.2,1.5,.4,1)' });
+    animate(el.querySelector('.ping'), [
+      { transform: 'scale(.96)', opacity: 0 },
+      { transform: 'scale(' + (accent ? 1.45 : 1.3) + ')', opacity: accent ? .55 : .4 },
+      { transform: 'scale(' + (accent ? 1.95 : 1.7) + ')', opacity: 0 }
+    ], { duration: accent ? 440 : 360, easing: 'cubic-bezier(.18,.7,.35,1)' });
+  }
+
+  var hitDots = { kick: null, snare: null, hat: null };
+
+  /* 실제 타격 시각에 맞춰 그 파트 카드의 도트가 짧게 번쩍인다 */
+  function flashHit(part){
+    if(state.mute[part]) return;
+    animate(hitDots[part], [
+      { transform: 'scale(1.7)', opacity: 1 },
+      { transform: 'scale(1.15)', opacity: .92, offset: .34 },
+      { transform: 'scale(.8)', opacity: 0 }
+    ], { duration: 320, easing: 'cubic-bezier(.2,.85,.3,1)' });
+  }
+
+  /* 스틱 카운트 인 — 상태 점이 나무 스틱 소리에 맞춰 톡톡 */
+  function pulseStatusDot(){
+    var d = statusEl && statusEl.querySelector('.dot');
+    animate(d, [
+      { transform: 'scale(1)', opacity: 1 },
+      { transform: 'scale(2)', opacity: .5 },
+      { transform: 'scale(1)', opacity: 1 }
+    ], { duration: 280, easing: 'ease-out' });
   }
 
   function resetVisuals(){
@@ -1236,6 +1347,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
         renderPatterns(); rebuild();
         if(isPlaying) restartBar();
         updateTransport();
+        popEl(patListEl.querySelector('.pat.on'), 1.02);
       });
       patListEl.appendChild(b);
     });
@@ -1274,6 +1386,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     if(opts.flash){
       bpmNum.classList.add('bump');
       setTimeout(function(){ bpmNum.classList.remove('bump'); }, 260);
+    }
+    /* 숫자가 살짝 튀었다 제자리로 — 바뀐 게 눈에 들어오게 (슬라이더 드래그는 조용히) */
+    if(changed && !opts.quiet){
+      animate(bpmNum, [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.075)' },
+        { transform: 'scale(1)' }
+      ], { duration: 210, easing: 'cubic-bezier(.3,1.4,.5,1)' });
     }
   }
 
@@ -1338,6 +1458,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     statusEl = $('#status'); statusText = $('#statusText'); warnEl = $('#warn');
     mixHintEl = $('#mixHint');
 
+    var dotHosts = mutesEl.querySelectorAll('.mute');
+    for(var di=0; di<dotHosts.length; di++){
+      hitDots[dotHosts[di].getAttribute('data-part')] = dotHosts[di].querySelector('.hitdot');
+    }
+
     bpmNum.textContent = state.bpm;
     bpmSlider.value = state.bpm;
     updateChips();
@@ -1350,7 +1475,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     setTimeout(function(){ try{ Drum.preload(); }catch(e){} }, 160);
 
     // BPM
-    bpmSlider.addEventListener('input', function(){ setBpm(this.value); });
+    bpmSlider.addEventListener('input', function(){ setBpm(this.value, { quiet: true }); });
     var stepBtns = document.querySelectorAll('.step-btn');
     for(var i=0;i<stepBtns.length;i++){
       stepBtns[i].addEventListener('click', function(){
@@ -1359,7 +1484,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
     }
     presetsEl.addEventListener('click', function(e){
       var b = e.target.closest('.chip');
-      if(b) setBpm(Number(b.getAttribute('data-bpm')), { flash: true });
+      if(b){ setBpm(Number(b.getAttribute('data-bpm')), { flash: true }); popEl(b); }
     });
     tapBtn.addEventListener('click', tapTempo);
 
@@ -1378,6 +1503,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       store.set('mute.' + part, state.mute[part]);
       b.setAttribute('aria-pressed', String(state.mute[part]));
       Drum.applyMutes();
+      popEl(b, 1.03);
     });
 
     // 박자
@@ -1390,6 +1516,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       rebuild(); updateMixUI();
       if(isPlaying) restartBar();
       updateTransport();
+      popEl(b, 1.05);
     });
 
     // 연습 옵션
@@ -1397,6 +1524,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       state.countIn = !state.countIn;
       store.set('countIn', state.countIn);
       this.setAttribute('aria-checked', String(state.countIn));
+      popEl(this, 1.07);
     });
     trainerSw.addEventListener('click', function(){
       state.trainer = !state.trainer;
@@ -1404,6 +1532,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       this.setAttribute('aria-checked', String(state.trainer));
       if(state.trainer) barCount = 0;
       updateMixUI();
+      popEl(this, 1.07);
     });
     trainerStepEl.addEventListener('click', function(e){
       var b = e.target.closest('.chip');
@@ -1411,6 +1540,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
       state.trainerStep = Number(b.getAttribute('data-step'));
       store.set('trainerStep', state.trainerStep);
       updateMixUI();
+      popEl(b);
     });
 
     // 재생
@@ -1439,15 +1569,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:2px solid var(
         var now = ac.currentTime;
         while(visQueue.length && visQueue[0].t <= now){
           var v = visQueue.shift();
+          var pipIdx = pipOfStep(v.step);
+          var accent = pipIdx === 0 || (state.sig === '6/8' && pipIdx === 3);
           setPlayhead(v.step);
-          setPip(pipOfStep(v.step));
+          if(setPip(pipIdx)) pulsePip(pipIdx, accent);
           if(v.countIn){
+            pulseStatusDot();
             statusEl.className = 'status count';
-            statusText.textContent = '스틱 ' + (pipOfStep(v.step) + 1) + ' / ' + pipCount();
+            statusText.textContent = '스틱 ' + (pipIdx + 1) + ' / ' + pipCount();
           } else if(statusEl.className !== 'status live'){
             statusEl.className = 'status live';
             statusText.textContent = '재생 중';
             barSub.textContent = PATTERNS[state.pattern].name + ' · ' + state.sig;
+          }
+          if(v.parts){
+            for(var qi = 0; qi < v.parts.length; qi++) flashHit(v.parts[qi]);
           }
         }
       }
