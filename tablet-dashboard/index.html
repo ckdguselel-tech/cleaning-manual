@@ -2162,17 +2162,16 @@
               <stop offset="0.68" stop-color="#0a1524" stop-opacity="0" />
               <stop offset="1" stop-color="#0a1524" stop-opacity="0.14" />
             </radialGradient>
-            <!-- 은빛 방사형 표면: #ffffff → #d8e6f5 -->
-            <radialGradient id="nMoonLit" cx="0.4" cy="0.34" r="0.78">
-              <stop offset="0" stop-color="#ffffff" />
-              <stop offset="0.42" stop-color="#f5f9ff" />
-              <stop offset="0.78" stop-color="#e4eef9" />
-              <stop offset="1" stop-color="#d8e6f5" />
+            <!-- 입체 표면: 중심 따뜻한 아이보리(#f6f3ea) → 은빛(#dde0e8) → 외곽 입체 음영(#b4bed0) -->
+            <radialGradient id="nMoonLit" cx="0.55" cy="0.45" r="0.6">
+              <stop offset="0" stop-color="#f6f3ea" />
+              <stop offset="0.7" stop-color="#dde0e8" />
+              <stop offset="1" stop-color="#b4bed0" />
             </radialGradient>
             <!-- 터미네이터만 부드럽게: 밝은 면 path(바깥 호를 원판 밖으로 확장)에 미세 블러를 주고,
                  외곽 둥근 테두리(limb)는 moonDiscClip이 블러 바깥을 칼같이 잘라 선명하게 유지한다 -->
             <filter id="moonSoftEdge" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="1.8" />
+              <feGaussianBlur stdDeviation="2.4" />
             </filter>
             <filter id="moonMariaSoft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="1.5" />
@@ -2279,12 +2278,22 @@
                 <g clip-path="url(#moonDiscClip)">
                   <!-- 밝은 면: 바깥 호를 원판 밖 8px까지 확장해 블러가 외곽 테두리를 건드리지 않고, 터미네이터만 스며든다 -->
                   <path id="moonLitPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="url(#nMoonLit)" filter="url(#moonSoftEdge)" />
-                  <!-- 은은한 달 표면 무늬: 밝은 면 위에서만, 터미네이터 쪽에선 마스크로 함께 스며든다 -->
-                  <g mask="url(#moonLitMask)" fill="#9db5d1">
-                    <g filter="url(#moonMariaSoft)">
-                      <circle cx="319" cy="158" r="8.5" opacity="0.20" />
-                      <circle cx="342" cy="172" r="6.2" opacity="0.15" />
-                      <circle cx="326" cy="186" r="4.4" opacity="0.13" />
+                  <!-- 달 바다(마리아) 무늬: 부드럽게 블러된 타원형 패치 6개. 밝은 면 위에서만 보이고 터미네이터 쪽에선 마스크로 함께 스며든다.
+                       달 반지름 34 기준으로 moon.js(R=40) 좌표를 0.85배 비례 축소해 중심 (330,168) 기준으로 배치 -->
+                  <g mask="url(#moonLitMask)">
+                    <g fill="#8791a8" opacity="0.42" filter="url(#moonMariaSoft)">
+                      <ellipse cx="336.8" cy="151.85" rx="9.35" ry="6.8" />
+                      <ellipse cx="344.45" cy="164.6" rx="8.5" ry="7.65" />
+                      <ellipse cx="352.95" cy="176.5" rx="5.1" ry="6.8" />
+                      <ellipse cx="318.95" cy="156.95" rx="11.05" ry="9.35" />
+                      <ellipse cx="313.85" cy="173.95" rx="7.65" ry="11.9" />
+                      <circle cx="354.65" cy="156.95" r="3.4" />
+                    </g>
+                    <!-- 작은 크레이터 하이라이트 3개 -->
+                    <g fill="#ffffff" opacity="0.35">
+                      <circle cx="335.95" cy="190.95" r="1.87" />
+                      <circle cx="344.45" cy="185.85" r="1.02" />
+                      <circle cx="332.55" cy="177.35" r="0.77" />
                     </g>
                   </g>
                   <!-- 구체 음영: 밝은 면에만, 가장자리를 살짝 눌러 입체감 (테두리 선 없음) -->
