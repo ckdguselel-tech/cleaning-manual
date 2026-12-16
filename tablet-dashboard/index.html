@@ -2176,30 +2176,11 @@
             <filter id="moonMariaSoft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="1.5" />
             </filter>
-            <!-- 달빛 번짐: 실제 밝은 면 모양을 넓게 퍼뜨리는 가우시안 블러(σ=22) -->
-            <filter id="moonGlowBlur" filterUnits="userSpaceOnUse" x="180" y="18" width="300" height="300" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="22" />
+            <!-- 달빛 번짐: 밝은 면 모양(같은 d) 자체에만 가우시안 블러(σ=28)를 걸어, 마스크·오려내기 없이
+                 달 본체 뒤에서 사방으로 0까지 자연스럽게 감쇠하도록 퍼진다 -->
+            <filter id="moonGlowBlur" filterUnits="userSpaceOnUse" x="140" y="0" width="380" height="360" color-interpolation-filters="sRGB">
+              <feGaussianBlur stdDeviation="28" />
             </filter>
-            <!-- 달빛 번짐을 밝은 면 쪽에만 허용하는 마스크: 터미네이터 경계 그대로 밝은 쪽만 크게(원판 밖 110px까지) 확장.
-                 경계는 약하게 페더링해 어두운 쪽으로 번짐이 넘어가지 않게 한다 -->
-            <filter id="moonGlowMaskFeather" filterUnits="userSpaceOnUse" x="170" y="8" width="320" height="320" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="2.5" />
-            </filter>
-            <!-- 양 극(달 상현·하현의 뿔 끝) 언저리: 번짐이 뿔 끝을 부드럽게 감싸도록 원형 페이드 캡 -->
-            <radialGradient id="moonCapFade" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
-              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.82" />
-              <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.4" />
-              <stop offset="0.88" stop-color="#ffffff" stop-opacity="0.08" />
-              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
-            </radialGradient>
-            <mask id="moonGlowMask" maskUnits="userSpaceOnUse" x="170" y="8" width="320" height="320">
-              <path id="moonGlowMaskPath" d="M330 24 A144 144 0 1 1 329.99 24 Z" fill="#ffffff" filter="url(#moonGlowMaskFeather)" />
-              <circle cx="330" cy="134" r="58" fill="url(#moonCapFade)" />
-              <circle cx="330" cy="202" r="58" fill="url(#moonCapFade)" />
-              <!-- 달 원판 안쪽은 번짐 레이어를 그리지 않는다(어두운 면은 완전히 비워 둔다) -->
-              <circle cx="330" cy="168" r="34" fill="#000000" />
-            </mask>
             <!-- 어두운 면은 원판 채우기 없음 = 밤하늘 배경 그대로. 이 원판 안에서만 빛/표면이 그려진다 -->
             <clipPath id="moonDiscClip">
               <circle cx="330" cy="168" r="34" />
@@ -2271,10 +2252,8 @@
           <g class="night-moon" id="nightMoon">
             <g class="night-moon-anchor" id="nightMoonAnchor">
               <g class="night-moon-move">
-                <!-- 달빛 번짐: 실제 밝은 면과 같은 모양(같은 d)을 가우시안 블러로 푼 레이어. 달 뒤에서 밝은 면 쪽으로만 퍼진다 -->
-                <g mask="url(#moonGlowMask)">
-                  <path id="moonGlowPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="#d2e8ff" opacity="0.62" filter="url(#moonGlowBlur)" />
-                </g>
+                <!-- 달빛 번짐: 실제 밝은 면과 같은 모양(같은 d)에 가우시안 블러만 남긴 레이어. 달 본체 뒤에서 사방으로 부드럽게 퍼진다 -->
+                <path id="moonGlowPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="#d2e8ff" opacity="0.34" filter="url(#moonGlowBlur)" />
                 <g clip-path="url(#moonDiscClip)">
                   <!-- 밝은 면: 바깥 호를 원판 밖 8px까지 확장해 블러가 외곽 테두리를 건드리지 않고, 터미네이터만 스며든다 -->
                   <path id="moonLitPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="url(#nMoonLit)" filter="url(#moonSoftEdge)" />
@@ -3793,7 +3772,6 @@
 
         var $ = function (id) { return document.getElementById(id); };
         var MOON_BLEED = 8;                             /* 블러(2.4)가 외곽 테두리에 닿지 않도록 원판 밖 8px 확장 */
-        var GLOW_MASK_PAD = 110;                        /* 빛 번짐 허용 영역: 터미네이터 경계 그대로 밝은 쪽만 원판 밖 110px까지 */
 
         function paintDisc(pathEl, cx, cy, r, info) {
           if (!pathEl) return;
@@ -3804,9 +3782,7 @@
             var mp = $("moonLitMaskPath");
             if (mp) mp.setAttribute("d", d);
             var gp = $("moonGlowPath");
-            if (gp) gp.setAttribute("d", d);
-            var gm = $("moonGlowMaskPath");
-            if (gm) gm.setAttribute("d", litPathBleed(cx, cy, r, info.illum, info.waxing, GLOW_MASK_PAD));
+            if (gp) gp.setAttribute("d", d);               /* 번짐도 밝은 면과 같은 d — 마스크 없이 블러만으로 감쇠 */
           }
         }
 
