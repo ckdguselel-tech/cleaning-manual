@@ -2156,19 +2156,6 @@
               <stop offset="0.64" stop-color="#0f1e32" />
               <stop offset="1" stop-color="#152940" />
             </linearGradient>
-            <!-- 달무리(halo): 넓고 은은한 번짐 + 달 언저리의 부드러운 빛무리 -->
-            <radialGradient id="nMoon" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#cfe0f4" stop-opacity="0.28" />
-              <stop offset="0.34" stop-color="#a8c6e4" stop-opacity="0.12" />
-              <stop offset="1" stop-color="#8fb2d6" stop-opacity="0" />
-            </radialGradient>
-            <radialGradient id="nMoonAura" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#eef6ff" stop-opacity="0.22" />
-              <stop offset="0.46" stop-color="#d6e6f8" stop-opacity="0.2" />
-              <stop offset="0.62" stop-color="#bcd4ee" stop-opacity="0.09" />
-              <stop offset="0.82" stop-color="#a6c2e2" stop-opacity="0.025" />
-              <stop offset="1" stop-color="#9dbad9" stop-opacity="0" />
-            </radialGradient>
             <!-- 밝은 쪽 가장자리를 살짝 누르는 구체 음영 (테두리 선 없음) -->
             <radialGradient id="nMoonShade" cx="0.3" cy="0.26" r="0.78">
               <stop offset="0" stop-color="#0a1524" stop-opacity="0" />
@@ -2182,32 +2169,45 @@
               <stop offset="0.78" stop-color="#e4eef9" />
               <stop offset="1" stop-color="#d8e6f5" />
             </radialGradient>
-            <!-- 지구조: 밤하늘에 거의 녹아드는 아주 희미한 어두운 면 (테두리 없음) -->
-            <radialGradient id="nEarthshine" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#a0b9dc" stop-opacity="0.075" />
-              <stop offset="0.72" stop-color="#a0b9dc" stop-opacity="0.06" />
-              <stop offset="1" stop-color="#a0b9dc" stop-opacity="0.025" />
-            </radialGradient>
-            <!-- 터미네이터를 스며들 듯 부드럽게 만드는 미세 블러 -->
+            <!-- 터미네이터만 부드럽게: 밝은 면 path(바깥 호를 원판 밖으로 확장)에 미세 블러를 주고,
+                 외곽 둥근 테두리(limb)는 moonDiscClip이 블러 바깥을 칼같이 잘라 선명하게 유지한다 -->
             <filter id="moonSoftEdge" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="1.8" />
             </filter>
             <filter id="moonMariaSoft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="1.5" />
             </filter>
+            <!-- 달빛 번짐: 실제 밝은 면 모양을 넓게 퍼뜨리는 가우시안 블러(σ=22) -->
+            <filter id="moonGlowBlur" filterUnits="userSpaceOnUse" x="180" y="18" width="300" height="300" color-interpolation-filters="sRGB">
+              <feGaussianBlur stdDeviation="22" />
+            </filter>
+            <!-- 달빛 번짐을 밝은 면 쪽에만 허용하는 마스크: 터미네이터 경계 그대로 밝은 쪽만 크게(원판 밖 110px까지) 확장.
+                 경계는 약하게 페더링해 어두운 쪽으로 번짐이 넘어가지 않게 한다 -->
+            <filter id="moonGlowMaskFeather" filterUnits="userSpaceOnUse" x="170" y="8" width="320" height="320" color-interpolation-filters="sRGB">
+              <feGaussianBlur stdDeviation="2.5" />
+            </filter>
+            <!-- 양 극(달 상현·하현의 뿔 끝) 언저리: 번짐이 뿔 끝을 부드럽게 감싸도록 원형 페이드 캡 -->
+            <radialGradient id="moonCapFade" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.82" />
+              <stop offset="0.65" stop-color="#ffffff" stop-opacity="0.4" />
+              <stop offset="0.88" stop-color="#ffffff" stop-opacity="0.08" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+            <mask id="moonGlowMask" maskUnits="userSpaceOnUse" x="170" y="8" width="320" height="320">
+              <path id="moonGlowMaskPath" d="M330 24 A144 144 0 1 1 329.99 24 Z" fill="#ffffff" filter="url(#moonGlowMaskFeather)" />
+              <circle cx="330" cy="134" r="58" fill="url(#moonCapFade)" />
+              <circle cx="330" cy="202" r="58" fill="url(#moonCapFade)" />
+              <!-- 달 원판 안쪽은 번짐 레이어를 그리지 않는다(어두운 면은 완전히 비워 둔다) -->
+              <circle cx="330" cy="168" r="34" fill="#000000" />
+            </mask>
+            <!-- 어두운 면은 원판 채우기 없음 = 밤하늘 배경 그대로. 이 원판 안에서만 빛/표면이 그려진다 -->
             <clipPath id="moonDiscClip">
               <circle cx="330" cy="168" r="34" />
             </clipPath>
-            <!-- 밝은 면 안에서만 표면 무늬가 보이도록: 밝은 면 path를 같은 필터로 마스크에 복제 -->
-            <mask id="moonLitMask" maskUnits="userSpaceOnUse" x="286" y="124" width="88" height="88">
-              <path id="moonLitMaskPath" d="M330 134 A34 34 0 1 1 329.99 134 Z" fill="#ffffff" filter="url(#moonSoftEdge)" />
-            </mask>
-            <!-- 달무리도 밝은 면 언저리에서만 번지도록: 밝은 면을 넓게 번진 블러로 마스크 -->
-            <filter id="moonAuraSoft" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="10" />
-            </filter>
-            <mask id="moonAuraMask" maskUnits="userSpaceOnUse" x="240" y="78" width="180" height="180">
-              <path id="moonAuraMaskPath" d="M330 134 A34 34 0 1 1 329.99 134 Z" fill="#ffffff" filter="url(#moonAuraSoft)" />
+            <!-- 밝은 면 안에서만 표면 무늬·구체 음영이 보이도록: 확장된 밝은 면 path를 같은 필터로 마스크에 복제 -->
+            <mask id="moonLitMask" maskUnits="userSpaceOnUse" x="278" y="116" width="104" height="104">
+              <path id="moonLitMaskPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="#ffffff" filter="url(#moonSoftEdge)" />
             </mask>
             <linearGradient id="nRidgeL" x1="0.1" y1="0" x2="0.7" y2="1">
               <stop offset="0" stop-color="#26394f" />
@@ -2266,20 +2266,19 @@
             <circle cx="1218" cy="236" r="1.2" opacity="0.26" />
           </g>
 
-          <!-- 달 — 어두운 면은 거의 녹아들고, 오늘 날짜의 실제 위상만 은빛 표면으로 부드럽게 밝다. 밝은 면은 JS가 SVG path로 그린다 -->
+          <!-- 달 — 어두운 면은 원판을 그리지 않아 밤하늘 그 자체로 녹아들고, 오늘 날짜의 실제 위상만 은빛 표면으로 밝다.
+               바깥 둥근 테두리(limb)는 moonDiscClip으로 선명하게, 빛과 어둠의 경계(터미네이터)만 블러로 부드럽게.
+               밝은 면은 JS가 SVG path(원판 밖까지 확장)로 그린다 -->
           <g class="night-moon" id="nightMoon">
             <g class="night-moon-anchor" id="nightMoonAnchor">
               <g class="night-moon-move">
-                <!-- 부드러운 달무리(halo): 넓게 번지는 빛 + 밝은 면 언저리에서만 번지는 빛무리 -->
-                <circle cx="330" cy="168" r="235" fill="url(#nMoon)" />
-                <g mask="url(#moonAuraMask)">
-                  <circle cx="330" cy="168" r="62" fill="url(#nMoonAura)" />
+                <!-- 달빛 번짐: 실제 밝은 면과 같은 모양(같은 d)을 가우시안 블러로 푼 레이어. 달 뒤에서 밝은 면 쪽으로만 퍼진다 -->
+                <g mask="url(#moonGlowMask)">
+                  <path id="moonGlowPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="#d2e8ff" opacity="0.62" filter="url(#moonGlowBlur)" />
                 </g>
                 <g clip-path="url(#moonDiscClip)">
-                  <!-- 지구조: 아주 희미한 어두운 면 (테두리 없음) -->
-                  <circle cx="330" cy="168" r="34" fill="url(#nEarthshine)" />
-                  <!-- 밝은 면: 미세 블러로 터미네이터가 칼선 없이 그라데이션처럼 스며든다 -->
-                  <path id="moonLitPath" d="M330 134 A34 34 0 1 1 329.99 134 Z" fill="url(#nMoonLit)" filter="url(#moonSoftEdge)" />
+                  <!-- 밝은 면: 바깥 호를 원판 밖 8px까지 확장해 블러가 외곽 테두리를 건드리지 않고, 터미네이터만 스며든다 -->
+                  <path id="moonLitPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="url(#nMoonLit)" filter="url(#moonSoftEdge)" />
                   <!-- 은은한 달 표면 무늬: 밝은 면 위에서만, 터미네이터 쪽에선 마스크로 함께 스며든다 -->
                   <g mask="url(#moonLitMask)" fill="#9db5d1">
                     <g filter="url(#moonMariaSoft)">
@@ -2288,9 +2287,11 @@
                       <circle cx="326" cy="186" r="4.4" opacity="0.13" />
                     </g>
                   </g>
+                  <!-- 구체 음영: 밝은 면에만, 가장자리를 살짝 눌러 입체감 (테두리 선 없음) -->
+                  <g mask="url(#moonLitMask)">
+                    <circle cx="330" cy="168" r="34" fill="url(#nMoonShade)" />
+                  </g>
                 </g>
-                <!-- 구체 음영: 가장자리를 살짝 눌러 입체감 (테두리 선 없음) -->
-                <circle cx="330" cy="168" r="34" fill="url(#nMoonShade)" clip-path="url(#moonDiscClip)" />
               </g>
             </g>
           </g>
@@ -3759,26 +3760,44 @@
                  " A " + f(rx) + " " + f(r) + " 0 0 " + sweep + " " + f(cx) + " " + f(cy - r) + " Z";
         }
 
+        /* 큰 달 전용 밝은 면 path: 바깥 호를 원판 밖(pad)까지 넓혀 그려서 가우시안 블러가
+           외곽 둥근 테두리까지 번지지 않게 한다. 원판은 moonDiscClip이 선명하게 잘라내고,
+           안쪽의 터미네이터 타원호만 블러로 부드럽게 스며든다.
+           pad를 크게 주면(110) 같은 터미네이터 경계를 가진 '밝은 쪽 영역'이 되어 빛 번짐 마스크로 쓴다. */
+        function litPathBleed(cx, cy, r, illum, waxing, pad) {
+          var f = function (n) { return Math.round(n * 1000) / 1000; };
+          var outer = r + pad;
+          if (illum > 0.997) {                          /* 보름 — 원판 밖까지 넓힌 완전한 원 */
+            return "M " + f(cx) + " " + f(cy - outer) +
+              " A " + f(outer) + " " + f(outer) + " 0 1 1 " + f(cx - 0.01) + " " + f(cy - outer) + " Z";
+          }
+          if (illum < 0.004) return "";                 /* 신월 — 그릴 밝은 면 없음 */
+          var rx = r * Math.abs(2 * illum - 1);         /* 터미네이터 타원 반지름은 원판 기준 그대로 */
+          var side = waxing ? 1 : 0;
+          var sweep = (waxing === (illum >= 0.5)) ? 1 : 0;
+          return "M " + f(cx) + " " + f(cy - outer) +
+                 " A " + f(outer) + " " + f(outer) + " 0 0 " + side + " " + f(cx) + " " + f(cy + outer) +
+                 " L " + f(cx) + " " + f(cy + r) +
+                 " A " + f(rx) + " " + f(r) + " 0 0 " + sweep + " " + f(cx) + " " + f(cy - r) +
+                 " L " + f(cx) + " " + f(cy - outer) + " Z";
+        }
+
         var $ = function (id) { return document.getElementById(id); };
+        var MOON_BLEED = 8;                             /* 블러(1.8)가 외곽 테두리에 닿지 않도록 원판 밖 8px 확장 */
+        var GLOW_MASK_PAD = 110;                        /* 빛 번짐 허용 영역: 터미네이터 경계 그대로 밝은 쪽만 원판 밖 110px까지 */
 
         function paintDisc(pathEl, cx, cy, r, info) {
           if (!pathEl) return;
-          var d;
-          if (info.illum > 0.997) {                     /* 보름 — 완전한 원 */
-            d = "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 1 1 " +
-              (cx - 0.01) + " " + (cy - r) + " Z";
-          } else if (info.illum < 0.004) {              /* 신월 — 밝은 면 없음(지구조만) */
-            d = "";
-          } else {
-            d = litPath(cx, cy, r, info.illum, info.waxing);
-          }
+          var d = litPathBleed(cx, cy, r, info.illum, info.waxing, MOON_BLEED);
           pathEl.setAttribute("d", d);
-          /* 표면 무늬 마스크도 같은 밝은 면 모양을 따라간다 */
+          /* 빛 번짐 레이어는 밝은 면과 같은 d, 표면 무늬 마스크도 같은 모양을 따라간다 */
           if (pathEl.id === "moonLitPath") {
             var mp = $("moonLitMaskPath");
             if (mp) mp.setAttribute("d", d);
-            var ap = $("moonAuraMaskPath");
-            if (ap) ap.setAttribute("d", d);
+            var gp = $("moonGlowPath");
+            if (gp) gp.setAttribute("d", d);
+            var gm = $("moonGlowMaskPath");
+            if (gm) gm.setAttribute("d", litPathBleed(cx, cy, r, info.illum, info.waxing, GLOW_MASK_PAD));
           }
         }
 
