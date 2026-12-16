@@ -129,31 +129,59 @@
         background: linear-gradient(180deg, rgba(3, 7, 13, 0.5) 0%, rgba(3, 7, 13, 0) 26%, rgba(3, 7, 13, 0) 64%, rgba(3, 7, 13, 0.42) 100%);
         pointer-events: none;
       }
-      /* 밤 — 달이 산 위로 스르륵 떠오르고, 별·호수 달빛이 살짝 늦게 따라온다 */
-      .night-moon {
-        opacity: 0;
-        transform: translateY(42px) scale(0.92);
+      /* 밤 — 달이 오른쪽 아래 지평선에서 둥근 호를 그리며 제자리로 떠오르고,
+         별·호수 달빛이 살짝 늦게 따라온다.
+         X축과 Y축을 서로 다른 래퍼에 나눠 각기 다른 이징을 주면
+         두 축이 겹치며 진짜 곡선(호) 궤적이 만들어진다. */
+      .night-moon { opacity: 0; will-change: opacity; }
+      .night-moon-rise { transform: translateY(430px); }
+      .night-moon-drift { transform: translateX(270px); }
+      .night-moon-scale {
         transform-box: fill-box;
         transform-origin: 50% 50%;
-        transition:
-          opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-        will-change: opacity, transform;
+        transform: scale(0.84);
+        will-change: transform;
       }
       .night-stars,
       .night-glint {
         opacity: 0;
         transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
       }
-      html.dark .night-moon { opacity: 1; transform: translateY(0) scale(1); }
+      html.dark .night-moon { opacity: 1; }
+      html.dark .night-moon-rise { transform: translateY(0); }
+      html.dark .night-moon-drift { transform: translateX(0); }
+      html.dark .night-moon-scale { transform: scale(1); }
       html.dark .night-stars,
       html.dark .night-glint { opacity: 1; }
+
+      @keyframes moonFadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes moonFadeOut { from { opacity: 1; } to { opacity: 0; } }
+      @keyframes moonRiseY { from { transform: translateY(430px); } to { transform: translateY(0); } }
+      @keyframes moonRiseX { from { transform: translateX(270px); } to { transform: translateX(0); } }
+      @keyframes moonScaleIn { from { transform: scale(0.84); } to { transform: scale(1); } }
+      @keyframes moonSetY { from { transform: translateY(0); } to { transform: translateY(268px); } }
+      @keyframes moonSetX { from { transform: translateX(0); } to { transform: translateX(-196px); } }
+      @keyframes moonScaleOut { from { transform: scale(1); } to { transform: scale(0.9); } }
+
+      /* 라이트 → 다크: 오른쪽 아래에서 왼쪽 위로 둥글게 떠오름 (0.95s) */
+      .night-moon.is-rising { animation: moonFadeIn 0.66s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .night-moon.is-rising .night-moon-rise { animation: moonRiseY 0.95s cubic-bezier(0.16, 0.84, 0.28, 1) both; }
+      .night-moon.is-rising .night-moon-drift { animation: moonRiseX 0.95s cubic-bezier(0.62, 0.02, 0.24, 1) both; }
+      .night-moon.is-rising .night-moon-scale { animation: moonScaleIn 0.95s cubic-bezier(0.3, 0.86, 0.3, 1) both; }
+      /* 다크 → 라이트: 서쪽(왼쪽 아래)으로 스르륵 내려가며 사라짐 */
+      .night-moon.is-setting { animation: moonFadeOut 0.66s cubic-bezier(0.4, 0, 0.68, 0.4) both; }
+      .night-moon.is-setting .night-moon-rise { animation: moonSetY 0.72s cubic-bezier(0.42, 0, 0.72, 0.38) both; }
+      .night-moon.is-setting .night-moon-drift { animation: moonSetX 0.72s cubic-bezier(0.42, 0, 0.72, 0.38) both; }
+      .night-moon.is-setting .night-moon-scale { animation: moonScaleOut 0.72s cubic-bezier(0.42, 0, 0.72, 0.38) both; }
 
       @media (prefers-reduced-motion: reduce) {
         .night-moon,
         .night-stars,
         .night-glint { transition: none; }
-        .night-moon { transform: none; }
+        .night-moon,
+        .night-moon-rise,
+        .night-moon-drift,
+        .night-moon-scale { animation: none !important; }
       }
 
       /* ================= shell ================= */
@@ -1539,6 +1567,20 @@
       }
       .theme-box-times b { margin-left: 4px; font-weight: 700; color: #33475d; }
       .tb-sep { width: 1px; height: 11px; background: rgba(96, 122, 148, 0.24); }
+      .theme-box-moon {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid rgba(96, 122, 148, 0.16);
+        font-size: 12px;
+        font-weight: 500;
+        color: #6d8194;
+        font-variant-numeric: tabular-nums;
+      }
+      .tb-moon { flex: none; width: 17px; height: 17px; display: block; }
+      .theme-box-moon b { font-weight: 700; color: #33475d; }
       .theme-box-btn {
         margin-top: 12px;
         width: 100%;
@@ -1839,6 +1881,8 @@
       .dark .theme-box-line { color: #a7bacd; }
       .dark .theme-box-times { color: #93a7bc; }
       .dark .theme-box-times b { color: #e6eef8; }
+      .dark .theme-box-moon { color: #93a7bc; border-top-color: rgba(120, 150, 180, 0.18); }
+      .dark .theme-box-moon b { color: #e6eef8; }
       .dark .tb-sep { background: rgba(148, 178, 208, 0.26); }
       .dark .theme-box-btn {
         border-color: rgba(255, 255, 255, 0.14);
@@ -2091,6 +2135,17 @@
               <stop offset="0.7" stop-color="#0a1524" stop-opacity="0" />
               <stop offset="1" stop-color="#0a1524" stop-opacity="0.18" />
             </radialGradient>
+            <radialGradient id="nMoonLit" cx="0.38" cy="0.32" r="0.78">
+              <stop offset="0" stop-color="#ffffff" />
+              <stop offset="0.52" stop-color="#f2f8fe" />
+              <stop offset="0.86" stop-color="#dcebf9" />
+              <stop offset="1" stop-color="#c3d9ee" />
+            </radialGradient>
+            <radialGradient id="nEarthshine" cx="0.44" cy="0.36" r="0.62">
+              <stop offset="0" stop-color="#3a5573" stop-opacity="0.55" />
+              <stop offset="0.62" stop-color="#223a54" stop-opacity="0.34" />
+              <stop offset="1" stop-color="#0d1a2b" stop-opacity="0.18" />
+            </radialGradient>
             <linearGradient id="nRidgeL" x1="0.1" y1="0" x2="0.7" y2="1">
               <stop offset="0" stop-color="#26394f" />
               <stop offset="0.45" stop-color="#1b2b40" />
@@ -2148,12 +2203,22 @@
             <circle cx="1218" cy="236" r="1.2" opacity="0.26" />
           </g>
 
-          <!-- 달 (디스크 + 헤일로) -->
-          <g class="night-moon">
-            <circle cx="330" cy="168" r="235" fill="url(#nMoon)" />
-            <circle cx="330" cy="168" r="34" fill="#f1f7fd" opacity="0.96" />
-            <circle cx="330" cy="168" r="34" fill="url(#nMoonShade)" />
-            <circle cx="330" cy="168" r="34" fill="none" stroke="#ffffff" stroke-opacity="0.42" stroke-width="0.7" />
+          <!-- 달 — 지구조(실루엣) 위에 오늘 날짜의 실제 위상만 밝게. 밝은 면은 JS가 SVG path로 그린다 -->
+          <g class="night-moon" id="nightMoon">
+            <g class="night-moon-anchor" id="nightMoonAnchor">
+              <g class="night-moon-rise">
+                <g class="night-moon-drift">
+                  <g class="night-moon-scale">
+                    <circle cx="330" cy="168" r="235" fill="url(#nMoon)" />
+                    <circle cx="330" cy="168" r="34" fill="#13212f" opacity="0.9" />
+                    <circle cx="330" cy="168" r="34" fill="url(#nEarthshine)" />
+                    <path id="moonLitPath" d="M330 134 A34 34 0 1 1 329.99 134 Z" fill="url(#nMoonLit)" />
+                    <circle cx="330" cy="168" r="34" fill="url(#nMoonShade)" />
+                    <circle cx="330" cy="168" r="34" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="0.7" />
+                  </g>
+                </g>
+              </g>
+            </g>
           </g>
 
           <!-- 달빛에 물든 구름 -->
@@ -2683,6 +2748,14 @@
             <span class="tb-sep" aria-hidden="true"></span>
             <span>일몰 <b id="themeInfoSunset">—:—</b></span>
           </div>
+          <p class="theme-box-moon">
+            <svg class="tb-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.6" fill="#16273a" />
+              <path id="themeMoonPath" d="M12 2.4 A9.6 9.6 0 1 1 11.99 2.4 Z" fill="#eaf3fd" />
+              <circle cx="12" cy="12" r="9.6" fill="none" stroke="#9fb6cd" stroke-opacity="0.45" stroke-width="0.8" />
+            </svg>
+            <span id="themeMoonText">오늘 달 · —</span>
+          </p>
           <button class="theme-box-btn" type="button" id="themeAutoBtn">자동 모드로 돌아가기</button>
         </div>
 
@@ -3562,6 +3635,179 @@
             shell.style.transform = "translate(" + shifts[idx][0] + "px," + shifts[idx][1] + "px)";
           }, 60000);
         }
+      })();
+    </script>
+
+    <!-- ============ 실시간 달 위상: 삭망월 계산 → SVG path 렌더 · 떠오름 궤적 연출 ============ -->
+    <script>
+      (function () {
+        "use strict";
+        var SYNODIC = 29.53058867;                        /* 삭망월(일) */
+        var REF_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14, 0); /* 기준 신월 2000-01-06T18:14:00Z */
+        var DAY = 86400000;
+        var CX = 330, CY = 168, R = 34;                   /* 달 원판 중심·반지름(유저 좌표) */
+        var NAMES = ["신월", "초승달", "상현달", "상현망간", "보름달", "하현망간", "하현달", "그믐달"];
+        /* 위상 구간 경계(삭망월 대비 0~1) — 신월·보름은 좁게, 망간/초승·그믐은 넓게 */
+        var EDGES = [0, 0.03, 0.22, 0.28, 0.47, 0.53, 0.72, 0.78, 1];
+
+        function phaseName(p) {
+          if (p >= EDGES[7]) return NAMES[7];              /* 그믐달 */
+          for (var i = 0; i < 7; i++) {
+            if (p >= EDGES[i] && p < EDGES[i + 1]) return NAMES[i];
+          }
+          return NAMES[0];                                 /* 신월 */
+        }
+
+        function moonInfo(date) {
+          var days = (date.getTime() - REF_NEW_MOON) / DAY;
+          var age = ((days % SYNODIC) + SYNODIC) % SYNODIC;
+          var p = age / SYNODIC;                                  /* 0 = 신월, 0.5 = 보름 */
+          var illum = (1 - Math.cos(2 * Math.PI * p)) / 2;         /* 조도 0~1 */
+          return {
+            age: age,
+            phase: p,
+            illum: illum,
+            waxing: p < 0.5,                                      /* 차오르는가(밝은 쪽이 오른쪽) */
+            name: phaseName(p),
+            percent: Math.round(illum * 100)
+          };
+        }
+
+        /* 밝은 면: 반원(밝은 쪽) + 타원호 터미네이터를 이어 붙인 lunation path */
+        function litPath(cx, cy, r, illum, waxing) {
+          var rx = r * Math.abs(2 * illum - 1);        /* 터미네이터 타원의 가로 반지름 */
+          var side = waxing ? 1 : 0;                   /* 초승~보름은 오른쪽, 보름~그믐은 왼쪽 반원 */
+          /* 터미네이터: 반달보다 차면 밝은 쪽으로, 못 차면 어두운 쪽으로 부푼다 */
+          var sweep = (waxing === (illum >= 0.5)) ? 1 : 0;
+          var f = function (n) { return Math.round(n * 1000) / 1000; };
+          return "M " + f(cx) + " " + f(cy - r) +
+                 " A " + f(r) + " " + f(r) + " 0 0 " + side + " " + f(cx) + " " + f(cy + r) +
+                 " A " + f(rx) + " " + f(r) + " 0 0 " + sweep + " " + f(cx) + " " + f(cy - r) + " Z";
+        }
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        function paintDisc(pathEl, cx, cy, r, info) {
+          if (!pathEl) return;
+          if (info.illum > 0.997) {                     /* 보름 — 완전한 원 */
+            pathEl.setAttribute("d", "M " + cx + " " + (cy - r) + " A " + r + " " + r + " 0 1 1 " +
+              (cx - 0.01) + " " + (cy - r) + " Z");
+          } else if (info.illum < 0.004) {              /* 신월 — 밝은 면 없음(지구조만) */
+            pathEl.setAttribute("d", "");
+          } else {
+            pathEl.setAttribute("d", litPath(cx, cy, r, info.illum, info.waxing));
+          }
+        }
+
+        function render(date) {
+          var info = moonInfo(date);
+          paintDisc($("moonLitPath"), CX, CY, R, info);
+
+          var path = $("themeMoonPath");
+          if (path) {
+            var mini = { illum: info.illum, waxing: info.waxing };
+            if (mini.illum > 0.997) {
+              path.setAttribute("d", "M12 2.4 A9.6 9.6 0 1 1 11.99 2.4 Z");
+            } else if (mini.illum < 0.004) {
+              path.setAttribute("d", "");
+            } else {
+              path.setAttribute("d", litPath(12, 12, 9.6, mini.illum, mini.waxing));
+            }
+          }
+          var txt = $("themeMoonText");
+          if (txt) txt.textContent = "오늘 달 · " + info.name + " " + info.percent + "%";
+
+          var el = $("nightMoon");
+          if (el) {
+            el.setAttribute("data-moon-phase", info.name);
+            el.setAttribute("data-moon-illum", info.illum.toFixed(3));
+          }
+          return info;
+        }
+
+        /* ---- 지금 시각 (검증용: ?moonDate=2026-12-24T15:00:00Z 로 가상 날짜 고정) ---- */
+        var frozen = null;
+        try {
+          var qp = new URLSearchParams(window.location.search).get("moonDate");
+          if (qp) { var d0 = new Date(qp); if (!isNaN(d0.getTime())) frozen = d0; }
+        } catch (e) {}
+        function nowDate() { return frozen ? new Date(frozen.getTime()) : new Date(); }
+
+        /* ---- 떠오름/져감 궤적: html.dark 클래스 변화만 감시해 한 번씩 재생 ---- */
+        var root = document.documentElement;
+        var moonEl = $("nightMoon");
+        var animTimer = 0;
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+        function clearAnim() {
+          if (!moonEl) return;
+          moonEl.classList.remove("is-rising", "is-setting");
+          window.clearTimeout(animTimer);
+        }
+        function play(kind) {
+          if (!moonEl || reduce) return;
+          clearAnim();
+          void moonEl.getBoundingClientRect();          /* 리플로우 강제 → 애니메이션 재시작 보장 */
+          moonEl.classList.add(kind);
+          animTimer = window.setTimeout(clearAnim, kind === "is-rising" ? 1080 : 840);
+        }
+
+        var wasDark = root.classList.contains("dark");
+        try {
+          new MutationObserver(function () {
+            var dark = root.classList.contains("dark");
+            if (dark === wasDark) return;
+            wasDark = dark;
+            play(dark ? "is-rising" : "is-setting");
+          }).observe(root, { attributes: true, attributeFilter: ["class"] });
+        } catch (e) {}
+
+        /* ---- 세로(포트레이트)에서 달이 화면 밖으로 잘리지 않게 앵커 보정 ---- */
+        var bgSvg = document.querySelector(".scene-night .bg-svg");
+        var anchor = $("nightMoonAnchor");
+        function placeAnchor() {
+          if (!bgSvg || !anchor || !bgSvg.getScreenCTM) return;
+          var rect = bgSvg.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var inv = bgSvg.getScreenCTM().inverse();
+          var pt = bgSvg.createSVGPoint();
+          function ux(x, y) { pt.x = x; pt.y = y; return pt.matrixTransform(inv).x; }
+          var left = ux(rect.left, rect.top);
+          var right = ux(rect.right, rect.bottom);
+          var width = right - left;
+          if (!isFinite(width) || width <= 0) return;
+          var margin = Math.max(width * 0.09, 70);       /* 달 원판 + 여백이 들어갈 자리 */
+          var target = null;
+          if (CX < left + margin) target = left + margin;
+          else if (CX > right - margin) target = right - margin;
+          var dx = target === null ? 0 : Math.round(target - CX);
+          anchor.setAttribute("transform", dx ? "translate(" + dx + ",0)" : "");
+          anchor.setAttribute("data-moon-shift", String(dx));
+        }
+        placeAnchor();
+        window.addEventListener("resize", placeAnchor);
+        window.addEventListener("orientationchange", placeAnchor);
+        try {
+          if (window.ResizeObserver && bgSvg) new ResizeObserver(placeAnchor).observe(bgSvg);
+        } catch (e) {}
+
+        /* ---- 첫 렌더 + 주기적 갱신(위상은 천천히 변하지만 자정을 넘겨도 맞게) ---- */
+        var last = render(nowDate());
+        window.setInterval(function () {
+          var info = moonInfo(nowDate());
+          if (Math.abs(info.illum - last.illum) > 0.002 || info.name !== last.name) {
+            last = render(nowDate());
+          }
+        }, 5 * 60 * 1000);
+
+        window.TabMoon = {
+          info: function (d) { return moonInfo(d || nowDate()); },
+          path: function (d) { var i = moonInfo(d || nowDate()); return litPath(CX, CY, R, i.illum, i.waxing); },
+          render: function (d) { last = render(d || nowDate()); return last; },
+          place: placeAnchor,
+          moon: function () { return $("nightMoon"); }
+        };
       })();
     </script>
   </body>
