@@ -5,7 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" id="themeColorMeta" content="#e6eef6" />
-    <link rel="icon" href="data:," />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="대시보드" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1511,6 +1518,81 @@
         color: #22303c;
       }
 
+      /* 빠른 실행 · 룸 조명 다중 선택 체크리스트 */
+      .st-map-row.is-lights { align-items: start; }
+      .st-map-row.is-lights > span { padding-top: 8px; }
+      .st-lights {
+        min-width: 0;
+        border: 1px solid rgba(96, 122, 148, 0.18);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.9);
+        overflow: hidden;
+      }
+      .st-lights-auto {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #3f5568;
+        background: rgba(96, 122, 148, 0.06);
+        border-bottom: 1px solid rgba(96, 122, 148, 0.12);
+        cursor: pointer;
+        user-select: none;
+      }
+      .st-lights-auto.is-on { color: #1f6f8b; }
+      .st-lights-list {
+        max-height: 118px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(96, 122, 148, 0.24) transparent;
+        padding: 4px 0;
+      }
+      .st-lights-list::-webkit-scrollbar { width: 4px; }
+      .st-lights-list::-webkit-scrollbar-thumb { background: rgba(96, 122, 148, 0.22); border-radius: 4px; }
+      .st-lights-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+        color: #33485b;
+        cursor: pointer;
+        user-select: none;
+      }
+      .st-lights-item:hover { background: rgba(96, 122, 148, 0.07); }
+      .st-lights-item.is-on { color: #1d2f3f; font-weight: 600; }
+      .st-lights-item .st-lights-name {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .st-lights-item .st-lights-dot {
+        width: 6px;
+        height: 6px;
+        flex: none;
+        border-radius: 50%;
+        background: rgba(120, 140, 158, 0.5);
+      }
+      .st-lights-item .st-lights-dot.on { background: #e0aa55; box-shadow: 0 0 0 3px rgba(224, 170, 85, 0.18); }
+      .st-lights-box {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        margin: 0;
+        accent-color: #3f8ba6;
+      }
+      .st-lights-empty {
+        padding: 8px 10px;
+        font-size: 11px;
+        color: #8298a9;
+      }
+      .st-lights-hint { margin: 7px 0 0; }
+
       /* ---------- footer note ---------- */
       .foot-note {
         display: flex;
@@ -2436,6 +2518,23 @@
         border-color: rgba(255, 255, 255, 0.16);
         color: #e6eef8;
       }
+      .dark .st-lights {
+        background: rgba(11, 18, 29, 0.88);
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      .dark .st-lights-auto {
+        color: #c8d8e9;
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+      }
+      .dark .st-lights-auto.is-on { color: #9cc4e8; }
+      .dark .st-lights-item { color: #c2d3e5; }
+      .dark .st-lights-item:hover { background: rgba(255, 255, 255, 0.06); }
+      .dark .st-lights-item.is-on { color: #eef5fd; }
+      .dark .st-lights-list { scrollbar-color: rgba(148, 178, 208, 0.28) transparent; }
+      .dark .st-lights-list::-webkit-scrollbar-thumb { background: rgba(148, 178, 208, 0.26); }
+      .dark .st-lights-box { accent-color: #6fa9c8; }
+      .dark .st-lights-empty { color: #879cb1; }
 
       /* ---- footer / theme note ---- */
       .dark .foot-note { color: rgba(150, 171, 193, 0.78); }
@@ -3440,7 +3539,17 @@
         <div class="st-map" id="stMapBox" hidden>
           <div class="st-map-head">빠른 실행 타일 연결 <span id="stMapCount"></span></div>
           <label class="st-map-row"><span>PC 켜기</span><select id="stMapPc" aria-label="PC 켜기 타일에 연결할 기기"></select></label>
-          <label class="st-map-row"><span>룸 조명</span><select id="stMapLight" aria-label="룸 조명 타일에 연결할 기기"></select></label>
+          <div class="st-map-row is-lights">
+            <span id="stLightsLabel">룸 조명</span>
+            <div class="st-lights" role="group" aria-labelledby="stLightsLabel">
+              <label class="st-lights-auto" id="stLightsAuto">
+                <input class="st-lights-box" type="checkbox" id="stLightsAutoBox" />
+                <span>자동 (이름으로 찾기)</span>
+              </label>
+              <div class="st-lights-list" id="stLightsList" aria-label="룸 조명으로 묶을 기기 선택"></div>
+            </div>
+          </div>
+          <p class="st-note st-lights-hint" id="stLightsHint">여러 개를 체크하면 한 번에 함께 켜고 끄예요.</p>
         </div>
 
         <div class="modal-actions">
@@ -4395,7 +4504,11 @@
         var stDisconnectBtn = document.getElementById("stDisconnectBtn");
         var stMapBox = document.getElementById("stMapBox");
         var stMapPc = document.getElementById("stMapPc");
-        var stMapLight = document.getElementById("stMapLight");
+        var stLightsList = document.getElementById("stLightsList");
+        var stLightsAuto = document.getElementById("stLightsAuto");
+        var stLightsAutoBox = document.getElementById("stLightsAutoBox");
+        var stLightsHint = document.getElementById("stLightsHint");
+        var stLightsSig = "";
         var stMapCount = document.getElementById("stMapCount");
         var stOffModal = document.getElementById("stOffModal");
         var stOffLead = document.getElementById("stOffLead");
@@ -4408,7 +4521,7 @@
         var railHueBtn = document.getElementById("railHueBtn");
 
         function stLoadState() {
-          var out = { token: "", devices: [], mapping: { pc: "", light: "" }, at: 0, err: 0 };
+          var out = { token: "", devices: [], mapping: { pc: "", light: "", lights: [] }, at: 0, err: 0 };
           try {
             var raw = window.localStorage.getItem(ST_KEY);
             if (!raw) return out;
@@ -4432,7 +4545,18 @@
             }
             if (o.mapping && typeof o.mapping === "object") {
               out.mapping.pc = typeof o.mapping.pc === "string" ? o.mapping.pc : "";
-              out.mapping.light = typeof o.mapping.light === "string" ? o.mapping.light : "";
+              var legacy = typeof o.mapping.light === "string" ? o.mapping.light : "";
+              var lights = [];
+              if (Array.isArray(o.mapping.lights)) {
+                for (var i = 0; i < o.mapping.lights.length; i++) {
+                  var id = o.mapping.lights[i];
+                  if (typeof id === "string" && id && lights.indexOf(id) < 0) lights.push(id);
+                }
+              }
+              /* 예전 상태(단일 문자열)만 있으면 배열로 옮긴다 */
+              if (!lights.length && legacy) lights = [legacy];
+              out.mapping.lights = lights;
+              out.mapping.light = lights.length ? lights[0] : legacy;
             }
             if (typeof o.at === "number") out.at = o.at;
           } catch (e) {}
@@ -4441,6 +4565,8 @@
 
         function stSaveState() {
           try {
+            var lights = stState.mapping.lights || [];
+            stState.mapping.light = lights.length ? lights[0] : "";
             window.localStorage.setItem(
               ST_KEY,
               JSON.stringify({
@@ -4672,9 +4798,32 @@
         }
 
         function stMapped(kind) {
+          if (kind === "light") {
+            var list = stLightDevices();
+            return list.length ? list[0] : null;
+          }
           var id = stState.mapping[kind];
           var d = id ? stDeviceById(id) : null;
           return d || stAutoPick(kind);
+        }
+
+        /* 선택된 룸 조명들. 아무것도 안 골랐으면 이름으로 하나를 찾는다(예전 동작) */
+        function stLightDevices() {
+          var ids = (stState.mapping && stState.mapping.lights) || [];
+          var out = [];
+          for (var i = 0; i < ids.length; i++) {
+            var d = stDeviceById(ids[i]);
+            if (d && out.indexOf(d) < 0) out.push(d);
+          }
+          if (!out.length) {
+            var auto = stAutoPick("light");
+            if (auto) out.push(auto);
+          }
+          return out;
+        }
+
+        function stLightsSelected() {
+          return ((stState.mapping && stState.mapping.lights) || []).length > 0;
         }
 
         function stStateText(d) {
@@ -4756,14 +4905,18 @@
 
         function stOrdered() {
           var pc = stMapped("pc");
-          var lt = stMapped("light");
+          var lights = stLightDevices();
           var first = [];
           var rest = [];
           stState.devices.forEach(function (d) {
             var isPc = pc && d.deviceId === pc.deviceId;
-            var isLt = lt && d.deviceId === lt.deviceId;
-            if (isPc) first.unshift(d);
-            else if (isLt) first.push(d);
+            var isLt = false;
+            for (var i = 0; i < lights.length; i++) {
+              if (lights[i].deviceId === d.deviceId) { isLt = true; break; }
+            }
+            if (isPc) {
+              if (first.indexOf(d) < 0) first.unshift(d);
+            } else if (isLt) first.push(d);
             else rest.push(d);
           });
           rest.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
@@ -4790,10 +4943,26 @@
           });
         }
 
+        function stLightSummary() {
+          var list = stLightDevices();
+          var on = 0;
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].switch === "on") on++;
+          }
+          return { list: list, on: on, total: list.length };
+        }
+
         function stPaintTiles() {
           var conn = !!stState.token && !stState.err;
           var pc = stMapped("pc");
-          var lt = stMapped("light");
+          var sm = stLightSummary();
+          var anyOn = sm.on > 0;
+          var allOn = sm.total > 0 && sm.on === sm.total;
+          var lightLabel;
+          if (!conn) lightLabel = "Hue 룸 조명 안내";
+          else if (sm.total > 1) lightLabel = "룸 조명 " + sm.total + "개 " + (allOn ? "끄기" : "모두 켜기");
+          else if (sm.total === 1) lightLabel = "룸 조명 " + (anyOn ? "끄기" : "켜기");
+          else lightLabel = "Hue 룸 조명 안내";
           if (pcTile) {
             pcTile.classList.toggle("is-on", conn && !!pc && pc.switch === "on");
             pcTile.setAttribute("aria-label", conn && pc ? "PC 플러그 " + (pc.switch === "on" ? "끄기" : "켜기") : "PC 켜기 확인");
@@ -4802,17 +4971,24 @@
             pcTileSub.textContent = conn && pc ? (pc.switch === "on" ? "켜짐 · " + pc.name : "꺼짐 · " + pc.name) : "헤이홈 플러그";
           }
           if (hueTile) {
-            hueTile.classList.toggle("is-on", conn && !!lt && lt.switch === "on");
-            hueTile.setAttribute("aria-label", conn && lt ? "룸 조명 " + (lt.switch === "on" ? "끄기" : "켜기") : "Hue 룸 조명 안내");
+            hueTile.classList.toggle("is-on", conn && anyOn);
+            hueTile.setAttribute("aria-label", lightLabel);
           }
           if (hueTileSub) {
-            hueTileSub.textContent = conn && lt ? (lt.switch === "on" ? "켜짐 · " + lt.name : "꺼짐 · " + lt.name) : "룸";
+            if (!conn || !sm.total) hueTileSub.textContent = "룸";
+            else if (sm.total > 1)
+              hueTileSub.textContent = allOn
+                ? "켜짐 · " + sm.total + "개 조명"
+                : anyOn
+                ? "일부 켜짐 · " + sm.on + "/" + sm.total
+                : "꺼짐 · " + sm.total + "개 조명";
+            else hueTileSub.textContent = (anyOn ? "켜짐 · " : "꺼짐 · ") + sm.list[0].name;
           }
           if (railPcBtn) {
             railPcBtn.setAttribute("aria-label", conn && pc ? "PC 플러그 " + (pc.switch === "on" ? "끄기" : "켜기") : "PC 켜기 확인");
           }
           if (railHueBtn) {
-            railHueBtn.setAttribute("aria-label", conn && lt ? "룸 조명 " + (lt.switch === "on" ? "끄기" : "켜기") : "Hue 룸 조명 안내");
+            railHueBtn.setAttribute("aria-label", lightLabel);
           }
         }
 
@@ -4862,8 +5038,91 @@
           if (connected) {
             if (stMapCount) stMapCount.textContent = stState.devices.length + "대 · " + stStamp(stState.at);
             stFillSelect(stMapPc, stState.mapping.pc);
-            stFillSelect(stMapLight, stState.mapping.light);
+            stPaintLights();
           }
+        }
+
+        /* ---- 빠른 실행 타일 연결 · 룸 조명 체크리스트 ---- */
+        function stLightItems() {
+          return stState.devices.slice().sort(function (a, b) {
+            var al = a.hasLevel ? 0 : 1;
+            var bl = b.hasLevel ? 0 : 1;
+            if (al !== bl) return al - bl;
+            return a.name.localeCompare(b.name, "ko");
+          });
+        }
+
+        function stPaintLights() {
+          if (!stLightsList) return;
+          var selected = (stState.mapping && stState.mapping.lights) || [];
+          var items = stLightItems();
+          var sig = items
+            .map(function (d) { return d.deviceId + "|" + d.name + "|" + (d.hasLevel ? 1 : 0); })
+            .join(",");
+          if (sig !== stLightsSig) {
+            stLightsSig = sig;
+            var keepTop = stLightsList.scrollTop;
+            stLightsList.textContent = "";
+            if (!items.length) {
+              var empty = document.createElement("div");
+              empty.className = "st-lights-empty";
+              empty.textContent = "연결된 기기가 없어요.";
+              stLightsList.appendChild(empty);
+            } else {
+              items.forEach(function (d) {
+                var lab = document.createElement("label");
+                lab.className = "st-lights-item";
+                lab.setAttribute("data-device", d.deviceId);
+                var box = document.createElement("input");
+                box.type = "checkbox";
+                box.className = "st-lights-box";
+                box.value = d.deviceId;
+                var nm = document.createElement("span");
+                nm.className = "st-lights-name";
+                nm.textContent = d.name + (d.hasLevel ? " · 밝기" : "");
+                nm.title = d.name;
+                var dot = document.createElement("span");
+                dot.className = "st-lights-dot";
+                dot.setAttribute("aria-hidden", "true");
+                lab.appendChild(box);
+                lab.appendChild(nm);
+                lab.appendChild(dot);
+                stLightsList.appendChild(lab);
+              });
+            }
+            stLightsList.scrollTop = keepTop;
+          }
+          var rows = stLightsList.querySelectorAll(".st-lights-item");
+          for (var i = 0; i < rows.length; i++) {
+            var id = rows[i].getAttribute("data-device");
+            var dev = stDeviceById(id);
+            var on = selected.indexOf(id) >= 0;
+            var box = rows[i].querySelector(".st-lights-box");
+            if (box) box.checked = on;
+            rows[i].classList.toggle("is-on", on);
+            var dot = rows[i].querySelector(".st-lights-dot");
+            if (dot) dot.classList.toggle("on", !!dev && dev.switch === "on");
+          }
+          if (stLightsAutoBox) stLightsAutoBox.checked = !selected.length;
+          if (stLightsAuto) stLightsAuto.classList.toggle("is-on", !selected.length);
+          if (stLightsHint) {
+            var n = selected.length;
+            stLightsHint.textContent =
+              n > 1
+                ? n + "개를 한 묶음으로 켜고 끄어요. 하나라도 꺼져 있으면 모두 켜지요."
+                : n === 1
+                ? "1개만 골랐어요. 2개 이상 체크하면 한 번에 함께 켜고 끄어요."
+                : "체크한 조명이 맨 위에 오르고, 빠른 실행 타일과 레일 버튼이 함께 켜고 끄어요.";
+          }
+        }
+
+        function stApplyLights(ids) {
+          stState.mapping.lights = ids.slice();
+          stState.mapping.light = ids.length ? ids[0] : "";
+          stSaveState();
+          stPaintLights();
+          stPaintTiles();
+          stPaintDevices();
         }
 
         function stRender() {
@@ -5022,7 +5281,7 @@
             if (t) {
               if (t !== stState.token) {
                 stState.devices = [];
-                stState.mapping = { pc: "", light: "" };
+                stState.mapping = { pc: "", light: "", lights: [] };
               }
               stState.token = t;
               stState.err = 0;
@@ -5062,7 +5321,7 @@
 
         if (stDisconnectBtn) {
           stDisconnectBtn.addEventListener("click", function () {
-            stState = { token: "", devices: [], mapping: { pc: "", light: "" }, at: 0, err: 0 };
+            stState = { token: "", devices: [], mapping: { pc: "", light: "", lights: [] }, at: 0, err: 0 };
             try { window.localStorage.removeItem(ST_KEY); } catch (e) {}
             if (stTokenInput) {
               stTokenInput.value = "";
@@ -5082,13 +5341,26 @@
             stState.mapping.pc = stMapPc.value;
             stSaveState();
             stPaintTiles();
+            stPaintDevices();
           });
         }
-        if (stMapLight) {
-          stMapLight.addEventListener("change", function () {
-            stState.mapping.light = stMapLight.value;
-            stSaveState();
-            stPaintTiles();
+        if (stLightsList) {
+          stLightsList.addEventListener("change", function (e) {
+            var el = e.target;
+            while (el && el !== stLightsList && !(el.classList && el.classList.contains("st-lights-box"))) {
+              el = el.parentElement;
+            }
+            if (!el || el === stLightsList || !el.value) return;
+            var cur = (stState.mapping.lights || []).slice();
+            var at = cur.indexOf(el.value);
+            if (el.checked && at < 0) cur.push(el.value);
+            if (!el.checked && at >= 0) cur.splice(at, 1);
+            stApplyLights(cur);
+          });
+        }
+        if (stLightsAutoBox) {
+          stLightsAutoBox.addEventListener("change", function () {
+            stApplyLights([]);
           });
         }
 
@@ -5103,9 +5375,68 @@
         function stHueAction() {
           if (!stState.token) { openModal("hueModal"); return; }
           if (stState.err) { stOpenModal(); return; }
-          var d = stMapped("light");
-          if (!d) { openModal("hueModal"); return; }
-          stSendSwitch(d, d.switch !== "on");
+          var list = stLightDevices();
+          if (!list.length) { openModal("hueModal"); return; }
+          if (list.length === 1) {
+            stSendSwitch(list[0], list[0].switch !== "on");
+            return;
+          }
+          var anyOff = false;
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].switch !== "on") { anyOff = true; break; }
+          }
+          stSendSwitchMany(list, anyOff);
+        }
+
+        /* 여러 조명을 동시에 — 하나라도 꺼져 있으면 모두 ON, 전부 켜짐이면 모두 OFF */
+        function stSendSwitchMany(list, wantOn) {
+          if (!stState.token) { stOpenModal(); return Promise.resolve(); }
+          var changed = [];
+          var before = [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].switch !== (wantOn ? "on" : "off")) {
+              changed.push(list[i]);
+              before.push(list[i].switch);
+            }
+          }
+          if (!changed.length) return Promise.resolve();
+          var want = wantOn ? "on" : "off";
+          changed.forEach(function (d) { d.switch = want; });
+          stSaveState();
+          stRender();
+          var reqs = changed.map(function (d) {
+            return stApi("/devices/" + encodeURIComponent(d.deviceId) + "/commands", {
+              method: "POST",
+              body: JSON.stringify({
+                commands: [
+                  {
+                    component: d.componentId || "main",
+                    capability: "switch",
+                    command: want,
+                    arguments: []
+                  }
+                ]
+              })
+            });
+          });
+          return Promise.all(reqs)
+            .then(function () {
+              window.setTimeout(function () {
+                changed.forEach(function (d) { stRefreshDevice(d.deviceId); });
+              }, 800);
+            })
+            .catch(function (err) {
+              changed.forEach(function (d, k) { d.switch = before[k]; });
+              var auth = err && (err.status === 401 || err.status === 403);
+              if (auth) stState.err = auth;
+              stSaveState();
+              stRender();
+              stShowAlert(stErrorMessage(err));
+              openModal("stModal");
+              window.setTimeout(function () {
+                changed.forEach(function (d) { stRefreshDevice(d.deviceId); });
+              }, 800);
+            });
         }
 
         if (pcTile) pcTile.addEventListener("click", stPcAction);
@@ -5349,6 +5680,14 @@
           moon: function () { return $("nightMoon"); }
         };
       })();
+    </script>
+    <script>
+      /* 홈 화면에 설치했을 때 전체 화면 앱처럼 뜨도록 — 최소한의 서비스 워커(캐싱 없이 그대로 통과) */
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        });
+      }
     </script>
   </body>
 </html>
