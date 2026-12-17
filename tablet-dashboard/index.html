@@ -1118,6 +1118,399 @@
       }
       .room-btn .chev { color: currentColor; opacity: 0.5; font-size: 12px; }
 
+      /* ---------- SmartThings ---------- */
+      .room-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .room-tools { display: flex; align-items: center; gap: 4px; flex: none; }
+      .room-count {
+        font-size: 9.5px;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+        color: #8b9dab;
+        font-variant-numeric: tabular-nums;
+      }
+      .room-count[hidden] { display: none !important; }
+      .room-icobtn {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.6);
+        color: #6c8093;
+        cursor: pointer;
+        transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      }
+      .room-icobtn svg { width: 13px; height: 13px; }
+      .room-icobtn:active { transform: scale(0.94); }
+      .room-icobtn.is-spin svg { animation: stSpin 0.9s linear infinite; }
+      @keyframes stSpin { to { transform: rotate(360deg); } }
+      @media (hover: hover) { .room-icobtn:hover { background: #fff; color: #3c5265; } }
+
+      .room-items[hidden] { display: none !important; }
+      .room-icobtn[hidden] { display: none !important; }
+      .st-devices {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: 190px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(96, 122, 148, 0.24) transparent;
+        padding-right: 1px;
+      }
+      .st-devices[hidden] { display: none !important; }
+      .st-devices.is-scroll {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), rgba(0, 0, 0, 0));
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), rgba(0, 0, 0, 0));
+      }
+      .st-devices::-webkit-scrollbar { width: 4px; }
+      .st-devices::-webkit-scrollbar-thumb { background: rgba(96, 122, 148, 0.22); border-radius: 4px; }
+
+      .st-dev {
+        flex: none;
+        padding: 7px 8px 8px;
+        border-radius: 13px;
+        background-color: rgba(255, 255, 255, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.86);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      .st-dev-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+      .st-dev-ico {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        background: rgba(221, 166, 74, 0.14);
+        border: 1px solid rgba(221, 166, 74, 0.2);
+        color: #b87c26;
+      }
+      .st-dev-ico svg { width: 12px; height: 12px; }
+      .st-dev-ico.cool {
+        background: rgba(92, 113, 133, 0.12);
+        border-color: rgba(92, 113, 133, 0.18);
+        color: #5c7185;
+      }
+      .st-dev-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+      .st-dev-name {
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        color: #2c3a47;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .st-dev-state {
+        font-size: 9px;
+        font-weight: 550;
+        letter-spacing: 0.01em;
+        color: #9aabb8;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .st-dev.is-on .st-dev-state { color: #a3772f; }
+
+      .st-toggle {
+        position: relative;
+        flex: none;
+        width: 34px;
+        height: 20px;
+        padding: 0;
+        border-radius: 999px;
+        border: 1px solid rgba(96, 122, 148, 0.22);
+        background: rgba(255, 255, 255, 0.92);
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .st-toggle i {
+        position: absolute;
+        top: 50%;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        margin-top: -7px;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid rgba(96, 122, 148, 0.18);
+        box-shadow: 0 1px 3px rgba(38, 66, 94, 0.28);
+        transition: left 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .st-toggle.is-on {
+        background: linear-gradient(160deg, #dcae62, #c08d3f);
+        border-color: transparent;
+      }
+      .st-toggle.is-on i { left: 17px; border-color: transparent; }
+      .st-toggle:active { transform: scale(0.96); }
+
+      .st-level { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+      .st-level input[type="range"] {
+        --p: 50%;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 12px;
+        margin: 0;
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+        cursor: pointer;
+      }
+      .st-level input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(221, 166, 74, 0.9) var(--p),
+          rgba(96, 122, 148, 0.18) var(--p)
+        );
+      }
+      .st-level input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 11px;
+        height: 11px;
+        margin-top: -4px;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid rgba(96, 122, 148, 0.3);
+        box-shadow: 0 1px 3px rgba(38, 66, 94, 0.28);
+      }
+      .st-level input[type="range"]::-moz-range-track {
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(96, 122, 148, 0.18);
+      }
+      .st-level input[type="range"]::-moz-range-progress {
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(221, 166, 74, 0.9);
+      }
+      .st-level input[type="range"]::-moz-range-thumb {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid rgba(96, 122, 148, 0.3);
+      }
+      .st-level-val {
+        flex: none;
+        width: 26px;
+        text-align: right;
+        font-size: 9px;
+        font-weight: 600;
+        color: #8b9dab;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .st-empty {
+        padding: 12px 10px;
+        border-radius: 13px;
+        border: 1px dashed rgba(96, 122, 148, 0.24);
+        background: rgba(255, 255, 255, 0.42);
+        font-size: 10px;
+        line-height: 1.6;
+        color: #8b9dab;
+        text-align: center;
+        word-break: keep-all;
+      }
+
+      .st-connect {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        min-height: 32px;
+        padding: 0 9px;
+        border-radius: 11px;
+        border: 1px solid rgba(96, 122, 148, 0.14);
+        background: rgba(255, 255, 255, 0.72);
+        color: #4a6076;
+        font-size: 10.5px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: background 0.16s ease;
+      }
+      .st-connect[hidden] { display: none !important; }
+      .st-connect svg { width: 13px; height: 13px; flex: none; opacity: 0.8; }
+      .st-connect-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: left;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .st-connect-badge {
+        flex: none;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(96, 122, 148, 0.1);
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: #7d8fa0;
+      }
+      .st-connect.is-on .st-connect-badge { background: rgba(221, 166, 74, 0.18); color: #96702f; }
+      .st-connect.is-err .st-connect-badge { background: rgba(196, 106, 68, 0.14); color: #ab5c36; }
+      @media (hover: hover) { .st-connect:hover { background: #fff; } }
+
+      /* modal */
+      #stModal .modal { width: min(520px, 100%); }
+      .st-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .st-badge {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: rgba(96, 122, 148, 0.1);
+        border: 1px solid rgba(96, 122, 148, 0.16);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: #7d8fa0;
+      }
+      .st-badge i { width: 6px; height: 6px; border-radius: 50%; background: #a9b8c4; }
+      .st-badge.is-on {
+        background: rgba(221, 166, 74, 0.16);
+        border-color: rgba(196, 141, 49, 0.24);
+        color: #96702f;
+      }
+      .st-badge.is-on i { background: #cf9a3f; box-shadow: 0 0 0 3px rgba(221, 166, 74, 0.2); }
+      .st-badge.is-err {
+        background: rgba(196, 106, 68, 0.12);
+        border-color: rgba(196, 106, 68, 0.2);
+        color: #ab5c36;
+      }
+      .st-badge.is-err i { background: #c46a44; }
+
+      .st-field { display: block; margin-top: 18px; }
+      .st-field-label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+        color: #5c7184;
+      }
+      .st-input-wrap { position: relative; display: block; }
+      .st-input-wrap input {
+        width: 100%;
+        height: 46px;
+        padding: 0 46px 0 14px;
+        border-radius: 13px;
+        border: 1px solid rgba(96, 122, 148, 0.18);
+        background: rgba(255, 255, 255, 0.88);
+        font-size: 13px;
+        letter-spacing: 0.03em;
+        color: #22303c;
+      }
+      .st-input-wrap input:focus {
+        outline: none;
+        border-color: rgba(74, 118, 153, 0.5);
+        box-shadow: 0 0 0 3px rgba(74, 118, 153, 0.12);
+      }
+      .st-input-wrap input::placeholder { letter-spacing: 0; font-size: 12.5px; color: #9aabb8; }
+      .st-eye {
+        position: absolute;
+        right: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #7d8fa0;
+        cursor: pointer;
+      }
+      .st-eye svg { width: 16px; height: 16px; }
+      @media (hover: hover) { .st-eye:hover { background: rgba(96, 122, 148, 0.1); color: #3c5265; } }
+
+      .st-links { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; }
+      .st-links a {
+        color: #4a7699;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(74, 118, 153, 0.28);
+        padding-bottom: 1px;
+      }
+      @media (hover: hover) { .st-links a:hover { color: #2f5b7d; border-bottom-color: rgba(47, 91, 125, 0.5); } }
+      .st-note {
+        margin: 10px 0 0;
+        font-size: 10.5px;
+        line-height: 1.62;
+        color: #8b9dab;
+        word-break: keep-all;
+      }
+      .st-alert {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(196, 106, 68, 0.1);
+        border: 1px solid rgba(196, 106, 68, 0.22);
+        font-size: 11.5px;
+        line-height: 1.58;
+        color: #a8582f;
+        word-break: keep-all;
+      }
+      .st-alert[hidden] { display: none; }
+      .st-actions { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 9px; margin-top: 14px; }
+      .st-actions .mbtn { min-height: 46px; font-size: 12.5px; }
+      .st-actions .mbtn[disabled] { opacity: 0.5; cursor: default; }
+      #stModal .modal-actions { grid-template-columns: 1fr; margin-top: 16px; }
+      #stModal .modal-actions .mbtn { min-height: 44px; }
+
+      .st-map { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(96, 122, 148, 0.14); }
+      .st-map[hidden] { display: none; }
+      .st-map-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #5c7184;
+      }
+      .st-map-head span { font-size: 10px; font-weight: 550; color: #93a5b3; }
+      .st-map-row {
+        display: grid;
+        grid-template-columns: 74px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .st-map-row > span { font-size: 11.5px; font-weight: 600; color: #4a6076; }
+      .st-map-row select {
+        width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: 11px;
+        border: 1px solid rgba(96, 122, 148, 0.18);
+        background: rgba(255, 255, 255, 0.9);
+        font-size: 12px;
+        color: #22303c;
+      }
+
       /* ---------- footer note ---------- */
       .foot-note {
         display: flex;
@@ -1407,6 +1800,8 @@
 
       @media (max-width: 1080px) {
         .bento { grid-template-columns: 1fr 1fr; }
+        /* 세로에서는 룸 카드가 다른 카드보다 커져 페이지가 밀리지 않도록 기기 목록만 안에서 스크롤 */
+        .st-devices { max-height: 132px; }
         .room { flex-direction: column; }
         .room-art {
           height: 150px;
@@ -1921,6 +2316,125 @@
         border-color: rgba(255, 255, 255, 0.18);
         color: #f4f9ff;
         box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9);
+      }
+
+      /* ---- SmartThings ---- */
+      .dark .room-icobtn {
+        background: rgba(30, 41, 59, 0.72);
+        border-color: rgba(255, 255, 255, 0.13);
+        color: #a8bacd;
+      }
+      .dark .room-count { color: #8b9eb3; }
+      @media (hover: hover) { .dark .room-icobtn:hover { background: rgba(51, 65, 85, 0.9); color: #f1f5f9; } }
+      .dark .st-devices { scrollbar-color: rgba(148, 178, 208, 0.28) transparent; }
+      .dark .st-devices::-webkit-scrollbar-thumb { background: rgba(148, 178, 208, 0.26); }
+      .dark .st-dev {
+        background-color: rgba(28, 39, 56, 0.58);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      .dark .st-dev-ico {
+        background: rgba(231, 183, 106, 0.16);
+        border-color: rgba(231, 183, 106, 0.26);
+        color: #e5bb75;
+      }
+      .dark .st-dev-ico.cool {
+        background: rgba(148, 178, 208, 0.14);
+        border-color: rgba(148, 178, 208, 0.22);
+        color: #a6bed6;
+      }
+      .dark .st-dev-name { color: #eaf2fb; }
+      .dark .st-dev-state { color: #8b9eb3; }
+      .dark .st-dev.is-on .st-dev-state { color: #e0b876; }
+      .dark .st-toggle {
+        background: rgba(30, 41, 59, 0.9);
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      .dark .st-toggle i { background: #cbd8e6; border-color: transparent; }
+      .dark .st-toggle.is-on {
+        background: linear-gradient(160deg, #e2b76c, #c4933f);
+        border-color: transparent;
+      }
+      .dark .st-toggle.is-on i { background: #f8fbff; }
+      .dark .st-level input[type="range"]::-webkit-slider-runnable-track {
+        background: linear-gradient(
+          90deg,
+          rgba(231, 183, 106, 0.92) var(--p),
+          rgba(148, 178, 208, 0.2) var(--p)
+        );
+      }
+      .dark .st-level input[type="range"]::-webkit-slider-thumb {
+        background: #e8eff8;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      .dark .st-level input[type="range"]::-moz-range-track { background: rgba(148, 178, 208, 0.2); }
+      .dark .st-level input[type="range"]::-moz-range-progress { background: rgba(231, 183, 106, 0.92); }
+      .dark .st-level input[type="range"]::-moz-range-thumb {
+        background: #e8eff8;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      .dark .st-level-val { color: #8b9eb3; }
+      .dark .st-empty {
+        background: rgba(28, 39, 56, 0.4);
+        border-color: rgba(255, 255, 255, 0.13);
+        color: #8b9eb3;
+      }
+      .dark .st-connect {
+        background: rgba(30, 41, 59, 0.72);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #c8d8e9;
+      }
+      @media (hover: hover) { .dark .st-connect:hover { background: rgba(51, 65, 85, 0.92); } }
+      .dark .st-connect-badge { background: rgba(148, 178, 208, 0.16); color: #a8bacd; }
+      .dark .st-connect.is-on .st-connect-badge { background: rgba(231, 183, 106, 0.18); color: #e5bb75; }
+      .dark .st-connect.is-err .st-connect-badge { background: rgba(231, 150, 110, 0.18); color: #f0b58f; }
+      .dark .st-badge {
+        background: rgba(148, 178, 208, 0.14);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #a8bacd;
+      }
+      .dark .st-badge i { background: #8496a8; }
+      .dark .st-badge.is-on {
+        background: rgba(231, 183, 106, 0.18);
+        border-color: rgba(231, 183, 106, 0.3);
+        color: #e5bb75;
+      }
+      .dark .st-badge.is-on i { background: #e5bb75; box-shadow: 0 0 0 3px rgba(231, 183, 106, 0.18); }
+      .dark .st-badge.is-err {
+        background: rgba(231, 150, 110, 0.16);
+        border-color: rgba(231, 150, 110, 0.26);
+        color: #f0b58f;
+      }
+      .dark .st-badge.is-err i { background: #e8967a; }
+      .dark .st-field-label { color: #a2b6c9; }
+      .dark .st-input-wrap input {
+        background: rgba(11, 18, 29, 0.88);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #e6eef8;
+      }
+      .dark .st-input-wrap input:focus {
+        border-color: rgba(156, 196, 232, 0.5);
+        box-shadow: 0 0 0 3px rgba(156, 196, 232, 0.14);
+      }
+      .dark .st-input-wrap input::placeholder { color: #7d90a5; }
+      .dark .st-eye { color: #8fa3b8; }
+      @media (hover: hover) { .dark .st-eye:hover { background: rgba(148, 178, 208, 0.14); color: #e6eef8; } }
+      .dark .st-links a { color: #9cc4e8; border-bottom-color: rgba(156, 196, 232, 0.3); }
+      @media (hover: hover) { .dark .st-links a:hover { color: #c3ddf4; border-bottom-color: rgba(195, 221, 244, 0.55); } }
+      .dark .st-note { color: #8b9eb3; }
+      .dark .st-alert {
+        background: rgba(196, 106, 68, 0.14);
+        border-color: rgba(231, 150, 110, 0.28);
+        color: #f0b58f;
+      }
+      .dark .st-map { border-top-color: rgba(255, 255, 255, 0.1); }
+      .dark .st-map-head { color: #b8cadd; }
+      .dark .st-map-head span { color: #8ea1b6; }
+      .dark .st-map-row > span { color: #c8d8e9; }
+      .dark .st-map-row select {
+        background: rgba(11, 18, 29, 0.88);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: #e6eef8;
       }
 
       /* ---- footer / theme note ---- */
@@ -2539,15 +3053,21 @@
             <path d="M4 10.6 12 4l8 6.6" /><path d="M6.4 9.4V19a1 1 0 0 0 1 1h9.2a1 1 0 0 0 1-1V9.4" />
           </svg>
         </a>
-        <button class="rail-btn" type="button" data-open="pcModal" aria-label="PC 켜기 확인" aria-haspopup="dialog">
+        <button class="rail-btn" id="railPcBtn" type="button" aria-label="PC 켜기 확인" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
             <path d="M12 3.6v7.6" /><path d="M7 6.6a7.2 7.2 0 1 0 10 0" />
           </svg>
         </button>
-        <button class="rail-btn" type="button" data-open="hueModal" aria-label="Hue 룸 조명 안내" aria-haspopup="dialog">
+        <button class="rail-btn" id="railHueBtn" type="button" aria-label="Hue 룸 조명 안내" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9.4 18h5.2" /><path d="M10.4 20.8h3.2" />
             <path d="M12 3.2a5.8 5.8 0 0 0-3.5 10.4c.7.6.9 1.4.9 2.4h5.2c0-1 .2-1.8.9-2.4A5.8 5.8 0 0 0 12 3.2Z" />
+          </svg>
+        </button>
+        <button class="rail-btn" id="railStBtn" type="button" aria-label="SmartThings 연결 설정" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22v-4.4" /><path d="M9 8V2.6" /><path d="M15 8V2.6" />
+            <path d="M18 8v3.4a6 6 0 0 1-12 0V8Z" />
           </svg>
         </button>
         <a class="rail-btn" href="https://app.notion.com/p/4302f57ecac78173a5d3c284d5328118" target="_blank" rel="noopener" aria-label="노션 공용 연락함">
@@ -2719,19 +3239,19 @@
                 <span class="badge" aria-hidden="true"><svg><use href="#ic-naver-mail"/></svg></span>
                 <span class="tile-label"><span class="name">네이버 메일</span><span class="sub">받은편지함</span></span>
               </a>
-              <button class="tile" type="button" data-open="pcModal" aria-haspopup="dialog">
+              <button class="tile" type="button" id="pcTile" aria-haspopup="dialog">
                 <span class="badge soft pc" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 4v7.2" /><path d="M7.4 6.9a7 7 0 1 0 9.2 0" /></svg>
                 </span>
-                <span class="tile-label"><span class="name">PC 켜기</span><span class="sub">헤이홈 플러그</span></span>
+                <span class="tile-label"><span class="name">PC 켜기</span><span class="sub" id="pcTileSub">헤이홈 플러그</span></span>
               </button>
-              <button class="tile" type="button" data-open="hueModal" aria-haspopup="dialog">
+              <button class="tile" type="button" id="hueTile" aria-haspopup="dialog">
                 <span class="badge soft hue" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9.6 18h4.8" /><path d="M10.6 20.6h2.8" /><path d="M12 3.4a5.6 5.6 0 0 0-3.4 10c.7.6.9 1.4.9 2.3h5c0-.9.2-1.7.9-2.3A5.6 5.6 0 0 0 12 3.4Z" />
                   </svg>
                 </span>
-                <span class="tile-label"><span class="name">Hue 조명</span><span class="sub">룸</span></span>
+                <span class="tile-label"><span class="name">Hue 조명</span><span class="sub" id="hueTileSub">룸</span></span>
               </button>
               <button class="tile" type="button" id="dimTile" aria-pressed="false">
                 <span class="badge soft dim" aria-hidden="true">
@@ -2776,8 +3296,20 @@
               <span class="focus-chip" id="focusChip"><i aria-hidden="true"></i><span id="focusChipText">포커스</span></span>
             </div>
             <div class="room-body">
-              <h2 class="card-title" id="roomTitle">룸 제어</h2>
-              <div class="room-items">
+              <div class="room-head">
+                <h2 class="card-title" id="roomTitle">룸 제어</h2>
+                <div class="room-tools">
+                  <span class="room-count" id="stCount" hidden>0대</span>
+                  <button class="room-icobtn" type="button" id="stRefreshBtn" title="상태 새로고침" aria-label="SmartThings 상태 새로고침" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3 15" /><path d="M3 19.5V15h4.5" />
+                      <path d="M3.5 12A8.5 8.5 0 0 1 18.1 6.1L21 9" /><path d="M21 4.5V9h-4.5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="st-devices" id="stDevices" hidden></div>
+              <div class="room-items" id="stLegacy">
               <div class="room-item">
                 <div class="room-row">
                   <span class="room-ico" aria-hidden="true">
@@ -2805,6 +3337,14 @@
                 <button class="room-btn solid" type="button" data-open="pcModal" aria-haspopup="dialog">확인하고 열기 <span class="chev" aria-hidden="true">›</span></button>
               </div>
               </div>
+              <button class="st-connect" type="button" id="stCardBtn" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22v-4.4" /><path d="M9 8V2.6" /><path d="M15 8V2.6" />
+                  <path d="M18 8v3.4a6 6 0 0 1-12 0V8Z" />
+                </svg>
+                <span class="st-connect-label">SmartThings</span>
+                <span class="st-connect-badge" id="stCardBadge">미연결</span>
+              </button>
             </div>
           </aside>
         </section>
@@ -2859,6 +3399,64 @@
         <div class="modal-actions">
           <button class="mbtn" type="button" data-close>닫기</button>
           <button class="mbtn primary" type="button" data-close>확인했어요, Hue 앱 열게요</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="stModal" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+      <div class="modal">
+        <div class="st-modal-head">
+          <h2 id="stTitle">SmartThings 연결</h2>
+          <span class="st-badge" id="stModalBadge"><i aria-hidden="true"></i>미연결</span>
+        </div>
+        <p class="lead">Personal Access Token을 넣으면 이 화면에서 바로 전원과 밝기를 제어해요. 토큰은 이 기기 브라우저에만 저장되고, 코드에는 들어가지 않아요.</p>
+
+        <form id="stForm" novalidate>
+          <label class="st-field">
+            <span class="st-field-label">Personal Access Token</span>
+            <span class="st-input-wrap">
+              <input id="stToken" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="토큰을 붙여 넣어 주세요" aria-label="SmartThings Personal Access Token" />
+              <button class="st-eye" type="button" id="stEye" aria-label="토큰 보기" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.4 12S6 5.8 12 5.8 21.6 12 21.6 12 18 18.2 12 18.2 2.4 12 2.4 12Z" /><circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </span>
+          </label>
+
+          <div class="st-links">
+            <a href="https://account.smartthings.com/tokens" target="_blank" rel="noopener">토큰 발급받기 · account.smartthings.com/tokens</a>
+          </div>
+          <p class="st-note">발급한 토큰은 24시간 동안만 유효해요. 만료되면 여기서 새 토큰으로 바꿔 주세요. 권한은 장치(L/devices)에 두면 돼요.</p>
+
+          <p class="st-alert" id="stAlert" role="status" aria-live="polite" hidden></p>
+
+          <div class="st-actions">
+            <button class="mbtn primary" type="submit" id="stConnectBtn">연결 및 기기 불러오기</button>
+            <button class="mbtn ghost" type="button" id="stDisconnectBtn">연결 해제(토큰 삭제)</button>
+          </div>
+        </form>
+
+        <div class="st-map" id="stMapBox" hidden>
+          <div class="st-map-head">빠른 실행 타일 연결 <span id="stMapCount"></span></div>
+          <label class="st-map-row"><span>PC 켜기</span><select id="stMapPc" aria-label="PC 켜기 타일에 연결할 기기"></select></label>
+          <label class="st-map-row"><span>룸 조명</span><select id="stMapLight" aria-label="룸 조명 타일에 연결할 기기"></select></label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="mbtn" type="button" data-close>닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="backdrop" id="stOffModal" role="dialog" aria-modal="true" aria-labelledby="stOffTitle" hidden>
+      <div class="modal">
+        <h2 id="stOffTitle">플러그를 끌까요?</h2>
+        <p class="lead" id="stOffLead">지금 켜져 있어요. 플러그를 끄면 PC 전원이 바로 끊겨요.</p>
+        <div class="warn">PC를 쓰는 중이라면 그대로 두세요. 끄기는 전원이 끊기는 것과 같아요.</div>
+        <div class="modal-actions">
+          <button class="mbtn" type="button" data-close>그대로 두기</button>
+          <button class="mbtn primary" type="button" id="stOffGo">끄기</button>
         </div>
       </div>
     </div>
@@ -3761,6 +4359,703 @@
         setWeatherIdle("날씨 확인 중");
         loadWeather();
         setInterval(loadWeather, 15 * 60 * 1000);
+
+        /* ---------------- SmartThings — PAT는 브라우저 localStorage에만 ---------------- */
+        var ST_KEY = "galaxy-tab-dashboard/smartthings/v1";
+        var ST_API = "https://api.smartthings.com/v1";
+        var ST_MAX = 24;
+        var ST_ICO_PLUG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-4.4"/><path d="M9 8V2.6"/><path d="M15 8V2.6"/><path d="M18 8v3.4a6 6 0 0 1-12 0V8Z"/></svg>';
+        var ST_ICO_BULB =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 18h4.8"/><path d="M10.6 20.6h2.8"/><path d="M12 3.4a5.6 5.6 0 0 0-3.4 10c.7.6.9 1.4.9 2.3h5c0-.9.2-1.7.9-2.3A5.6 5.6 0 0 0 12 3.4Z"/></svg>';
+        var ST_ICO_EYE =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 12S6 5.8 12 5.8 21.6 12 21.6 12 18 18.2 12 18.2 2.4 12 2.4 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        var ST_ICO_EYE_OFF =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.6 6 9.6 6a17 17 0 0 1-3.1 3.7"/><path d="M6.2 7.6A17 17 0 0 0 2.4 12S6 18 12 18a9.4 9.4 0 0 0 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+
+        var stState = stLoadState();
+        var stBusy = false;
+        var stPendingOff = null;
+
+        var stDevicesEl = document.getElementById("stDevices");
+        var stLegacyEl = document.getElementById("stLegacy");
+        var stCardBtn = document.getElementById("stCardBtn");
+        var stCardBadge = document.getElementById("stCardBadge");
+        var stRefreshBtn = document.getElementById("stRefreshBtn");
+        var stCount = document.getElementById("stCount");
+        var stRailBtn = document.getElementById("railStBtn");
+        var stModalBadge = document.getElementById("stModalBadge");
+        var stForm = document.getElementById("stForm");
+        var stTokenInput = document.getElementById("stToken");
+        var stEye = document.getElementById("stEye");
+        var stAlert = document.getElementById("stAlert");
+        var stConnectBtn = document.getElementById("stConnectBtn");
+        var stDisconnectBtn = document.getElementById("stDisconnectBtn");
+        var stMapBox = document.getElementById("stMapBox");
+        var stMapPc = document.getElementById("stMapPc");
+        var stMapLight = document.getElementById("stMapLight");
+        var stMapCount = document.getElementById("stMapCount");
+        var stOffModal = document.getElementById("stOffModal");
+        var stOffLead = document.getElementById("stOffLead");
+        var stOffGo = document.getElementById("stOffGo");
+        var pcTile = document.getElementById("pcTile");
+        var hueTile = document.getElementById("hueTile");
+        var pcTileSub = document.getElementById("pcTileSub");
+        var hueTileSub = document.getElementById("hueTileSub");
+        var railPcBtn = document.getElementById("railPcBtn");
+        var railHueBtn = document.getElementById("railHueBtn");
+
+        function stLoadState() {
+          var out = { token: "", devices: [], mapping: { pc: "", light: "" }, at: 0, err: 0 };
+          try {
+            var raw = window.localStorage.getItem(ST_KEY);
+            if (!raw) return out;
+            var o = JSON.parse(raw);
+            if (!o || typeof o !== "object") return out;
+            if (typeof o.token === "string") out.token = o.token.trim();
+            if (Array.isArray(o.devices)) {
+              out.devices = o.devices
+                .filter(function (d) { return d && typeof d.deviceId === "string" && typeof d.name === "string"; })
+                .map(function (d) {
+                  return {
+                    deviceId: d.deviceId,
+                    name: d.name,
+                    switch: d.switch === "on" ? "on" : "off",
+                    level: typeof d.level === "number" ? d.level : null,
+                    hasLevel: !!d.hasLevel
+                  };
+                });
+            }
+            if (o.mapping && typeof o.mapping === "object") {
+              out.mapping.pc = typeof o.mapping.pc === "string" ? o.mapping.pc : "";
+              out.mapping.light = typeof o.mapping.light === "string" ? o.mapping.light : "";
+            }
+            if (typeof o.at === "number") out.at = o.at;
+          } catch (e) {}
+          return out;
+        }
+
+        function stSaveState() {
+          try {
+            window.localStorage.setItem(
+              ST_KEY,
+              JSON.stringify({
+                token: stState.token,
+                devices: stState.devices,
+                mapping: stState.mapping,
+                at: stState.at
+              })
+            );
+          } catch (e) {}
+        }
+
+        function stApi(path, opts) {
+          opts = opts || {};
+          if (!window.fetch) return Promise.reject(new Error("no fetch"));
+          var headers = { Authorization: "Bearer " + stState.token };
+          if (opts.body) headers["Content-Type"] = "application/json";
+          return window
+            .fetch(ST_API + path, {
+              method: opts.method || "GET",
+              headers: headers,
+              body: opts.body || undefined,
+              cache: "no-store",
+              mode: "cors"
+            })
+            .then(function (res) {
+              if (!res.ok) {
+                var e = new Error("HTTP " + res.status);
+                e.status = res.status;
+                throw e;
+              }
+              if (res.status === 204) return {};
+              return res.json().then(
+                function (j) { return j; },
+                function () { return {}; }
+              );
+            });
+        }
+
+        function stErrorMessage(err) {
+          if (!err) return "알 수 없는 문제가 생겼어요.";
+          if (err.status === 401 || err.status === 403) {
+            return "토큰이 만료되었거나 권한(장치)이 없어요. 새 토큰을 넣어 주세요.";
+          }
+          if (err.status === 429) return "요청이 너무 잦았어요. 잠시 뒤 다시 시도해 주세요.";
+          if (err.status >= 500) return "SmartThings가 잠시 응답하지 않아요. 조금 뒤 다시 시도해 주세요.";
+          if (err.status) return "SmartThings가 요청을 거절했어요. (HTTP " + err.status + ")";
+          return "SmartThings에 닿지 못했어요. 인터넷 연결을 확인해 주세요.";
+        }
+
+        function stHasCap(dev, id) {
+          var caps = (dev && dev.capabilities) || [];
+          for (var i = 0; i < caps.length; i++) {
+            if (caps[i] && caps[i].id === id) return true;
+          }
+          return false;
+        }
+
+        function stReadStatus(deviceId) {
+          return stApi("/devices/" + encodeURIComponent(deviceId) + "/status").then(function (j) {
+            var main = (j && j.components && j.components.main) || {};
+            var sw = main.switch && main.switch.switch && main.switch.switch.value;
+            var lv = main.switchLevel && main.switchLevel.level && main.switchLevel.level.value;
+            return { switch: sw === "on" ? "on" : "off", level: typeof lv === "number" ? lv : null };
+          });
+        }
+
+        function stReadAll(list) {
+          var out = [];
+          var idx = 0;
+          function step() {
+            if (idx >= list.length) return Promise.resolve(out);
+            var dev = list[idx++];
+            return stReadStatus(dev.deviceId)
+              .then(
+                function (s) {
+                  dev.switch = s.switch;
+                  if (dev.hasLevel && typeof s.level === "number") dev.level = s.level;
+                },
+                function () {}
+              )
+              .then(function () {
+                out.push(dev);
+                return step();
+              });
+          }
+          return step();
+        }
+
+        function stSetBusy(on) {
+          if (stRefreshBtn) stRefreshBtn.classList.toggle("is-spin", !!on);
+          if (stConnectBtn) {
+            stConnectBtn.disabled = !!on;
+            stConnectBtn.textContent = on ? "기기 불러오는 중…" : "연결 및 기기 불러오기";
+          }
+        }
+
+        function stSync(opts) {
+          opts = opts || {};
+          if (!stState.token || stBusy) return Promise.resolve(false);
+          stBusy = true;
+          stSetBusy(true);
+          return stApi("/devices")
+            .then(function (j) {
+              var items = (j && j.items) || [];
+              var list = items
+                .filter(function (d) { return d && typeof d.deviceId === "string" && stHasCap(d, "switch"); })
+                .slice(0, ST_MAX)
+                .map(function (d) {
+                  var prev = stDeviceById(d.deviceId);
+                  return {
+                    deviceId: d.deviceId,
+                    name: String(d.label || d.name || "기기").slice(0, 32),
+                    hasLevel: stHasCap(d, "switchLevel"),
+                    switch: prev ? prev.switch : "off",
+                    level: prev && typeof prev.level === "number" ? prev.level : null
+                  };
+                });
+              return stReadAll(list).then(function (list2) {
+                stState.devices = list2;
+                stState.at = Date.now();
+                stState.err = 0;
+                stSaveState();
+                stBusy = false;
+                stSetBusy(false);
+                stRender();
+                return true;
+              });
+            })
+            .catch(function (err) {
+              stBusy = false;
+              stSetBusy(false);
+              if (err && (err.status === 401 || err.status === 403)) stState.err = err.status;
+              stRender();
+              if (!opts.silent) {
+                stShowAlert(stErrorMessage(err));
+                if (err && (err.status === 401 || err.status === 403)) openModal("stModal");
+              }
+              return false;
+            });
+        }
+
+        function stDeviceById(id) {
+          for (var i = 0; i < stState.devices.length; i++) {
+            if (stState.devices[i].deviceId === id) return stState.devices[i];
+          }
+          return null;
+        }
+
+        function stAutoPick(kind) {
+          var best = null;
+          for (var i = 0; i < stState.devices.length; i++) {
+            var d = stState.devices[i];
+            var n = d.name.toLowerCase();
+            if (kind === "pc") {
+              if (/조명|휴|hue|light|램프|lamp/.test(n)) continue;
+              if (/pc|플러그|헤이홈|heeyhome|heyhome|데스크톱|컴퓨터/.test(n) && !best) best = d;
+            } else {
+              if (/휴|hue|조명|light|램프|lamp/.test(n)) {
+                if (!best || (!best.hasLevel && d.hasLevel)) best = d;
+              }
+            }
+          }
+          return best;
+        }
+
+        function stMapped(kind) {
+          var id = stState.mapping[kind];
+          var d = id ? stDeviceById(id) : null;
+          return d || stAutoPick(kind);
+        }
+
+        function stStateText(d) {
+          if (d.switch !== "on") return "꺼짐";
+          return "켜짐";
+        }
+
+        function stBuildRow(d) {
+          var row = document.createElement("div");
+          row.className = "st-dev " + (d.switch === "on" ? "is-on" : "is-off");
+          row.setAttribute("data-device", d.deviceId);
+
+          var top = document.createElement("div");
+          top.className = "st-dev-row";
+
+          var ico = document.createElement("span");
+          ico.className = "st-dev-ico" + (d.hasLevel ? "" : " cool");
+          ico.setAttribute("aria-hidden", "true");
+          ico.innerHTML = d.hasLevel ? ST_ICO_BULB : ST_ICO_PLUG;
+
+          var main = document.createElement("span");
+          main.className = "st-dev-main";
+          var name = document.createElement("span");
+          name.className = "st-dev-name";
+          name.textContent = d.name;
+          name.title = d.name;
+          var state = document.createElement("span");
+          state.className = "st-dev-state";
+          state.textContent = stStateText(d);
+          main.appendChild(name);
+          main.appendChild(state);
+
+          var tog = document.createElement("button");
+          tog.type = "button";
+          tog.className = "st-toggle" + (d.switch === "on" ? " is-on" : "");
+          tog.setAttribute("role", "switch");
+          tog.setAttribute("aria-checked", d.switch === "on" ? "true" : "false");
+          tog.setAttribute("aria-label", d.name + " 전원 " + (d.switch === "on" ? "끄기" : "켜기"));
+          tog.innerHTML = "<i></i>";
+          tog.addEventListener("click", function (e) {
+            e.preventDefault();
+            stRequestPower(d.deviceId, d.switch !== "on");
+          });
+
+          top.appendChild(ico);
+          top.appendChild(main);
+          top.appendChild(tog);
+          row.appendChild(top);
+
+          if (d.hasLevel) {
+            var lv = document.createElement("div");
+            lv.className = "st-level";
+            var input = document.createElement("input");
+            input.type = "range";
+            input.min = "1";
+            input.max = "100";
+            input.step = "1";
+            var v = typeof d.level === "number" ? Math.max(1, Math.min(100, Math.round(d.level))) : 100;
+            input.value = String(v);
+            input.style.setProperty("--p", v + "%");
+            input.setAttribute("aria-label", d.name + " 밝기");
+            var val = document.createElement("span");
+            val.className = "st-level-val";
+            val.textContent = v + "%";
+            input.addEventListener("input", function () {
+              var n = Math.max(1, Math.min(100, parseInt(input.value, 10) || 1));
+              input.style.setProperty("--p", n + "%");
+              val.textContent = n + "%";
+            });
+            input.addEventListener("change", function () {
+              stSetLevel(d.deviceId, parseInt(input.value, 10) || 1);
+            });
+            lv.appendChild(input);
+            lv.appendChild(val);
+            row.appendChild(lv);
+          }
+          return row;
+        }
+
+        function stOrdered() {
+          var pc = stMapped("pc");
+          var lt = stMapped("light");
+          var first = [];
+          var rest = [];
+          stState.devices.forEach(function (d) {
+            var isPc = pc && d.deviceId === pc.deviceId;
+            var isLt = lt && d.deviceId === lt.deviceId;
+            if (isPc) first.unshift(d);
+            else if (isLt) first.push(d);
+            else rest.push(d);
+          });
+          return first.concat(rest);
+        }
+
+        function stPaintDevices() {
+          if (!stDevicesEl) return;
+          stDevicesEl.textContent = "";
+          if (!stState.devices.length) {
+            var empty = document.createElement("div");
+            empty.className = "st-empty";
+            empty.textContent = "켜고 끌 수 있는 기기를 찾지 못했어요. SmartThings 앱에서 기기가 보이는지 확인해 주세요.";
+            stDevicesEl.appendChild(empty);
+            stDevicesEl.classList.remove("is-scroll");
+            return;
+          }
+          stOrdered().forEach(function (d) {
+            stDevicesEl.appendChild(stBuildRow(d));
+          });
+          window.requestAnimationFrame(function () {
+            if (!stDevicesEl) return;
+            stDevicesEl.classList.toggle("is-scroll", stDevicesEl.scrollHeight > stDevicesEl.clientHeight + 2);
+          });
+        }
+
+        function stPaintTiles() {
+          var conn = !!stState.token && !stState.err;
+          var pc = stMapped("pc");
+          var lt = stMapped("light");
+          if (pcTile) {
+            pcTile.classList.toggle("is-on", conn && !!pc && pc.switch === "on");
+            pcTile.setAttribute("aria-label", conn && pc ? "PC 플러그 " + (pc.switch === "on" ? "끄기" : "켜기") : "PC 켜기 확인");
+          }
+          if (pcTileSub) {
+            pcTileSub.textContent = conn && pc ? (pc.switch === "on" ? "켜짐 · " + pc.name : "꺼짐 · " + pc.name) : "헤이홈 플러그";
+          }
+          if (hueTile) {
+            hueTile.classList.toggle("is-on", conn && !!lt && lt.switch === "on");
+            hueTile.setAttribute("aria-label", conn && lt ? "룸 조명 " + (lt.switch === "on" ? "끄기" : "켜기") : "Hue 룸 조명 안내");
+          }
+          if (hueTileSub) {
+            hueTileSub.textContent = conn && lt ? (lt.switch === "on" ? "켜짐 · " + lt.name : "꺼짐 · " + lt.name) : "룸";
+          }
+          if (railPcBtn) {
+            railPcBtn.setAttribute("aria-label", conn && pc ? "PC 플러그 " + (pc.switch === "on" ? "끄기" : "켜기") : "PC 켜기 확인");
+          }
+          if (railHueBtn) {
+            railHueBtn.setAttribute("aria-label", conn && lt ? "룸 조명 " + (lt.switch === "on" ? "끄기" : "켜기") : "Hue 룸 조명 안내");
+          }
+        }
+
+        function stFillSelect(sel, current) {
+          if (!sel) return;
+          sel.textContent = "";
+          var auto = document.createElement("option");
+          auto.value = "";
+          auto.textContent = "자동 (이름으로 찾기)";
+          sel.appendChild(auto);
+          stState.devices.forEach(function (d) {
+            var o = document.createElement("option");
+            o.value = d.deviceId;
+            o.textContent = d.name + (d.hasLevel ? " · 밝기" : "");
+            sel.appendChild(o);
+          });
+          sel.value = current || "";
+          if (sel.value !== (current || "")) sel.value = "";
+        }
+
+        function stStamp(ts) {
+          if (!ts) return "아직 동기화 전";
+          var d = new Date(ts);
+          var hh = d.getHours();
+          var mm = d.getMinutes();
+          return (hh < 12 ? "오전 " : "오후 ") + (hh % 12 || 12) + ":" + (mm < 10 ? "0" + mm : mm) + " 동기화";
+        }
+
+        function stPaintModal() {
+          var hasToken = !!stState.token;
+          var connected = hasToken && !stState.err;
+          if (stModalBadge) {
+            stModalBadge.className = "st-badge" + (connected ? " is-on" : hasToken && stState.err ? " is-err" : "");
+            stModalBadge.innerHTML =
+              '<i aria-hidden="true"></i>' + (connected ? "연결됨" : hasToken && stState.err ? "다시 연결" : "미연결");
+          }
+          if (stTokenInput) {
+            stTokenInput.placeholder = hasToken
+              ? "저장된 토큰을 쓰고 있어요 · 바꾸려면 새로 붙여넣기"
+              : "토큰을 붙여 넣어 주세요";
+          }
+          if (stDisconnectBtn) stDisconnectBtn.disabled = !hasToken;
+          if (stMapBox) stMapBox.hidden = !connected;
+          if (connected) {
+            if (stMapCount) stMapCount.textContent = stState.devices.length + "대 · " + stStamp(stState.at);
+            stFillSelect(stMapPc, stState.mapping.pc);
+            stFillSelect(stMapLight, stState.mapping.light);
+          }
+        }
+
+        function stRender() {
+          var hasToken = !!stState.token;
+          var connected = hasToken && !stState.err;
+          var n = stState.devices.length;
+          if (stCardBadge) stCardBadge.textContent = connected ? "연결됨" : hasToken ? "다시 연결" : "미연결";
+          if (stCardBtn) {
+            stCardBtn.classList.toggle("is-on", connected);
+            stCardBtn.classList.toggle("is-err", hasToken && !!stState.err);
+            var al = connected
+              ? "SmartThings 연결됨 · 기기 " + n + "대 · 눌러서 설정"
+              : hasToken
+              ? "SmartThings 다시 연결 · 눌러서 설정"
+              : "SmartThings 연결 설정";
+            stCardBtn.setAttribute("aria-label", al);
+            stCardBtn.title = al;
+          }
+          if (stRefreshBtn) stRefreshBtn.hidden = !connected;
+          if (stCount) {
+            stCount.textContent = n + "대";
+            stCount.hidden = !connected || !n;
+          }
+          if (stLegacyEl) stLegacyEl.hidden = connected;
+          if (stDevicesEl) {
+            stDevicesEl.hidden = !connected;
+            if (connected) stPaintDevices();
+          }
+          stPaintTiles();
+          stPaintModal();
+        }
+
+        function stShowAlert(msg) {
+          if (!stAlert) return;
+          stAlert.textContent = msg || "";
+          stAlert.hidden = !msg;
+        }
+
+        function stOpenModal() {
+          stPaintModal();
+          stShowAlert(stState.err ? stErrorMessage({ status: stState.err }) : "");
+          openModal("stModal");
+          if (!stState.token) window.setTimeout(function () { stTokenInput.focus(); }, 60);
+        }
+
+        function stSendSwitch(d, wantOn) {
+          if (!d) return Promise.resolve();
+          if (!stState.token) {
+            stOpenModal();
+            return Promise.resolve();
+          }
+          var before = d.switch;
+          d.switch = wantOn ? "on" : "off";
+          stSaveState();
+          stRender();
+          return stApi("/devices/" + encodeURIComponent(d.deviceId) + "/commands", {
+            method: "POST",
+            body: JSON.stringify({
+              commands: [
+                { component: "main", capability: "switch", command: wantOn ? "on" : "off", arguments: [] }
+              ]
+            })
+          })
+            .then(function () {
+              window.setTimeout(function () { stRefreshDevice(d.deviceId); }, 800);
+            })
+            .catch(function (err) {
+              d.switch = before;
+              var auth = err && (err.status === 401 || err.status === 403);
+              if (auth) stState.err = err.status;
+              stSaveState();
+              stRender();
+              stShowAlert(stErrorMessage(err));
+              openModal("stModal");
+            });
+        }
+
+        function stRefreshDevice(deviceId) {
+          var d = stDeviceById(deviceId);
+          if (!d || !stState.token) return;
+          stReadStatus(deviceId).then(function (s) {
+            d.switch = s.switch;
+            if (d.hasLevel && typeof s.level === "number") d.level = s.level;
+            stState.at = Date.now();
+            stSaveState();
+            stRender();
+          }, function () {});
+        }
+
+        function stSetLevel(deviceId, value) {
+          var d = stDeviceById(deviceId);
+          if (!d || !stState.token) return Promise.resolve();
+          var lv = Math.max(1, Math.min(100, Math.round(value)));
+          d.level = lv;
+          stSaveState();
+          stRender();
+          return stApi("/devices/" + encodeURIComponent(deviceId) + "/commands", {
+            method: "POST",
+            body: JSON.stringify({
+              commands: [
+                { component: "main", capability: "switchLevel", command: "setLevel", arguments: [Number(lv)] }
+              ]
+            })
+          })
+            .then(function () {
+              window.setTimeout(function () { stRefreshDevice(deviceId); }, 800);
+            })
+            .catch(function (err) {
+              stShowAlert(stErrorMessage(err));
+              openModal("stModal");
+            });
+        }
+
+        function stRequestPower(deviceId, wantOn) {
+          var d = stDeviceById(deviceId);
+          if (!d) return;
+          if (!wantOn) {
+            var pc = stMapped("pc");
+            if (pc && pc.deviceId === deviceId) {
+              stPendingOff = deviceId;
+              if (stOffLead) {
+                stOffLead.textContent =
+                  "′" + d.name + "′이 지금 켜져 있어요. 플러그를 끄면 PC 전원이 바로 끊겨요.";
+              }
+              openModal("stOffModal");
+              return;
+            }
+          }
+          stSendSwitch(d, wantOn);
+        }
+
+        /* ---- events ---- */
+        if (stCardBtn) stCardBtn.addEventListener("click", stOpenModal);
+        if (stRailBtn) stRailBtn.addEventListener("click", stOpenModal);
+        if (stRefreshBtn) {
+          stRefreshBtn.addEventListener("click", function () {
+            stShowAlert("");
+            stSync({ silent: false });
+          });
+        }
+
+        if (stForm) {
+          stForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var t = (stTokenInput.value || "").trim();
+            if (t) {
+              if (t !== stState.token) {
+                stState.devices = [];
+                stState.mapping = { pc: "", light: "" };
+              }
+              stState.token = t;
+              stState.err = 0;
+            } else if (!stState.token) {
+              stShowAlert("Personal Access Token을 먼저 넣어 주세요.");
+              stTokenInput.focus();
+              return;
+            }
+            stSaveState();
+            stShowAlert("");
+            stSetBusy(true);
+            stSync({ silent: false }).then(function (ok) {
+              if (ok) {
+                stTokenInput.value = "";
+                stTokenInput.type = "password";
+                if (stEye) {
+                  stEye.innerHTML = ST_ICO_EYE;
+                  stEye.setAttribute("aria-pressed", "false");
+                  stEye.setAttribute("aria-label", "토큰 보기");
+                }
+              }
+              stPaintModal();
+            });
+          });
+        }
+
+        if (stEye) {
+          stEye.addEventListener("click", function () {
+            var show = stTokenInput.type === "password";
+            stTokenInput.type = show ? "text" : "password";
+            stEye.innerHTML = show ? ST_ICO_EYE_OFF : ST_ICO_EYE;
+            stEye.setAttribute("aria-pressed", show ? "true" : "false");
+            stEye.setAttribute("aria-label", show ? "토큰 가리기" : "토큰 보기");
+            stTokenInput.focus();
+          });
+        }
+
+        if (stDisconnectBtn) {
+          stDisconnectBtn.addEventListener("click", function () {
+            stState = { token: "", devices: [], mapping: { pc: "", light: "" }, at: 0, err: 0 };
+            try { window.localStorage.removeItem(ST_KEY); } catch (e) {}
+            if (stTokenInput) {
+              stTokenInput.value = "";
+              stTokenInput.type = "password";
+            }
+            if (stEye) {
+              stEye.innerHTML = ST_ICO_EYE;
+              stEye.setAttribute("aria-pressed", "false");
+            }
+            stShowAlert("");
+            stRender();
+          });
+        }
+
+        if (stMapPc) {
+          stMapPc.addEventListener("change", function () {
+            stState.mapping.pc = stMapPc.value;
+            stSaveState();
+            stPaintTiles();
+          });
+        }
+        if (stMapLight) {
+          stMapLight.addEventListener("change", function () {
+            stState.mapping.light = stMapLight.value;
+            stSaveState();
+            stPaintTiles();
+          });
+        }
+
+        function stPcAction() {
+          if (!stState.token) { openModal("pcModal"); return; }
+          if (stState.err) { stOpenModal(); return; }
+          var d = stMapped("pc");
+          if (!d) { openModal("pcModal"); return; }
+          stRequestPower(d.deviceId, d.switch !== "on");
+        }
+
+        function stHueAction() {
+          if (!stState.token) { openModal("hueModal"); return; }
+          if (stState.err) { stOpenModal(); return; }
+          var d = stMapped("light");
+          if (!d) { openModal("hueModal"); return; }
+          stSendSwitch(d, d.switch !== "on");
+        }
+
+        if (pcTile) pcTile.addEventListener("click", stPcAction);
+        if (railPcBtn) railPcBtn.addEventListener("click", stPcAction);
+        if (hueTile) hueTile.addEventListener("click", stHueAction);
+        if (railHueBtn) railHueBtn.addEventListener("click", stHueAction);
+
+        if (stOffGo) {
+          stOffGo.addEventListener("click", function () {
+            var id = stPendingOff;
+            stPendingOff = null;
+            closeModal(stOffModal);
+            var d = id ? stDeviceById(id) : null;
+            if (d) stSendSwitch(d, false);
+          });
+        }
+
+        /* ---- init ---- */
+        stRender();
+        if (stState.token) {
+          stSync({ silent: true });
+        }
+        window.setInterval(function () {
+          if (!stState.token || stBusy || document.hidden) return;
+          if (Date.now() - stState.at < 45000) return;
+          stSync({ silent: true });
+        }, 60000);
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && stState.token && !stBusy && Date.now() - stState.at > 45000) {
+            stSync({ silent: true });
+          }
+        });
 
         /* ---------------- burn-in guard ---------------- */
         var reduce = false;
