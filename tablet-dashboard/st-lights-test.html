@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>ST lights mock harness (temporary)</title>
+<style>
+  body { font: 12px/1.6 ui-monospace, Menlo, monospace; padding: 14px; white-space: pre-wrap; }
+  iframe { display: block; margin-top: 12px; border: 1px solid #ccc; }
+  .ok { color: #1a7f37; } .bad { color: #b42318; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="log">running…</div>
+<pre id="out"></pre>
+<script>
+var KEY = "galaxy-tab-dashboard/smartthings/v1";
+var lines = [];
+function say(s) { lines.push(s); document.getElementById("log").textContent = lines.join("\n"); }
+
+/* iframe 안에서 window.fetch 를 대체한다 (index.html 앞에 주입) */
+function mockFactory(cfg) {
+  var errs = [];
+  window.__errs = errs;
+  window.addEventListener("error", function (e) { errs.push("error: " + (e && e.message)); });
+  window.addEventListener("unhandledrejection", function (e) {
+    errs.push("rejection: " + (e && e.reason && e.reason.message ? e.reason.message : e && e.reason));
+  });
+  var origErr = console.error;
+  console.error = function () {
+    errs.push("console.error: " + Array.prototype.join.call(arguments, " "));
+    origErr.apply(console, arguments);
+  };
+
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  var state = {};
+  var ignore = {};
+  cfg.devices.forEach(function (d) {
+    state[d.id] = d.on ? "on" : "off";
+    if (d.ignore) ignore[d.id] = true;
+  });
+  var log = { commands: [], status: {}, maxPostConcurrent: 0, posts: 0, other: [] };
+  window.__mock = log;
+  window.__state = state;
+
+  function ok(body) {
+    return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  window.fetch = function (url, opts) {
+    url = String(url);
+    opts = opts || {};
+    if (url.indexOf("https://api.smartthings.com/v1/devices") === 0) {
+      if (/\/status$/.test(url)) {
+        var sid = decodeURIComponent(url.replace(/.*\/devices\//, "").replace(/\/status.*/, ""));
+        log.status[sid] = (log.status[sid] || 0) + 1;
+        var on = state[sid] === "on";
+        var dev = cfg.devices.filter(function (d) { return d.id === sid; })[0] || {};
+        return wait(cfg.statusDelay || 30).then(function () {
+          return ok({
+            components: { main: {
+              switch: { switch: { value: on ? "on" : "off" } },
+              switchLevel: { level: { value: dev.level || 60 } }
+            } }
+          });
+        });
+      }
+      return wait(cfg.listDelay || 20).then(function () {
+        return ok({
+          items: cfg.devices.map(function (d) {
+            var caps = [{ id: "switch" }];
+            if (d.level) caps.push({ id: "switchLevel" });
+            return { deviceId: d.id, label: d.name, components: [{ id: "main", capabilities: caps }] };
+          })
+        });
+      });
+    }
+    var m = /^https:\/\/api\.smartthings\.com\/v1\/devices\/([^/]+)\/commands$/.exec(url);
+    if (m && opts.method === "POST") {
+      var id = decodeURIComponent(m[1]);
+      var body = JSON.parse(opts.body || "{}");
+      var cmd = (body.commands && body.commands[0]) || {};
+      log.posts++;
+      log.commands.push({ id: id, command: cmd.command, at: performance.now() });
+      return wait(cfg.cmdDelay || 40).then(function () {
+        if (!ignore[id]) state[id] = cmd.command;
+        return ok({});
+      });
+    }
+    log.other.push(url);
+    if (origFetch) return origFetch(url, opts);
+    return Promise.reject(new Error("no fetch for " + url));
+  };
+}
+
+var SRC = null;
+function getSource() {
+  if (SRC) return Promise.resolve(SRC);
+  return fetch("index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) { SRC = t; return t; });
+}
+
+function seed(mapping) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ token: "mock-token", devices: [], mapping: mapping, at: 0 }));
+  } catch (e) {}
+}
+
+function frameFor(cfg) {
+  return getSource().then(function (text) {
+    var inject = "<script>(" + mockFactory.toString() + ")(" + JSON.stringify(cfg) + ");<" + "/script>";
+    var html = text.replace("<head>", "<head>" + inject);
+    var f = document.createElement("iframe");
+    f.style.width = "1500px";
+    f.style.height = "950px";
+    document.body.appendChild(f);
+    f.srcdoc = html;
+    return new Promise(function (resolve) {
+      var t0 = performance.now();
+      var iv = setInterval(function () {
+        var d = f.contentDocument, w = f.contentWindow;
+        var rows = d ? d.querySelectorAll("#stDevices .st-dev").length : 0;
+        var ready = rows >= cfg.devices.length;
+        if (ready || performance.now() - t0 > 20000) {
+          clearInterval(iv);
+          setTimeout(function () { resolve({ f: f, d: d, w: w }); }, 250);
+        }
+      }, 100);
+    });
+  });
+}
+
+function text(d, sel) { var el = d.querySelector(sel); return el ? el.textContent.trim() : null; }
+function names(d) { return [].slice.call(d.querySelectorAll("#stDevices .st-dev-name")).map(function (el) { return el.textContent; }); }
+function tileOn(d) { var t = d.getElementById("hueTile"); return !!(t && t.classList.contains("is-on")); }
+
+function waitFor(fn, ms) {
+  var t0 = performance.now();
+  return new Promise(function (resolve) {
+    var iv = setInterval(function () {
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v || performance.now() - t0 > ms) { clearInterval(iv); resolve(v); }
+    }, 60);
+  });
+}
+
+function click(d, el) {
+  var e = d.createEvent("MouseEvents");
+  e.initEvent("click", true, true);
+  el.dispatchEvent(e);
+}
+
+var FAILS = [];
+function check(label, got, want) {
+  var pass = JSON.stringify(got) === JSON.stringify(want);
+  if (!pass) FAILS.push(label + " — got " + JSON.stringify(got) + " / want " + JSON.stringify(want));
+  say((pass ? "  ok   " : "  FAIL ") + label + " → " + JSON.stringify(got));
+  return pass;
+}
+
+var BASE = [
+  { id: "pc-1", name: "PC 헤이홈 플러그" },
+  { id: "light-1", name: "거실 조명", level: 70, on: true },
+  { id: "light-2", name: "침실 스탠드", level: 40 },
+  { id: "light-3", name: "주방 조명", level: 55 },
+  { id: "light-4", name: "무드등", level: 30 },
+  { id: "plug-2", name: "모니터 플러그" },
+  { id: "plug-3", name: "선풍기", on: true },
+  { id: "plug-4", name: "충전기" },
+  { id: "plug-5", name: "가습기" },
+  { id: "plug-6", name: "공기청정기" }
+];
+
+/* ---------- A. 예전 단일 매핑 마이그레이션 ---------- */
+function scenarioA() {
+  say("\n[A] 예전 mapping.light(단일) 마이그레이션");
+  seed({ pc: "pc-1", light: "light-2" });
+  var devs = JSON.parse(JSON.stringify(BASE));
+  return frameFor({ devices: devs }).then(function (ctx) {
+    var d = ctx.d, w = ctx.w;
+    var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    check("저장된 mapping.light 유지", saved.mapping && saved.mapping.light, "light-2");
+    click(d, d.getElementById("stCardBtn"));
+    var items = d.querySelectorAll("#stLightsList .st-lights-item");
+    check("체크리스트 항목 수", items.length, devs.length);
+    var checked = [].slice.call(items).filter(function (r) { return r.querySelector(".st-lights-box").checked; })
+      .map(function (r) { return r.getAttribute("data-device"); });
+    check("체크된 조명", checked, ["light-2"]);
+    check("자동 체크 해제", d.getElementById("stLightsAutoBox").checked, false);
+    check("룸 카드 순서 [0]", names(d)[0], "PC 헤이홈 플러그");
+    check("룸 카드 순서 [1]", names(d)[1], "침실 스탠드");
+    check("타일 표기(1개)", text(d, "#hueTileSub"), "꺼짐 · 침실 스탠드");
+    var before = w.__mock.posts;
+    click(d, d.getElementById("hueTile"));
+    return waitFor(function () { return w.__mock.status["light-2"]; }, 4000).then(function () {
+      check("POST 1건", w.__mock.posts - before, 1);
+      return waitFor(function () { return stateText(ctx, "켜짐 · 침실 스탠드"); }, 4000);
+    }).then(function (v) {
+      check("켜짐 반영", v, true);
+      check("타일 is-on", tileOn(d), true);
+      check("에러 없음", w.__errs, []);
+      ctx.f.remove();
+    });
+  });
+}
+
+function stateText(ctx, want) {
+  return text(ctx.d, "#hueTileSub") === want;
+}
+
+/* ---------- B. 다중 선택 · 동시 제어 · 일부 표기 ---------- */
+function scenarioB() {
+  say("\n[B] 조명 3개 동시 제어");
+  seed({ pc: "pc-1", light: "light-1", lights: ["light-1", "light-2", "light-3"] });
+  var devs = JSON.parse(JSON.stringify(BASE));
+  return frameFor({ devices: devs }).then(function (ctx) {
+    var d = ctx.d, w = ctx.w;
+    check("일부 켜짐 표기", text(d, "#hueTileSub"), "일부 켜짐 · 1/3");
+    check("is-on(일부)", tileOn(d), true);
+    check("룸 카드 상단 3개", names(d).slice(0, 4), ["PC 헤이홈 플러그", "거실 조명", "침실 스탠드", "주방 조명"]);
+    var rest = names(d).slice(4);
+    var want = devs.filter(function (x) { return !/^(pc-1|light-1|light-2|light-3)$/.test(x.id); }).map(function (x) { return x.name; })
+      .sort(function (a, b) { return a.localeCompare(b, "ko"); });
+    check("나머지는 이름순", rest, want);
+
+    var before = w.__mock.posts;
+    click(d, d.getElementById("hueTile"));
+    return waitFor(function () { return w.__mock.posts - before >= 2; }, 4000).then(function () {
+      var cmds = w.__mock.commands.slice();
+      check("동시 ON — 꺼져 있던 2개만", cmds.map(function (c) { return c.id + ":" + c.command; }), ["light-2:on", "light-3:on"]);
+      var t = cmds.map(function (c) { return c.at; });
+      check("병렬 전송(간격 < 15ms)", Math.max.apply(null, t) - Math.min.apply(null, t) < 15, true);
+      return waitFor(function () { return text(d, "#hueTileSub") === "켜짐 · 3개 조명"; }, 4000);
+    }).then(function (v) {
+      check("모두 켜짐 표기", v, true);
+      var st = w.__state;
+      check("상태 재조회 후 3개 ON", [st["light-1"], st["light-2"], st["light-3"]], ["on", "on", "on"]);
+
+      var b2 = w.__mock.posts;
+      click(d, d.getElementById("railHueBtn"));
+      return waitFor(function () { return w.__mock.posts - b2 >= 3; }, 4000).then(function () {
+        var cmds2 = w.__mock.commands.slice(-3);
+        check("모두 OFF 3건", cmds2.map(function (c) { return c.id + ":" + c.command; }).sort(), ["light-1:off", "light-2:off", "light-3:off"]);
+        return waitFor(function () { return text(d, "#hueTileSub") === "꺼짐 · 3개 조명"; }, 4000);
+      });
+    }).then(function (v2) {
+      check("모두 꺼짐 표기", v2, true);
+      check("is-on 해제", tileOn(d), false);
+      check("에러 없음", w.__errs, []);
+      ctx.f.remove();
+    });
+  });
+}
+
+/* ---------- C. 체크리스트 조작 · 자동 복귀 ---------- */
+function scenarioC() {
+  say("\n[C] 체크리스트로 직접 고르기 / 자동 복귀");
+  seed({ pc: "pc-1" });
+  var devs = JSON.parse(JSON.stringify(BASE));
+  return frameFor({ devices: devs }).then(function (ctx) {
+    var d = ctx.d, w = ctx.w;
+    click(d, d.getElementById("stCardBtn"));
+    check("처음엔 자동", d.getElementById("stLightsAutoBox").checked, true);
+    check("자동 모드 타일(자동 선택)", text(d, "#hueTileSub"), "켜짐 · 거실 조명");
+
+    var box4 = d.querySelector('#stLightsList .st-lights-item[data-device="light-4"] .st-lights-box');
+    var box1 = d.querySelector('#stLightsList .st-lights-item[data-device="light-1"] .st-lights-box');
+    box4.click();
+    box1.click();
+
+    var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    check("저장된 lights", saved.mapping.lights, ["light-4", "light-1"]);
+    check("하위 호환 light", saved.mapping.light, "light-4");
+    check("자동 해제", d.getElementById("stLightsAutoBox").checked, false);
+    check("힌트 문구", d.getElementById("stLightsHint").textContent.indexOf("2개") >= 0, true);
+    check("일부 켜짐 1/2", text(d, "#hueTileSub"), "일부 켜짐 · 1/2");
+    check("상단 정렬", names(d).slice(0, 3), ["PC 헤이홈 플러그", "거실 조명", "무드등"]);
+
+    d.getElementById("stLightsAutoBox").click();
+    var saved2 = JSON.parse(localStorage.getItem(KEY) || "{}");
+    check("자동 복귀 — lights 비움", saved2.mapping.lights, []);
+    check("자동 다시 체크", d.getElementById("stLightsAutoBox").checked, true);
+    check("자동 모드 타일 복원", text(d, "#hueTileSub"), "켜짐 · 거실 조명");
+    check("에러 없음", w.__errs, []);
+    ctx.f.remove();
+    return true;
+  });
+}
+
+/* ---------- D. PWA 자원 ---------- */
+function scenarioD() {
+  say("\n[D] PWA manifest·아이콘 링크");
+  return getSource().then(function (text) {
+    check("manifest 링크", /<link rel="manifest" href="\.\/manifest\.webmanifest" \/>/.test(text), true);
+    check("mobile-web-app-capable", text.indexOf('name="mobile-web-app-capable" content="yes"') > 0, true);
+    check("apple-mobile-web-app-capable", text.indexOf('name="apple-mobile-web-app-capable" content="yes"') > 0, true);
+    check("apple-touch-icon", text.indexOf('rel="apple-touch-icon"') > 0, true);
+    check("icon.svg 링크", text.indexOf('href="./icon.svg"') > 0, true);
+    check("서비스 워커 등록 코드", text.indexOf("navigator.serviceWorker.register(\"./sw.js\"") > 0, true);
+    return fetch("manifest.webmanifest", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (m) {
+      check("manifest name", m.name, "갤럭시탭 전용 대시보드");
+      check("manifest short_name", m.short_name, "대시보드");
+      check("start_url", m.start_url, "./");
+      check("scope", m.scope, "./");
+      check("display", m.display, "standalone");
+      check("orientation", m.orientation, "any");
+      check("background_color", m.background_color, "#0f1724");
+      check("theme_color", m.theme_color, "#0f1724");
+      check("icon 192", m.icons.some(function (i) { return i.sizes === "192x192"; }), true);
+      check("icon 512", m.icons.some(function (i) { return i.sizes === "512x512"; }), true);
+      return Promise.all(["./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon.svg", "./sw.js"].map(function (p) {
+        return fetch(p, { cache: "no-store" }).then(function (r) { return r.status + " " + r.headers.get("content-type"); });
+      }));
+    }).then(function (res) {
+      say("  자원 응답: " + JSON.stringify(res));
+      check("자원 전부 200", res.map(function (x) { return x.split(" ")[0]; }), ["200", "200", "200", "200", "200"]);
+      check("PNG 타입", res[0].indexOf("image/png") > 0 && res[1].indexOf("image/png") > 0 && res[2].indexOf("image/png") > 0, true);
+      check("SVG 타입", res[3].indexOf("image/svg+xml") > 0, true);
+    });
+  });
+}
+
+var RESULT = { pass: null };
+scenarioD()
+  .then(scenarioA)
+  .then(scenarioB)
+  .then(scenarioC)
+  .then(function () {
+    RESULT.pass = FAILS.length === 0;
+    RESULT.fails = FAILS;
+    window.__RESULT = RESULT;
+    say("\n" + (RESULT.pass ? "PASS — 전부 통과" : "FAIL — " + FAILS.length + "건"));
+  })
+  .catch(function (e) {
+    RESULT.pass = false;
+    RESULT.error = String((e && e.stack) || e);
+    window.__RESULT = RESULT;
+    say("\nERROR " + e);
+  });
+</script>
+</body>
+</html>
