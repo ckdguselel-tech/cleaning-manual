@@ -4420,6 +4420,8 @@
                   return {
                     deviceId: d.deviceId,
                     name: d.name,
+                    componentId:
+                      typeof d.componentId === "string" && d.componentId ? d.componentId : "main",
                     switch: d.switch === "on" ? "on" : "off",
                     level: typeof d.level === "number" ? d.level : null,
                     hasLevel: !!d.hasLevel
@@ -4488,16 +4490,52 @@
         }
 
         function stHasCap(dev, id) {
-          var caps = (dev && dev.capabilities) || [];
-          for (var i = 0; i < caps.length; i++) {
-            if (caps[i] && caps[i].id === id) return true;
+          if (!dev || !id) return false;
+          var comps = dev.components;
+          if (comps && comps.length) {
+            for (var i = 0; i < comps.length; i++) {
+              var caps = (comps[i] && comps[i].capabilities) || [];
+              for (var k = 0; k < caps.length; k++) {
+                if (caps[k] && caps[k].id === id) return true;
+              }
+            }
+          }
+          var flat = dev.capabilities || [];
+          for (var j = 0; j < flat.length; j++) {
+            if (flat[j] && flat[j].id === id) return true;
           }
           return false;
         }
 
-        function stReadStatus(deviceId) {
+        function stCapComponentId(dev, id) {
+          var comps = (dev && dev.components) || [];
+          for (var i = 0; i < comps.length; i++) {
+            var c = comps[i];
+            if (!c) continue;
+            var caps = c.capabilities || [];
+            for (var k = 0; k < caps.length; k++) {
+              if (caps[k] && caps[k].id === id) {
+                return typeof c.id === "string" && c.id ? c.id : "main";
+              }
+            }
+          }
+          return "main";
+        }
+
+        function stReadStatus(deviceId, componentId) {
+          var compId = componentId || "main";
           return stApi("/devices/" + encodeURIComponent(deviceId) + "/status").then(function (j) {
-            var main = (j && j.components && j.components.main) || {};
+            var comps = (j && j.components) || {};
+            var main = comps[compId] || comps.main || null;
+            if (!main) {
+              for (var k in comps) {
+                if (comps[k] && (comps[k].switch || comps[k].switchLevel)) {
+                  main = comps[k];
+                  break;
+                }
+              }
+            }
+            main = main || {};
             var sw = main.switch && main.switch.switch && main.switch.switch.value;
             var lv = main.switchLevel && main.switchLevel.level && main.switchLevel.level.value;
             return { switch: sw === "on" ? "on" : "off", level: typeof lv === "number" ? lv : null };
@@ -4510,7 +4548,7 @@
           function step() {
             if (idx >= list.length) return Promise.resolve(out);
             var dev = list[idx++];
-            return stReadStatus(dev.deviceId)
+            return stReadStatus(dev.deviceId, dev.componentId)
               .then(
                 function (s) {
                   dev.switch = s.switch;
@@ -4550,6 +4588,7 @@
                   return {
                     deviceId: d.deviceId,
                     name: String(d.label || d.name || "기기").slice(0, 32),
+                    componentId: stCapComponentId(d, "switch"),
                     hasLevel: stHasCap(d, "switchLevel"),
                     switch: prev ? prev.switch : "off",
                     level: prev && typeof prev.level === "number" ? prev.level : null
@@ -4851,7 +4890,12 @@
             method: "POST",
             body: JSON.stringify({
               commands: [
-                { component: "main", capability: "switch", command: wantOn ? "on" : "off", arguments: [] }
+                {
+                  component: d.componentId || "main",
+                  capability: "switch",
+                  command: wantOn ? "on" : "off",
+                  arguments: []
+                }
               ]
             })
           })
@@ -4872,7 +4916,7 @@
         function stRefreshDevice(deviceId) {
           var d = stDeviceById(deviceId);
           if (!d || !stState.token) return;
-          stReadStatus(deviceId).then(function (s) {
+          stReadStatus(deviceId, d.componentId).then(function (s) {
             d.switch = s.switch;
             if (d.hasLevel && typeof s.level === "number") d.level = s.level;
             stState.at = Date.now();
@@ -4892,7 +4936,12 @@
             method: "POST",
             body: JSON.stringify({
               commands: [
-                { component: "main", capability: "switchLevel", command: "setLevel", arguments: [Number(lv)] }
+                {
+                  component: d.componentId || "main",
+                  capability: "switchLevel",
+                  command: "setLevel",
+                  arguments: [Number(lv)]
+                }
               ]
             })
           })
