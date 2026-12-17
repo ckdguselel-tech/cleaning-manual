@@ -38,7 +38,7 @@ function mockFactory(cfg) {
     state[d.id] = d.on ? "on" : "off";
     if (d.ignore) ignore[d.id] = true;
   });
-  var log = { commands: [], status: {}, maxPostConcurrent: 0, posts: 0, other: [] };
+  var log = { commands: [], status: {}, maxPostConcurrent: 0, posts: 0, other: [], all: [] };
   window.__mock = log;
   window.__state = state;
 
@@ -50,6 +50,7 @@ function mockFactory(cfg) {
   window.fetch = function (url, opts) {
     url = String(url);
     opts = opts || {};
+    log.all.push(((opts && opts.method) || "GET") + " " + url);
     if (url.indexOf("https://api.smartthings.com/v1/devices") === 0) {
       if (/\/status$/.test(url)) {
         var sid = decodeURIComponent(url.replace(/.*\/devices\//, "").replace(/\/status.*/, ""));
@@ -190,10 +191,21 @@ function scenarioA() {
     check("룸 카드 순서 [0]", names(d)[0], "PC 헤이홈 플러그");
     check("룸 카드 순서 [1]", names(d)[1], "침실 스탠드");
     check("타일 표기(1개)", text(d, "#hueTileSub"), "꺼짐 · 침실 스탠드");
+    var probe0 = w.__mock.posts;
+    var direct = null;
+    w.fetch("https://api.smartthings.com/v1/devices/light-2/commands", { method: "POST", body: "{}" }).then(function (r) { direct = r.status; });
     var before = w.__mock.posts;
+    var stBefore = w.__mock.status["light-2"] || 0;
     click(d, d.getElementById("hueTile"));
-    return waitFor(function () { return w.__mock.status["light-2"]; }, 4000).then(function () {
+    return waitFor(function () { return w.__mock.posts - before >= 1; }, 3000).then(function (got) {
+      say("    fetch 기록: " + JSON.stringify(w.__mock.all.slice(-6)));
+      say("    직접 호출 posts 증가: " + (w.__mock.posts - before) + " (probe0 " + probe0 + ")");
       check("POST 1건", w.__mock.posts - before, 1);
+      return waitFor(function () { return (w.__mock.status["light-2"] || 0) > stBefore; }, 4000);
+    }).then(function (re) {
+      say("    재조회 발생: " + re);
+      return waitFor(function () { return true; }, 1);
+    }).then(function () {
       return waitFor(function () { return stateText(ctx, "켜짐 · 침실 스탠드"); }, 4000);
     }).then(function (v) {
       check("켜짐 반영", v, true);
@@ -226,6 +238,7 @@ function scenarioB() {
     var before = w.__mock.posts;
     click(d, d.getElementById("hueTile"));
     return waitFor(function () { return w.__mock.posts - before >= 2; }, 4000).then(function () {
+      say("    fetch 기록: " + JSON.stringify(w.__mock.all.slice(-6)));
       var cmds = w.__mock.commands.slice();
       check("동시 ON — 꺼져 있던 2개만", cmds.map(function (c) { return c.id + ":" + c.command; }), ["light-2:on", "light-3:on"]);
       var t = cmds.map(function (c) { return c.at; });
