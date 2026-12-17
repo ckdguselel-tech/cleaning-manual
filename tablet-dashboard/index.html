@@ -4363,7 +4363,9 @@
         /* ---------------- SmartThings — PAT는 브라우저 localStorage에만 ---------------- */
         var ST_KEY = "galaxy-tab-dashboard/smartthings/v1";
         var ST_API = "https://api.smartthings.com/v1";
-        var ST_MAX = 24;
+        var ST_MAX = 100;
+        var ST_PAGE_MAX = 3;
+        var ST_BATCH = 6;
         var ST_ICO_PLUG =
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-4.4"/><path d="M9 8V2.6"/><path d="M15 8V2.6"/><path d="M18 8v3.4a6 6 0 0 1-12 0V8Z"/></svg>';
         var ST_ICO_BULB =
@@ -4456,8 +4458,9 @@
           if (!window.fetch) return Promise.reject(new Error("no fetch"));
           var headers = { Authorization: "Bearer " + stState.token };
           if (opts.body) headers["Content-Type"] = "application/json";
+          var url = /^https?:\/\//i.test(path) ? path : ST_API + path;
           return window
-            .fetch(ST_API + path, {
+            .fetch(url, {
               method: opts.method || "GET",
               headers: headers,
               body: opts.body || undefined,
@@ -4543,25 +4546,30 @@
         }
 
         function stReadAll(list) {
-          var out = [];
+          var out = new Array(list.length);
           var idx = 0;
-          function step() {
+          function nextBatch() {
             if (idx >= list.length) return Promise.resolve(out);
-            var dev = list[idx++];
-            return stReadStatus(dev.deviceId, dev.componentId)
-              .then(
-                function (s) {
-                  dev.switch = s.switch;
-                  if (dev.hasLevel && typeof s.level === "number") dev.level = s.level;
-                },
-                function () {}
-              )
-              .then(function () {
-                out.push(dev);
-                return step();
-              });
+            var start = idx;
+            var chunk = list.slice(start, start + ST_BATCH);
+            idx = start + chunk.length;
+            return Promise.all(
+              chunk.map(function (dev, k) {
+                return stReadStatus(dev.deviceId, dev.componentId)
+                  .then(
+                    function (s) {
+                      dev.switch = s.switch;
+                      if (dev.hasLevel && typeof s.level === "number") dev.level = s.level;
+                    },
+                    function () {}
+                  )
+                  .then(function () {
+                    out[start + k] = dev;
+                  });
+              })
+            ).then(nextBatch);
           }
-          return step();
+          return nextBatch();
         }
 
         function stSetBusy(on) {
@@ -4572,14 +4580,35 @@
           }
         }
 
+        function stLoadDeviceItems() {
+          var items = [];
+          var seen = {};
+          var page = 0;
+          function step(path) {
+            page++;
+            return stApi(path).then(function (j) {
+              var batch = (j && j.items) || [];
+              for (var i = 0; i < batch.length; i++) {
+                var d = batch[i];
+                if (!d || typeof d.deviceId !== "string" || seen[d.deviceId]) continue;
+                seen[d.deviceId] = 1;
+                items.push(d);
+              }
+              var next = j && j._links && j._links.next && j._links.next.href;
+              if (next && page < ST_PAGE_MAX) return step(next);
+              return items;
+            });
+          }
+          return step("/devices");
+        }
+
         function stSync(opts) {
           opts = opts || {};
           if (!stState.token || stBusy) return Promise.resolve(false);
           stBusy = true;
           stSetBusy(true);
-          return stApi("/devices")
-            .then(function (j) {
-              var items = (j && j.items) || [];
+          return stLoadDeviceItems()
+            .then(function (items) {
               var list = items
                 .filter(function (d) { return d && typeof d.deviceId === "string" && stHasCap(d, "switch"); })
                 .slice(0, ST_MAX)
@@ -4737,6 +4766,7 @@
             else if (isLt) first.push(d);
             else rest.push(d);
           });
+          rest.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
           return first.concat(rest);
         }
 
@@ -4793,7 +4823,10 @@
           auto.value = "";
           auto.textContent = "자동 (이름으로 찾기)";
           sel.appendChild(auto);
-          stState.devices.forEach(function (d) {
+          var sorted = stState.devices.slice().sort(function (a, b) {
+            return a.name.localeCompare(b.name, "ko");
+          });
+          sorted.forEach(function (d) {
             var o = document.createElement("option");
             o.value = d.deviceId;
             o.textContent = d.name + (d.hasLevel ? " · 밝기" : "");
