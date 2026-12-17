@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>ST lights shot harness (temporary)</title>
+<style>body{margin:0;background:#111;font:12px ui-monospace}iframe{display:block;border:0}</style>
+</head>
+<body>
+<script>
+var KEY = "galaxy-tab-dashboard/smartthings/v1";
+function mockFactory(cfg) {
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  var state = {};
+  cfg.devices.forEach(function (d) { state[d.id] = d.on ? "on" : "off"; });
+  window.__state = state;
+  function ok(body) { return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } }); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  window.fetch = function (url, opts) {
+    url = String(url); opts = opts || {};
+    if (/\/commands$/.test(url) && opts.method === "POST") {
+      var cid = decodeURIComponent(url.replace(/.*\/devices\//, "").replace(/\/commands.*/, ""));
+      var body = JSON.parse(opts.body || "{}");
+      state[cid] = (body.commands && body.commands[0] && body.commands[0].command) || "off";
+      return wait(40).then(function () { return ok({}); });
+    }
+    if (url.indexOf("https://api.smartthings.com/v1/devices") === 0) {
+      if (/\/status$/.test(url)) {
+        var sid = decodeURIComponent(url.replace(/.*\/devices\//, "").replace(/\/status.*/, ""));
+        var on = state[sid] === "on";
+        var dev = cfg.devices.filter(function (d) { return d.id === sid; })[0] || {};
+        return wait(25).then(function () {
+          return ok({ components: { main: {
+            switch: { switch: { value: on ? "on" : "off" } },
+            switchLevel: { level: { value: dev.level || 60 } }
+          } } });
+        });
+      }
+      return wait(15).then(function () {
+        return ok({ items: cfg.devices.map(function (d) {
+          var caps = [{ id: "switch" }];
+          if (d.level) caps.push({ id: "switchLevel" });
+          return { deviceId: d.id, label: d.name, components: [{ id: "main", capabilities: caps }] };
+        }) });
+      });
+    }
+    if (origFetch) return origFetch(url, opts);
+    return Promise.reject(new Error("no fetch"));
+  };
+}
+
+var DEVICES = [
+  { id: "pc-1", name: "PC 헤이홈 플러그" },
+  { id: "light-1", name: "거실 조명", level: 70, on: true },
+  { id: "light-2", name: "침실 스탠드", level: 40 },
+  { id: "light-3", name: "주방 조명", level: 55, on: true },
+  { id: "light-4", name: "무드등", level: 30 },
+  { id: "plug-2", name: "모니터 플러그" },
+  { id: "plug-3", name: "선풍기", on: true },
+  { id: "plug-4", name: "충전기" },
+  { id: "plug-5", name: "가습기" },
+  { id: "plug-6", name: "공기청정기" }
+];
+
+try {
+  localStorage.setItem(KEY, JSON.stringify({
+    token: "mock-token", devices: [],
+    mapping: { pc: "pc-1", light: "light-1", lights: ["light-1", "light-2", "light-3"] }, at: 0
+  }));
+} catch (e) {}
+
+fetch("index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
+  var inject = "<script>(" + mockFactory.toString() + ")(" + JSON.stringify({ devices: DEVICES }) + ");<" + "/script>";
+  var f = document.createElement("iframe");
+  f.width = 1440; f.height = 960;
+  f.srcdoc = text.replace("<head>", "<head>" + inject);
+  document.body.appendChild(f);
+  window.__f = f;
+  window.frame = function () { return f.contentDocument; };
+  window.win = function () { return f.contentWindow; };
+  /* 화면을 준비하는 도우미 */
+  window.openST = function () {
+    var d = f.contentDocument;
+    d.getElementById("stCardBtn").click();
+    return true;
+  };
+  window.closeST = function () {
+    var d = f.contentDocument;
+    var m = d.getElementById("stModal");
+    var btn = m.querySelector('.modal-actions [data-close]');
+    if (btn) btn.click();
+    return true;
+  };
+  window.setTheme = function (dark) {
+    var d = f.contentDocument;
+    var isDark = d.documentElement.classList.contains("dark");
+    if (isDark !== dark) d.getElementById("dimTile").click();
+    return d.documentElement.className;
+  };
+  window.ready = true;
+});
+</script>
+</body>
+</html>
