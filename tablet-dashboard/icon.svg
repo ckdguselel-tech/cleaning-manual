@@ -5,6 +5,8 @@
 <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#2e506c"/><stop offset="0.6" stop-color="#1e364c"/><stop offset="1.0" stop-color="#112030"/></linearGradient>
 <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ecf6ff" stop-opacity="0.6"/><stop offset="0.45" stop-color="#a8cbea" stop-opacity="0.24"/><stop offset="1" stop-color="#7fa8cc" stop-opacity="0"/></radialGradient>
 <linearGradient id="sheen" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<linearGradient id="mist1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#deeefb" stop-opacity="0"/><stop offset="0.45" stop-color="#deeefb" stop-opacity="0.26"/><stop offset="1" stop-color="#deeefb" stop-opacity="0"/></linearGradient>
+<linearGradient id="mist2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#deeefb" stop-opacity="0"/><stop offset="0.5" stop-color="#deeefb" stop-opacity="0.14"/><stop offset="1" stop-color="#deeefb" stop-opacity="0"/></linearGradient>
 <clipPath id="frame"><rect width="512" height="512" rx="112" ry="112"/></clipPath>
 </defs>
 <g clip-path="url(#frame)">
@@ -15,10 +17,10 @@
 <circle cx="341" cy="161" r="6" fill="#dbe9f6" opacity="0.5"/>
 <path d="M-20 331 L-8 320 L4 306 L16 290 L28 274 L40 259 L52 247 L64 239 L76 236 L88 238 L100 243 L112 251 L124 258 L136 263 L148 264 L160 260 L172 252 L184 241 L196 229 L208 217 L220 208 L232 202 L244 201 L256 204 L268 210 L280 218 L292 227 L304 234 L316 239 L328 242 L340 241 L352 238 L364 234 L376 230 L388 227 L400 226 L412 229 L424 234 L436 243 L448 254 L460 266 L472 280 L484 293 L496 306 L508 317 L520 327 L532 335 L532 512 L-20 512 Z" fill="url(#far)" opacity="0.96"/>
 <path d="M-20 331 L-8 320 L4 306 L16 290 L28 274 L40 259 L52 247 L64 239 L76 236 L88 238 L100 243 L112 251 L124 258 L136 263 L148 264 L160 260 L172 252 L184 241 L196 229 L208 217 L220 208 L232 202 L244 201 L256 204 L268 210 L280 218 L292 227 L304 234 L316 239 L328 242 L340 241 L352 238 L364 234 L376 230 L388 227 L400 226 L412 229 L424 234 L436 243 L448 254 L460 266 L472 280 L484 293 L496 306 L508 317 L520 327 L532 335" fill="none" stroke="#d0e8fa" stroke-opacity="0.24" stroke-width="2.4"/>
-<rect x="-20" y="300" width="552" height="92" fill="#deeefb" opacity="0.14"/>
+<rect x="-20" y="284" width="552" height="112" fill="url(#mist1)"/>
 <path d="M-20 378 L-8 366 L4 354 L16 343 L28 333 L40 326 L52 321 L64 318 L76 317 L88 316 L100 316 L112 315 L124 313 L136 311 L148 308 L160 305 L172 302 L184 301 L196 301 L208 303 L220 307 L232 312 L244 317 L256 323 L268 327 L280 330 L292 332 L304 331 L316 329 L328 327 L340 324 L352 323 L364 323 L376 326 L388 331 L400 338 L412 348 L424 359 L436 372 L448 384 L460 395 L472 406 L484 415 L496 423 L508 429 L520 434 L532 437 L532 512 L-20 512 Z" fill="url(#near)"/>
 <path d="M-20 378 L-8 366 L4 354 L16 343 L28 333 L40 326 L52 321 L64 318 L76 317 L88 316 L100 316 L112 315 L124 313 L136 311 L148 308 L160 305 L172 302 L184 301 L196 301 L208 303 L220 307 L232 312 L244 317 L256 323 L268 327 L280 330 L292 332 L304 331 L316 329 L328 327 L340 324 L352 323 L364 323 L376 326 L388 331 L400 338 L412 348 L424 359 L436 372 L448 384 L460 395 L472 406 L484 415 L496 423 L508 429 L520 434 L532 437" fill="none" stroke="#c4def4" stroke-opacity="0.17" stroke-width="2"/>
-<rect x="-20" y="402" width="552" height="84" fill="#deeefb" opacity="0.09"/>
+<rect x="-20" y="386" width="552" height="104" fill="url(#mist2)"/>
 <circle cx="176" cy="214" r="62" fill="#0b1622" opacity="0.34"/>
 <circle cx="176" cy="214" r="58" fill="#0b1622" opacity="0.42"/>
 <circle cx="176" cy="214" r="58" fill="none" stroke="#f0f8ff" stroke-opacity="0.93" stroke-width="6.5"/>
