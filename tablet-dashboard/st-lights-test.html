@@ -39,6 +39,7 @@ function mockFactory(cfg) {
     if (d.ignore) ignore[d.id] = true;
   });
   var log = { commands: [], status: {}, maxPostConcurrent: 0, posts: 0, other: [], all: [] };
+  log.ignore = ignore;
   window.__mock = log;
   window.__state = state;
 
@@ -51,7 +52,19 @@ function mockFactory(cfg) {
     url = String(url);
     opts = opts || {};
     log.all.push(((opts && opts.method) || "GET") + " " + url);
-    if (url.indexOf("https://api.smartthings.com/v1/devices") === 0) {
+    var m = /^https:\/\/api\.smartthings\.com\/v1\/devices\/([^/]+)\/commands$/.exec(url);
+    if (m && opts.method === "POST") {
+      var id = decodeURIComponent(m[1]);
+      var body = JSON.parse(opts.body || "{}");
+      var cmd = (body.commands && body.commands[0]) || {};
+      log.posts++;
+      log.commands.push({ id: id, command: cmd.command, at: performance.now() });
+      return wait(cfg.cmdDelay || 40).then(function () {
+        if (!ignore[id]) state[id] = cmd.command;
+        return ok({});
+      });
+    }
+    if (url.indexOf("https://api.smartthings.com/v1/devices") === 0 && !/\/commands$/.test(url)) {
       if (/\/status$/.test(url)) {
         var sid = decodeURIComponent(url.replace(/.*\/devices\//, "").replace(/\/status.*/, ""));
         log.status[sid] = (log.status[sid] || 0) + 1;
@@ -74,18 +87,6 @@ function mockFactory(cfg) {
             return { deviceId: d.id, label: d.name, components: [{ id: "main", capabilities: caps }] };
           })
         });
-      });
-    }
-    var m = /^https:\/\/api\.smartthings\.com\/v1\/devices\/([^/]+)\/commands$/.exec(url);
-    if (m && opts.method === "POST") {
-      var id = decodeURIComponent(m[1]);
-      var body = JSON.parse(opts.body || "{}");
-      var cmd = (body.commands && body.commands[0]) || {};
-      log.posts++;
-      log.commands.push({ id: id, command: cmd.command, at: performance.now() });
-      return wait(cfg.cmdDelay || 40).then(function () {
-        if (!ignore[id]) state[id] = cmd.command;
-        return ok({});
       });
     }
     log.other.push(url);
@@ -259,6 +260,17 @@ function scenarioB() {
     }).then(function (v2) {
       check("모두 꺼짐 표기", v2, true);
       check("is-on 해제", tileOn(d), false);
+
+      /* 한 대가 명령을 안 받는 상황 → 일부만 켜짐 표기(M/N) */
+      w.__mock.ignore["light-3"] = true;
+      var b3 = w.__mock.posts;
+      click(d, d.getElementById("hueTile"));
+      return waitFor(function () { return w.__mock.posts - b3 >= 3; }, 3000).then(function () {
+        return waitFor(function () { return text(d, "#hueTileSub") === "일부 켜짐 · 2/3"; }, 4000);
+      });
+    }).then(function (v3) {
+      check("일부만 켜짐(M/N) 표기", v3, true);
+      check("is-on 유지", tileOn(d), true);
       check("에러 없음", w.__errs, []);
       ctx.f.remove();
     });
