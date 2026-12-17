@@ -118,13 +118,13 @@ function runScenario(name, cfg) {
       frame.style.width = "1500px";
       frame.style.height = "950px";
       document.body.appendChild(frame);
+      frame.srcdoc = html;
       var t0 = performance.now();
       return new Promise(function (resolve) {
         var iv = setInterval(function () {
           var w = frame.contentWindow, d = frame.contentDocument;
-          var lg = w && w.__mockLog;
-          if (!lg || !d) return;
-          var rows = d.querySelectorAll("#stDevices .st-dev").length;
+          var lg = (w && w.__mockLog) || { pages: [], status: 0, concurrent: 0, maxConcurrent: 0, t0: 0, t1: 0, other: [] };
+          var rows = d ? d.querySelectorAll("#stDevices .st-dev").length : 0;
           if ((lg.status >= cfg.expectStatus && rows >= cfg.expectRows && lg.concurrent === 0) ||
               performance.now() - t0 > 30000) {
             clearInterval(iv);
