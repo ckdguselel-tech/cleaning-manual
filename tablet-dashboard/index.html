@@ -113,6 +113,19 @@
         height: 104%;
         display: block;
       }
+      /* 굽은 정적 배경 이미지 — SVG와 동일한 배치(inset -2%, 104%)와 중앙 크롭(preserveAspectRatio slice) */
+      .bg-img {
+        position: absolute;
+        inset: -2%;
+        width: 104%;
+        height: 104%;
+        display: block;
+        object-fit: cover;
+        object-position: center;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
       /* soft mist glows laid over the landscape */
       .scene-day::before {
         content: "";
@@ -2807,107 +2820,37 @@
     <div class="bg" aria-hidden="true">
       <!-- 밤: 미드나잇 네이비·슬레이트 안개 산·호수 -->
       <div class="scene scene-night">
+        <!-- 정적 밤 풍경(하늘·별·구름·산·호수·반영·물결)은 bg-night.webp로 굽고, 움직이는 달과 달빛 물길만 SVG로 남긴다 -->
+        <img class="bg-img" src="./bg-night.webp" alt="" draggable="false" />
         <svg class="bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
           <defs>
-            <linearGradient id="nSky" x1="0" y1="0" x2="0.22" y2="1">
-              <stop offset="0" stop-color="#05080f" />
-              <stop offset="0.34" stop-color="#091322" />
-              <stop offset="0.64" stop-color="#0f1e32" />
-              <stop offset="1" stop-color="#152940" />
-            </linearGradient>
-            <!-- 밝은 쪽 가장자리를 살짝 누르는 구체 음영 (테두리 선 없음) -->
             <radialGradient id="nMoonShade" cx="0.3" cy="0.26" r="0.78">
               <stop offset="0" stop-color="#0a1524" stop-opacity="0" />
               <stop offset="0.68" stop-color="#0a1524" stop-opacity="0" />
               <stop offset="1" stop-color="#0a1524" stop-opacity="0.14" />
             </radialGradient>
-            <!-- 입체 표면: 중심 따뜻한 아이보리(#f6f3ea) → 은빛(#dde0e8) → 외곽 입체 음영(#b4bed0) -->
             <radialGradient id="nMoonLit" cx="0.55" cy="0.45" r="0.6">
               <stop offset="0" stop-color="#f6f3ea" />
               <stop offset="0.7" stop-color="#dde0e8" />
               <stop offset="1" stop-color="#b4bed0" />
             </radialGradient>
-            <!-- 터미네이터만 부드럽게: 밝은 면 path(바깥 호를 원판 밖으로 확장)에 미세 블러를 주고,
-                 외곽 둥근 테두리(limb)는 moonDiscClip이 블러 바깥을 칼같이 잘라 선명하게 유지한다 -->
             <filter id="moonSoftEdge" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="2.4" />
             </filter>
             <filter id="moonMariaSoft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="1.5" />
             </filter>
-            <!-- 달빛 번짐: 밝은 면 모양(같은 d) 자체에만 가우시안 블러(σ=28)를 걸어, 마스크·오려내기 없이
-                 달 본체 뒤에서 사방으로 0까지 자연스럽게 감쇠하도록 퍼진다 -->
             <filter id="moonGlowBlur" filterUnits="userSpaceOnUse" x="140" y="0" width="380" height="360" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="28" />
             </filter>
-            <!-- 어두운 면은 원판 채우기 없음 = 밤하늘 배경 그대로. 이 원판 안에서만 빛/표면이 그려진다 -->
             <clipPath id="moonDiscClip">
               <circle cx="330" cy="168" r="34" />
             </clipPath>
-            <!-- 밝은 면 안에서만 표면 무늬·구체 음영이 보이도록: 확장된 밝은 면 path를 같은 필터로 마스크에 복제 -->
             <mask id="moonLitMask" maskUnits="userSpaceOnUse" x="278" y="116" width="104" height="104">
               <path id="moonLitMaskPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="#ffffff" filter="url(#moonSoftEdge)" />
             </mask>
-            <linearGradient id="nRidgeL" x1="0.1" y1="0" x2="0.7" y2="1">
-              <stop offset="0" stop-color="#26394f" />
-              <stop offset="0.45" stop-color="#1b2b40" />
-              <stop offset="1" stop-color="#0f1b2b" />
-            </linearGradient>
-            <linearGradient id="nRidgeR" x1="0.9" y1="0" x2="0.25" y2="1">
-              <stop offset="0" stop-color="#2b4258" />
-              <stop offset="0.5" stop-color="#1d2f45" />
-              <stop offset="1" stop-color="#101c2d" />
-            </linearGradient>
-            <linearGradient id="nWater" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#172b41" stop-opacity="0.92" />
-              <stop offset="0.45" stop-color="#0e1d2f" stop-opacity="0.94" />
-              <stop offset="1" stop-color="#091320" stop-opacity="0.97" />
-            </linearGradient>
-            <linearGradient id="nHaze" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#7fa3c6" stop-opacity="0" />
-              <stop offset="0.42" stop-color="#9cbcdb" stop-opacity="0.13" />
-              <stop offset="1" stop-color="#6f93b8" stop-opacity="0.07" />
-            </linearGradient>
-            <linearGradient id="nGlint" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#d6e6f7" stop-opacity="0.5" />
-              <stop offset="0.45" stop-color="#bcd4ea" stop-opacity="0.26" />
-              <stop offset="1" stop-color="#9fbcd8" stop-opacity="0" />
-            </linearGradient>
           </defs>
 
-          <rect width="1440" height="900" fill="url(#nSky)" />
-
-          <!-- 별 -->
-          <g class="night-stars" fill="#dcebfb">
-            <circle cx="118" cy="78" r="1.5" opacity="0.5" />
-            <circle cx="206" cy="42" r="1.1" opacity="0.38" />
-            <circle cx="262" cy="150" r="1.7" opacity="0.6" />
-            <circle cx="330" cy="66" r="1" opacity="0.42" />
-            <circle cx="392" cy="196" r="1.3" opacity="0.32" />
-            <circle cx="452" cy="112" r="1.8" opacity="0.58" />
-            <circle cx="508" cy="58" r="1.2" opacity="0.46" />
-            <circle cx="566" cy="168" r="1" opacity="0.3" />
-            <circle cx="618" cy="96" r="1.6" opacity="0.52" />
-            <circle cx="676" cy="34" r="1.1" opacity="0.4" />
-            <circle cx="724" cy="196" r="1.3" opacity="0.28" />
-            <circle cx="786" cy="128" r="1.9" opacity="0.6" />
-            <circle cx="838" cy="72" r="1" opacity="0.44" />
-            <circle cx="886" cy="214" r="1.2" opacity="0.3" />
-            <circle cx="946" cy="118" r="1.5" opacity="0.5" />
-            <circle cx="1002" cy="48" r="1.2" opacity="0.44" />
-            <circle cx="1064" cy="156" r="1" opacity="0.34" />
-            <circle cx="1276" cy="92" r="1.6" opacity="0.5" />
-            <circle cx="1332" cy="152" r="1.1" opacity="0.36" />
-            <circle cx="1384" cy="56" r="1.4" opacity="0.44" />
-            <circle cx="58" cy="188" r="1.2" opacity="0.3" />
-            <circle cx="158" cy="242" r="1" opacity="0.24" />
-            <circle cx="664" cy="252" r="1" opacity="0.22" />
-            <circle cx="1218" cy="236" r="1.2" opacity="0.26" />
-          </g>
-
-          <!-- 달 — 어두운 면은 원판을 그리지 않아 밤하늘 그 자체로 녹아들고, 오늘 날짜의 실제 위상만 은빛 표면으로 밝다.
-               바깥 둥근 테두리(limb)는 moonDiscClip으로 선명하게, 빛과 어둠의 경계(터미네이터)만 블러로 부드럽게.
-               밝은 면은 JS가 SVG path(원판 밖까지 확장)로 그린다 -->
           <g class="night-moon" id="nightMoon">
             <g class="night-moon-anchor" id="nightMoonAnchor">
               <g class="night-moon-move">
@@ -2943,174 +2886,17 @@
             </g>
           </g>
 
-          <!-- 달빛에 물든 구름 -->
-          <g style="filter: blur(26px)" opacity="0.16" fill="#9fc0e0">
-            <ellipse cx="300" cy="118" rx="250" ry="26" />
-            <ellipse cx="1060" cy="228" rx="240" ry="20" opacity="0.8" />
-            <ellipse cx="720" cy="64" rx="300" ry="20" opacity="0.7" />
-          </g>
-
-          <!-- 왼쪽 산자락 -->
-          <g style="filter: blur(14px)" opacity="0.86">
-            <path d="M-140 720 L-140 486 C -56 456 16 396 74 344 C 124 300 166 244 208 226 C 252 207 280 268 310 330 C 352 412 420 486 528 542 L 528 720 Z"
-                  fill="url(#nRidgeL)" />
-          </g>
-          <g style="filter: blur(6px)" opacity="0.34">
-            <path d="M-140 640 L-140 516 C -50 500 30 444 88 380 C 134 330 170 282 208 272 C 248 262 268 322 298 372 C 338 438 402 502 500 556 L 500 640 Z"
-                  fill="#0b1523" />
-          </g>
-
-          <!-- 오른쪽 산자락 -->
-          <g style="filter: blur(14px)" opacity="0.9">
-            <path d="M1580 720 L1580 448 C 1496 420 1432 368 1372 320 C 1316 276 1274 228 1230 214 C 1186 200 1166 268 1146 328 C 1114 424 1050 486 944 546 L 944 720 Z"
-                  fill="url(#nRidgeR)" />
-          </g>
-          <g style="filter: blur(6px)" opacity="0.36">
-            <path d="M1580 640 L1580 486 C 1500 470 1450 424 1408 370 C 1372 324 1340 288 1306 288 C 1270 288 1252 340 1230 388 C 1200 452 1146 500 1050 544 L 1050 640 Z"
-                  fill="#0c1726" />
-          </g>
-
-          <!-- 가운데 낮은 능선 -->
-          <g style="filter: blur(16px)" opacity="0.5">
-            <path d="M-140 660 C 70 640 220 586 372 582 C 530 578 618 622 764 618 C 906 614 1014 570 1150 576 C 1288 582 1424 620 1580 630 L 1580 880 L -140 880 Z"
-                  fill="#17273c" />
-          </g>
-
-          <!-- 호수 -->
-          <g style="filter: blur(3px)">
-            <rect x="-140" y="612" width="1720" height="320" fill="url(#nWater)" />
-          </g>
-
-          <!-- 수면 반영 -->
-          <g style="filter: blur(13px)" opacity="0.28" transform="translate(0,1236) scale(1,-1)">
-            <path d="M-140 486 C -56 456 16 396 74 344 C 124 300 166 244 208 226 C 252 207 280 268 310 330 C 352 412 420 486 528 542 L 528 618 L -140 618 Z"
-                  fill="#22354c" />
-          </g>
-          <g style="filter: blur(13px)" opacity="0.3" transform="translate(0,1236) scale(1,-1)">
-            <path d="M1580 448 C 1496 420 1432 368 1372 320 C 1316 276 1274 228 1230 214 C 1186 200 1166 268 1146 328 C 1114 424 1050 486 944 546 L 944 618 L 1580 618 Z"
-                  fill="#23374f" />
-          </g>
-
-          <!-- 달빛이 내려앉은 물길 -->
+          <!-- 달빛이 내려앉은 물길 (미리 블러된 정적 이미지 조각 — 실시간 filter: blur() 없음) -->
           <g class="night-glint">
-            <g style="filter: blur(14px)" opacity="0.55">
-              <rect x="300" y="614" width="60" height="172" fill="url(#nGlint)" />
-            </g>
-            <g style="filter: blur(3px)" opacity="0.42" fill="#e6f0fb">
-              <rect x="312" y="636" width="36" height="2.4" rx="1.2" />
-              <rect x="306" y="664" width="48" height="2" rx="1" opacity="0.8" />
-              <rect x="316" y="698" width="28" height="1.8" rx="0.9" opacity="0.62" />
-              <rect x="310" y="736" width="40" height="1.6" rx="0.8" opacity="0.44" />
-              <rect x="320" y="774" width="22" height="1.4" rx="0.7" opacity="0.3" />
-            </g>
+            <image x="270.75" y="584.25" width="118.5" height="211.5" preserveAspectRatio="none" href="data:image/webp;base64,UklGRpADAABXRUJQVlA4TIMDAAAvNEAXEE0waBvJkSa79zX8CV/BENH/CahK0l1lvBtnGConMwxdzDCMwBgZQA8XSQqHb0mSLEmSbCv//6f7YmrmHgX1ARjkzgkRCto2QA7+HdME/KF/zf/wz+2U9XO/v7+Xf/Sv497R4fcdv/2y7W6Xnq3f1zC2sVcimbfO9mSO3dRm78C2mRm7RJKaN2+b/VFDW6yG9me2YbrrhH3WNMsImubrODpNh13NNDdNYnbBDoVct4/rmrUk1zAadaGkw4a5j9Bym2PUyYZld1kIInQRHTHWaJekdYggSJVvFcZii1UWrXSp5DiGwZxHzkHI3G4258Gm0xTktu0yxzVznExMJse0XEcncx00DxvkmmOO22INPuZxvtBih6drrfHZ53MZXb7fvrTWeska2uePP58hhr7fP/02tLx99nEZQd/kJ2crX0Fz3bWfUf6k72Fd9vn82n4C8/3+DWKw389H60cs1dy2zVp6S4cJ1t2CkeqFhMHyxmWu6TTINbTWs7WWgmB0QWPePsg593PcZT1Zlyjv32fLi6uvQu/a7zbIyKD65vUuXewzDDGEvqm6dIcGCWLBYrBc8+pI/f1+m9glpn0+W3mxy/n7/avmcZvffUiXThQj5evYaI4fk2t5Z+5Lns4PT5drhzH2luyS4zpg7kf2LCddohvdMe+eQ+5zHPLusIwOuS4/Ooa8ctx7MreXpx1C9tJ1LGYYXa5DvNLJGNvmts88nZ6ow3mbnTI9eWMYcm2xhgxhb7hf+RKMysM96qYJfdUubd/DtFOnIHJbWZcl5jzHLi/mzbvY4fEQMnqyA/ZKpxBBD27HTafzPL7rNObVIUSXuY4wedjYCZlBRM7JzcyY53Oed875DYbJu3fxQjfXhW66jIx582C0ThoxqTc0GH08Dt+R6FlwYJ8+ll0i332znLsJMQyz5rYlhIROTxOydkrmWvnBytdiIR/bmtcn2kG13Le2GUR2dx3rQp7GXJNXc9/cjhynEdGT+9zPscu7I3LtdN9hVER3T6MXdGHIi8sIkS6jJwrak+PcHyw3Y5CXh27OJ2Eke6GF0d0cQzBU6wm2eedCrpmXR3azBya31V5Im6ezQ+hQQ8/IsZs5V0vTysu52eHpMKysV4w5To+0sJh3JhZSHebapugdjCaU82SLWX5y8IRofnDdPQ8/ksl1py5GP0F26LRD/qFz2+XfEgA=" />
           </g>
-
-          <!-- 잔잔한 물결 -->
-          <g style="filter: blur(4px)" opacity="0.5">
-            <rect x="-140" y="650" width="1720" height="1.6" fill="#cfe0f2" opacity="0.22" />
-            <rect x="-140" y="712" width="1720" height="1.4" fill="#cfe0f2" opacity="0.16" />
-            <rect x="-140" y="788" width="1720" height="2" fill="#cfe0f2" opacity="0.12" />
-            <rect x="-140" y="856" width="1720" height="2" fill="#cfe0f2" opacity="0.1" />
-          </g>
-
-          <!-- 계곡 안개 -->
-          <rect x="-140" y="300" width="1720" height="360" fill="url(#nHaze)" opacity="0.9" />
         </svg>
       </div>
 
       <!-- 낮: 밝은 안개 산·호수 -->
       <div class="scene scene-day">
-      <svg class="bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0.25" y2="1">
-            <stop offset="0" stop-color="#fdfeff" />
-            <stop offset="0.26" stop-color="#f4fafe" />
-            <stop offset="0.54" stop-color="#e6f1f9" />
-            <stop offset="1" stop-color="#d7e6f2" />
-          </linearGradient>
-          <linearGradient id="ridgeL" x1="0.1" y1="0" x2="0.7" y2="1">
-            <stop offset="0" stop-color="#7f9fb8" />
-            <stop offset="0.45" stop-color="#9fbacf" />
-            <stop offset="1" stop-color="#cadcea" />
-          </linearGradient>
-          <linearGradient id="ridgeR" x1="0.9" y1="0" x2="0.25" y2="1">
-            <stop offset="0" stop-color="#7597b2" />
-            <stop offset="0.5" stop-color="#9bb7cc" />
-            <stop offset="1" stop-color="#c8dbe9" />
-          </linearGradient>
-          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b9d0e2" stop-opacity="0.68" />
-            <stop offset="0.42" stop-color="#d3e5f1" stop-opacity="0.6" />
-            <stop offset="1" stop-color="#f1f8fc" stop-opacity="0.86" />
-          </linearGradient>
-          <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
-            <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.86" />
-            <stop offset="1" stop-color="#ffffff" stop-opacity="0.55" />
-          </linearGradient>
-        </defs>
-
-        <rect width="1440" height="900" fill="url(#sky)" />
-
-        <!-- soft cloud streaks -->
-        <g style="filter: blur(22px)" opacity="0.55" fill="#ffffff">
-          <ellipse cx="250" cy="86" rx="240" ry="34" />
-          <ellipse cx="1180" cy="60" rx="220" ry="28" />
-          <ellipse cx="700" cy="46" rx="300" ry="26" opacity="0.6" />
-        </g>
-
-        <!-- left mountain range -->
-        <g style="filter: blur(13px)" opacity="0.52">
-          <path d="M-140 720 L-140 486 C -56 456 16 396 74 344 C 124 300 166 244 208 226 C 252 207 280 268 310 330 C 352 412 420 486 528 542 L 528 720 Z"
-                fill="url(#ridgeL)" />
-        </g>
-        <g style="filter: blur(6px)" opacity="0.18">
-          <path d="M-140 640 L-140 516 C -50 500 30 444 88 380 C 134 330 170 282 208 272 C 248 262 268 322 298 372 C 338 438 402 502 500 556 L 500 640 Z"
-                fill="#6d8ea8" />
-        </g>
-
-        <!-- right mountain range -->
-        <g style="filter: blur(13px)" opacity="0.56">
-          <path d="M1580 720 L1580 448 C 1496 420 1432 368 1372 320 C 1316 276 1274 228 1230 214 C 1186 200 1166 268 1146 328 C 1114 424 1050 486 944 546 L 944 720 Z"
-                fill="url(#ridgeR)" />
-        </g>
-        <g style="filter: blur(6px)" opacity="0.2">
-          <path d="M1580 640 L1580 486 C 1500 470 1450 424 1408 370 C 1372 324 1340 288 1306 288 C 1270 288 1252 340 1230 388 C 1200 452 1146 500 1050 544 L 1050 640 Z"
-                fill="#64869f" />
-        </g>
-
-        <!-- low ridge across the middle -->
-        <g style="filter: blur(16px)" opacity="0.22">
-          <path d="M-140 660 C 70 640 220 586 372 582 C 530 578 618 622 764 618 C 906 614 1014 570 1150 576 C 1288 582 1424 620 1580 630 L 1580 880 L -140 880 Z"
-                fill="#a3bed2" />
-        </g>
-
-        <!-- lake -->
-        <g style="filter: blur(3px)">
-          <rect x="-140" y="612" width="1720" height="320" fill="url(#water)" />
-        </g>
-
-        <!-- reflections -->
-        <g style="filter: blur(13px)" opacity="0.16" transform="translate(0,1236) scale(1,-1)">
-          <path d="M-140 486 C -56 456 16 396 74 344 C 124 300 166 244 208 226 C 252 207 280 268 310 330 C 352 412 420 486 528 542 L 528 618 L -140 618 Z"
-                fill="#6f8ea6" />
-        </g>
-        <g style="filter: blur(13px)" opacity="0.18" transform="translate(0,1236) scale(1,-1)">
-          <path d="M1580 448 C 1496 420 1432 368 1372 320 C 1316 276 1274 228 1230 214 C 1186 200 1166 268 1146 328 C 1114 424 1050 486 944 546 L 944 618 L 1580 618 Z"
-                fill="#6889a3" />
-        </g>
-
-        <!-- still water lines -->
-        <g style="filter: blur(4px)" opacity="0.45">
-          <rect x="-140" y="650" width="1720" height="2" fill="#ffffff" opacity="0.6" />
-          <rect x="-140" y="712" width="1720" height="1.6" fill="#ffffff" opacity="0.45" />
-          <rect x="-140" y="788" width="1720" height="2.4" fill="#ffffff" opacity="0.36" />
-          <rect x="-140" y="856" width="1720" height="2.4" fill="#ffffff" opacity="0.3" />
-        </g>
-
-        <!-- mist filling the valley -->
-        <rect x="-140" y="300" width="1720" height="360" fill="url(#haze)" opacity="0.9" />
-      </svg>
+        <!-- 정적 낮 풍경(구름·산·호수·반영·물결)은 bg-day.webp로 굽는다 -->
+        <img class="bg-img" src="./bg-day.webp" alt="" draggable="false" />
       </div>
     </div>
 
