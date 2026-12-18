@@ -121,8 +121,9 @@
         position: absolute;
         inset: 0;
         transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-        will-change: opacity;
       }
+      /* 낮·밤 배경 레이어는 평소엔 GPU에 올리지 않고, 테마가 바뀌는 1.1초 동안만 승격한다 */
+      html.theme-anim .scene { will-change: opacity; }
       .scene-night { z-index: 1; opacity: 0; }
       .scene-day { z-index: 2; opacity: 1; }
       html.dark .scene-day { opacity: 0; }
@@ -172,12 +173,11 @@
       /* 밤 — 달이 오른쪽 아래(동쪽) 지평선에서 하나의 유려한 호를 그리며 제자리로 떠오르고,
          질 때는 서쪽(왼쪽 아래)으로 곡선을 그리며 스르륵 내려가 사라진다.
          궤적은 2차 베지어 호를 촘촘한 다점 키프레임으로 구워, 축이 따로 놀거나 꺾이지 않는다. */
-      .night-moon { opacity: 0; will-change: opacity; }
+      .night-moon { opacity: 0; }
       .night-moon-move {
         transform-box: view-box;
         transform-origin: 330px 168px;
         transform: translate(0px, 0px) scale(1);
-        will-change: transform;
       }
       .night-stars,
       .night-glint {
@@ -241,11 +241,11 @@
       }
 
       /* 라이트 → 다크: 동쪽(오른쪽 아래)에서 호를 그리며 떠올라 정위치에 안착 (1.1s) */
-      .night-moon.is-rising { animation: moonFadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-      .night-moon.is-rising .night-moon-move { animation: moonRise 1.1s linear both; }
+      .night-moon.is-rising { animation: moonFadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: opacity; }
+      .night-moon.is-rising .night-moon-move { animation: moonRise 1.1s linear both; will-change: transform; }
       /* 다크 → 라이트: 서쪽(왼쪽 아래)으로 곡선을 그리며 내려가며 서서히 사라짐 (0.85s) */
-      .night-moon.is-setting { animation: moonFadeOut 0.85s linear both; }
-      .night-moon.is-setting .night-moon-move { animation: moonSet 0.85s linear both; }
+      .night-moon.is-setting { animation: moonFadeOut 0.85s linear both; will-change: opacity; }
+      .night-moon.is-setting .night-moon-move { animation: moonSet 0.85s linear both; will-change: transform; }
 
       @media (prefers-reduced-motion: reduce) {
         .night-moon,
@@ -267,7 +267,6 @@
         align-content: start;
         gap: 20px;
         transition: opacity 0.5s ease, filter 0.5s ease;
-        will-change: transform;
       }
 
       .glass {
@@ -280,8 +279,8 @@
         );
         border: 1px solid var(--edge);
         box-shadow: var(--card-shadow);
-        backdrop-filter: blur(26px) saturate(1.45);
-        -webkit-backdrop-filter: blur(26px) saturate(1.45);
+        backdrop-filter: blur(14px) saturate(1.45);
+        -webkit-backdrop-filter: blur(14px) saturate(1.45);
       }
 
       /* ================= rail ================= */
@@ -374,6 +373,7 @@
         justify-self: start;
       }
       .greeting .dot {
+        position: relative;
         width: 7px;
         height: 7px;
         border-radius: 50%;
@@ -381,22 +381,36 @@
         box-shadow: 0 0 0 4px rgba(221, 166, 74, 0.16);
         flex: none;
       }
-      /* 인사말 앞 상태등 — 경고등이 아니라 따뜻한 백열 전구처럼 은은하게 숨 쉬는 글로우 */
+      /* 인사말 앞 상태등 — 경고등이 아니라 따뜻한 백열 전구처럼 은은하게 숨 쉬는 글로우.
+         box-shadow 대신 의사요소의 opacity·transform만 움직여 매 프레임 페인트를 막는다. */
+      .greeting .dot::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(230, 178, 92, 0.52) 0%, rgba(230, 178, 92, 0.22) 40%, rgba(230, 178, 92, 0) 72%);
+        opacity: 0.36;
+        transform: scale(0.82);
+        pointer-events: none;
+      }
       .greeting .dot.on-air {
         animation: dotBreath 3s ease-in-out infinite;
       }
+      .greeting .dot.on-air::after {
+        animation: dotGlow 3s ease-in-out infinite;
+        will-change: opacity, transform;
+      }
       @keyframes dotBreath {
-        0%, 100% {
-          opacity: 0.72;
-          box-shadow: 0 0 0 4px rgba(221, 166, 74, 0.12), 0 0 5px 0 rgba(230, 178, 92, 0.18);
-        }
-        50% {
-          opacity: 1;
-          box-shadow: 0 0 0 4px rgba(221, 166, 74, 0.2), 0 0 10px 2px rgba(230, 178, 92, 0.5);
-        }
+        0%, 100% { opacity: 0.78; }
+        50% { opacity: 1; }
+      }
+      @keyframes dotGlow {
+        0%, 100% { opacity: 0.36; transform: scale(0.82); }
+        50% { opacity: 1; transform: scale(1.14); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .greeting .dot.on-air { animation: none; }
+        .greeting .dot.on-air,
+        .greeting .dot.on-air::after { animation: none; }
       }
       .dark .greeting .dot { box-shadow: 0 0 0 4px rgba(221, 166, 74, 0.2); }
 
@@ -477,8 +491,8 @@
         );
         border: 1px solid rgba(255, 255, 255, 0.7);
         box-shadow: 0 10px 26px -22px rgba(38, 66, 94, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-        backdrop-filter: blur(18px) saturate(1.25);
-        -webkit-backdrop-filter: blur(18px) saturate(1.25);
+        backdrop-filter: blur(12px) saturate(1.25);
+        -webkit-backdrop-filter: blur(12px) saturate(1.25);
       }
       .toolbar button {
         width: 32px;
@@ -952,7 +966,6 @@
         object-fit: cover;
         object-position: 50% 40%;
         transform-origin: 50% 50%;
-        will-change: transform;
         user-select: none;
         -webkit-user-drag: none;
       }
@@ -980,9 +993,7 @@
         padding: 0 10px 0 7px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.92);
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(10px) saturate(1.2);
-        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        background: rgba(255, 255, 255, 0.86);
         color: #2f4459;
         font-size: 10px;
         font-weight: 700;
@@ -1000,7 +1011,7 @@
       @media (hover: hover) {
         .room-art .focus-edit { opacity: 0.6; }
         .room-art:hover .focus-edit,
-        .room-art .focus-edit:focus-visible { opacity: 1; background: rgba(255, 255, 255, 0.74); }
+        .room-art .focus-edit:focus-visible { opacity: 1; background: rgba(255, 255, 255, 0.94); }
       }
       .room-art .focus-edit:active { transform: scale(0.96); }
       .room-art::after {
@@ -1021,10 +1032,8 @@
         height: 22px;
         padding: 0 9px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.62);
+        background: rgba(255, 255, 255, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
         font-size: 9.5px;
         font-weight: 700;
         letter-spacing: 0.06em;
@@ -2196,8 +2205,8 @@
         );
         border-color: var(--edge);
         box-shadow: var(--card-shadow);
-        backdrop-filter: blur(26px) saturate(1.35);
-        -webkit-backdrop-filter: blur(26px) saturate(1.35);
+        backdrop-filter: blur(14px) saturate(1.35);
+        -webkit-backdrop-filter: blur(14px) saturate(1.35);
       }
 
       /* ---- rail ---- */
@@ -2359,17 +2368,17 @@
       }
       .dark .focus-img { filter: brightness(0.84) saturate(0.94) contrast(1.02); }
       .dark .focus-edit {
-        background: rgba(17, 25, 38, 0.68);
+        background: rgba(17, 25, 38, 0.82);
         border-color: rgba(255, 255, 255, 0.16);
         color: #dbe7f4;
         box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.9);
       }
       @media (hover: hover) {
         .dark .room-art:hover .focus-edit,
-        .dark .room-art .focus-edit:focus-visible { background: rgba(30, 41, 59, 0.85); }
+        .dark .room-art .focus-edit:focus-visible { background: rgba(30, 41, 59, 0.94); }
       }
       .dark .focus-chip {
-        background: rgba(17, 25, 38, 0.6);
+        background: rgba(17, 25, 38, 0.78);
         border-color: rgba(255, 255, 255, 0.16);
         color: #c3d4e6;
       }
@@ -5480,9 +5489,14 @@
           var shifts = [[0, 0], [2, 1], [-2, 1], [1, -2], [-1, -1]];
           var idx = 0;
           var shell = document.getElementById("dashboard");
+          var driftTimer = 0;
           setInterval(function () {
             idx = (idx + 1) % shifts.length;
+            /* 1분에 한 번뿐인 이동 — 그 순간에만 레이어를 승격해 상시 GPU 점유를 피한다 */
+            shell.style.willChange = "transform";
             shell.style.transform = "translate(" + shifts[idx][0] + "px," + shifts[idx][1] + "px)";
+            window.clearTimeout(driftTimer);
+            driftTimer = window.setTimeout(function () { shell.style.willChange = ""; }, 1200);
           }, 60000);
         }
       })();
