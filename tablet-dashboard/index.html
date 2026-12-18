@@ -257,7 +257,7 @@
         grid-template-rows: minmax(0, 1fr);
         align-content: start;
         gap: 20px;
-        transition: opacity 0.5s ease, filter 0.5s ease;
+        transition: opacity 0.5s ease;
       }
 
       .glass {
@@ -2649,6 +2649,20 @@
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; animation: none !important; }
       }
+    
+      /* 태블릿(터치) 성능: 카드 8장+툴바의 backdrop-filter는 배경이 바뀔 때마다
+         (테마 크로스페이드·스크롤·시계 갱신) 뒤 화면을 다시 블러해 삼성 인터넷에서
+         조작이 끊긴다. 터치 기기에서는 블러를 끄고 유리 불투명도를 올려 질감을 유지한다. */
+      @media (pointer: coarse) {
+        :root { --glass: rgba(255, 255, 255, 0.74); }
+        :root.dark { --glass: rgba(15, 23, 36, 0.74); }
+        .glass, .dark .glass, .toolbar, .backdrop {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        }
+        .toolbar { background-color: rgba(255, 255, 255, 0.72); }
+        .backdrop { background: rgba(40, 60, 80, 0.48); }
+      }
     </style>
 
     <!-- ============ 테마 엔진: 구미 일출·일몰 연동 자동 다크모드 (오프라인 계산) ============ -->
@@ -2840,9 +2854,11 @@
             <filter id="moonMariaSoft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
               <feGaussianBlur stdDeviation="1.5" />
             </filter>
-            <filter id="moonGlowBlur" filterUnits="userSpaceOnUse" x="140" y="0" width="380" height="360" color-interpolation-filters="sRGB">
-              <feGaussianBlur stdDeviation="28" />
-            </filter>
+            <radialGradient id="moonGlowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#d2e8ff" stop-opacity="0.20" />
+              <stop offset="42%" stop-color="#d2e8ff" stop-opacity="0.10" />
+              <stop offset="100%" stop-color="#d2e8ff" stop-opacity="0" />
+            </radialGradient>
             <clipPath id="moonDiscClip">
               <circle cx="330" cy="168" r="34" />
             </clipPath>
@@ -2855,7 +2871,7 @@
             <g class="night-moon-anchor" id="nightMoonAnchor">
               <g class="night-moon-move">
                 <!-- 달빛 번짐: 실제 밝은 면과 같은 모양(같은 d)에 가우시안 블러만 남긴 레이어. 달 본체 뒤에서 사방으로 부드럽게 퍼진다 -->
-                <path id="moonGlowPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="#d2e8ff" opacity="0.20" filter="url(#moonGlowBlur)" />
+                <circle id="moonGlowPath" cx="330" cy="168" r="96" fill="url(#moonGlowGrad)" />
                 <g clip-path="url(#moonDiscClip)">
                   <!-- 밝은 면: 바깥 호를 원판 밖 8px까지 확장해 블러가 외곽 테두리를 건드리지 않고, 터미네이터만 스며든다 -->
                   <path id="moonLitPath" d="M330 126 A42 42 0 1 1 329.99 126 Z" fill="url(#nMoonLit)" filter="url(#moonSoftEdge)" />
@@ -3480,19 +3496,24 @@
           return "선생님, 편안한 밤이에요";
         }
 
+        var tickCache = {};
+        function setText(el, key, value) {
+          if (tickCache[key] !== value) { tickCache[key] = value; el.textContent = value; }
+        }
         function tick() {
+          if (document.hidden) return;
           var now = new Date();
           var p = seoulParts(now);
 
           var h12 = p.h % 12;
           if (h12 === 0) h12 = 12;
-          timeEl.textContent = pad2(h12) + ":" + pad2(p.mi);
-          ampmEl.textContent = p.h < 12 ? "오전" : "오후";
-          secEl.textContent = pad2(p.s) + "초";
+          setText(timeEl, "time", pad2(h12) + ":" + pad2(p.mi));
+          setText(ampmEl, "ampm", p.h < 12 ? "오전" : "오후");
+          setText(secEl, "sec", pad2(p.s) + "초");
 
           var dateText = p.mo + "월 " + p.da + "일 " + (WD[p.wd] || "");
-          dateEl.textContent = dateText.replace(/\s+$/, "");
-          greetEl.textContent = greetingFor(p.h);
+          setText(dateEl, "date", dateText.replace(/\s+$/, ""));
+          setText(greetEl, "greet", greetingFor(p.h));
         }
         tick();
         setInterval(tick, 1000);
@@ -5326,8 +5347,7 @@
           if (pathEl.id === "moonLitPath") {
             var mp = $("moonLitMaskPath");
             if (mp) mp.setAttribute("d", d);
-            var gp = $("moonGlowPath");
-            if (gp) gp.setAttribute("d", d);               /* 번짐도 밝은 면과 같은 d — 마스크 없이 블러만으로 감쇠 */
+            /* 번짐은 radialGradient 원이라 위상과 무관하게 고정 — feGaussianBlur 재페인트 제거 */
           }
         }
 
