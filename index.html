@@ -3517,12 +3517,14 @@
   function homeFavSection(){
     var chemNames = favNames('chem'), toolNames = favNames('tool');
     if (!chemNames.length && !toolNames.length) return '';
-    var h = '<section class="section"><div class="sec-head"><h2 class="sec-title">즐겨찾기</h2>'
-      + '<span class="sec-count">' + (chemNames.length + toolNames.length) + '개</span></div><div class="chiprow">';
-    chemNames.slice(0, 8).forEach(function(n){ h += favChip('chem', n); });
-    toolNames.slice(0, 6).forEach(function(n){ h += favChip('tool', n); });
-    h += '</div></section>';
-    return h;
+    var tot = chemNames.length + toolNames.length;
+    var sub = '약품 ' + chemNames.length + '개 · 도구 ' + toolNames.length + '개';
+    var goKind = chemNames.length ? 'chem' : 'tool';
+    return '<section class="section"><div class="sec-head"><h2 class="sec-title">즐겨찾기</h2>'
+      + '<span class="sec-count">' + tot + '개</span></div>'
+      + '<div class="quicks">'
+      + quickHtml('goFav', goKind, ICON.star(true), '즐겨찾기 모아 보기', sub)
+      + '</div></section>';
   }
   function favChip(kind, name){
     return '<button type="button" class="chip fav on" data-act="item" data-kind="' + kind + '" data-name="' + esc(name) + '">'
@@ -7657,6 +7659,16 @@
           });
         }
       }
+      return;
+    }
+    if (act === 'goFav'){
+      S.mode = t.getAttribute('data-tab') === 'tool' ? 'tool' : 'chem';
+      S.favOnly = true;
+      S.qtyFilter = 'all';
+      S.brand = 'all';
+      S.cat = 'all';
+      S.itemQ = '';
+      setTab('search');
       return;
     }
     if (act === 'favOnly'){
