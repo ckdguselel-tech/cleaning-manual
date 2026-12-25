@@ -2100,11 +2100,13 @@
 ;(function(){
   try {
     var k = "cleanManual.fav.v1";
-    var cur = localStorage.getItem(k);
-    if (!cur || cur === "{}" || cur === "{\"chem\":{},\"tool\":{}}") {
+    var vk = "cleanManual.favSeedVer";
+    var VER = "2026-12-26-v3";
+    if (localStorage.getItem(vk) !== VER) {
       localStorage.setItem(k, "{\"chem\":{\"프로쉬 독일 다목적 레몬 크림 클리너 500ml\":1,\"프로쉬 세탁조 클리너 250g\":1,\"바이오크린콜 1L (발효주정 에탄올 75%)\":1,\"S 크린 (소변기 요석 & 하수구 백화 세척제) 1L\":1,\"프로쉬 독일 변기클리너 750ml\":1,\"미세스마이어스 다목적 세정제 750ml×3 (라벤더·리필 포함)\":1},\"tool\":{\"긴자루솔\":1,\"자루솔 (중)\":1,\"틈새·줄눈 솔 (자루솔 소)\":1,\"핸드 브러시 (소프트)\":1,\"욕실바닥솔 세트 (스탠드 · 알루미늄 봉 1100mm)\":1,\"스위퍼 헤비듀티더스터 청소포 세트 (핸들 1개 + 17매)\":1}}");
+      localStorage.setItem(vk, VER);
     }
-  } catch(e){}
+  } catch (e) {}
 })();
 
 ;(function(){
