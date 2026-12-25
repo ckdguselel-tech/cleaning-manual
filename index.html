@@ -3985,12 +3985,7 @@
     var h = '<div class="chiprow" id="searchChipRow" role="group" aria-label="즐겨찾기와 최근 검색">';
     h += '<button type="button" class="chip ' + (S.favOnly ? 'on' : '') + '" data-act="favOnly" aria-pressed="' + (S.favOnly ? 'true' : 'false') + '">'
       + ICON.star(S.favOnly) + ' 즐겨찾기만 ' + (S.favOnly ? '보는 중' : '보기') + '</button>';
-    if (faves.length){
-      h += '<span class="chip-lbl">★</span>';
-      faves.slice(0, 8).forEach(function(n){
-        h += '<button type="button" class="chip fav on" data-act="item" data-kind="' + kind + '" data-name="' + esc(n) + '">' + esc(n) + '</button>';
-      });
-    }
+    /* v4.11: 즐겨찾기 상단 칩 제거 — 대신 목록 맨 위로 정렬 */
     if (recent.length && !S.itemQ){
       h += '<span class="chip-lbl">최근</span>';
       recent.slice(0, 6).forEach(function(q){
@@ -4079,6 +4074,10 @@
       var hay = normKey(itemHay(x, isChem));
       for (var i = 0; i < tokens.length; i++){ if (hay.indexOf(tokens[i]) < 0) return false; }
       return true;
+    }).sort(function(a, b){
+      var fa = isFav(kind, a.name) ? 0 : 1;
+      var fb = isFav(kind, b.name) ? 0 : 1;
+      return fa - fb;
     });
   }
   function rowThumb(x){
