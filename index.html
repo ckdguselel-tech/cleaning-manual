@@ -7592,8 +7592,71 @@
       return;
     }
     if (act === 'fav'){
-      toggleFav(t.getAttribute('data-kind') === 'tool' ? 'tool' : 'chem', t.getAttribute('data-name'));
+      var fk = t.getAttribute('data-kind') === 'tool' ? 'tool' : 'chem';
+      var fn = t.getAttribute('data-name');
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var beforePos = {};
+      if (!reduced){
+        document.querySelectorAll('.favbtn[data-name]').forEach(function(b){
+          var card = b.parentElement;
+          if (!card || !card.getBoundingClientRect) return;
+          var r = card.getBoundingClientRect();
+          if (r.height > 0 && r.bottom > -200 && r.top < window.innerHeight + 600){
+            beforePos[b.getAttribute('data-name')] = { top: r.top, left: r.left };
+          }
+        });
+      }
+      var wasFav = isFav(fk, fn);
+      toggleFav(fk, fn);
       render();
+      if (!reduced){
+        var moved = [];
+        document.querySelectorAll('.favbtn[data-name]').forEach(function(b){
+          var nm = b.getAttribute('data-name');
+          var prev = beforePos[nm];
+          var card = b.parentElement;
+          if (!card || !card.getBoundingClientRect) return;
+          var cur = card.getBoundingClientRect();
+          var isTarget = (nm === fn);
+          if (prev){
+            var dx = prev.left - cur.left;
+            var dy = prev.top - cur.top;
+            if (Math.abs(dy) > 1 || Math.abs(dx) > 1 || isTarget){
+              card.style.transition = 'none';
+              card.style.willChange = 'transform';
+              card.style.position = 'relative';
+              card.style.zIndex = isTarget ? '10' : '1';
+              card.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)' + (isTarget && !wasFav ? ' scale(1.02)' : '');
+              moved.push({ card: card, isTarget: isTarget });
+            }
+          } else if (isTarget && !wasFav){
+            card.style.transition = 'none';
+            card.style.willChange = 'transform';
+            card.style.position = 'relative';
+            card.style.zIndex = '10';
+            card.style.transform = 'translate3d(0,48px,0) scale(1.02)';
+            moved.push({ card: card, isTarget: true });
+          }
+        });
+        if (moved.length){
+          document.body.offsetHeight;
+          requestAnimationFrame(function(){
+            moved.forEach(function(m){
+              m.card.style.transition = 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)';
+              m.card.style.transform = 'translate3d(0,0,0)';
+            });
+            setTimeout(function(){
+              moved.forEach(function(m){
+                m.card.style.transition = '';
+                m.card.style.transform = '';
+                m.card.style.willChange = '';
+                m.card.style.zIndex = '';
+                m.card.style.position = '';
+              });
+            }, 380);
+          });
+        }
+      }
       return;
     }
     if (act === 'favOnly'){
